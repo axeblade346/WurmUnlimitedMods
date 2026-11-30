@@ -12,6 +12,18 @@ browser that shows progress and CPU, RAM, GPU and video memory use.
   dye masks and player face parts.
 - Resumable: stop it any time and start again.
 
+## Screenshots
+
+The game's texture (left, 2048) and the upscaled one (right, 4096), compared in the WOM Viewer:
+
+![Sack: game texture and upscaled texture side by side](screenshots/compare-sack.png)
+
+![Chain armour: game texture and upscaled texture side by side](screenshots/compare-chainmail.png)
+
+The upscaler's page, with progress, CPU, RAM, GPU and video memory use, and the packs to make:
+
+![The WU Upscaler page in the browser](screenshots/upscaler-page.png)
+
 **Needs:** Windows, Python 3.9+ (packages install themselves), 15-25 GB free space, and a client
 that loads userpacks. That's either the beta branch, or the normal branch with the
 [UserPacks](../UserPacks) mod. On the normal branch the page warns you; choose to upscale anyway.
