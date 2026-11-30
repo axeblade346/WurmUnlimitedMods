@@ -19,6 +19,10 @@ Every marker is put on the surface and on the cave floor below it where the cave
 shown together: from a cave you see the surface markers out of the entrance, and from outside the cave
 markers through it. A water source counts on both levels and is often near a cave entrance.
 
+![The water source found: an unfinished stone well, the only marker left](screenshots/water-source-found.jpg)
+
+![Red flags where readings were taken, green flags on the possible tiles](screenshots/reading-flags-and-possible-tiles.jpg)
+
 ![Markers on a hill and inside a cave entrance](screenshots/markers-at-cave-entrance.jpg)
 
 ![A reading spot (red flag) among the possible tiles](screenshots/reading-spot-and-markers.jpg)
