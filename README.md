@@ -12,12 +12,13 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
 | [CodeNames](CodeNames) | Client mod: the hover tooltip shows the code name of what is under the mouse (`img.texture.cave.marble`, `model.rune.magranon.rift crystal.cherrywood.`) and the file it was loaded from. | Ago's client mod loader |
 | [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
+| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 
 ## Installing
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (CodeNames, UserPacks): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (CodeNames, UserPacks, WaterDivining): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`.
 
 ## Building the mods from source
@@ -31,7 +32,8 @@ javac -source 8 -target 8 -d build -cp "%CP%" CodeNames\src\codenames\*.java
 jar cf codenames.jar -C build codenames
 ```
 
-Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` the same way.
+Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` the same way, and
+`WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade`.
 
 ## Licence
 
