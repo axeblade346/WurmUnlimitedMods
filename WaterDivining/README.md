@@ -52,4 +52,11 @@ See [WaterDiviningREADME.txt](WaterDiviningREADME.txt) and [mods/divining.proper
 The mod only reads messages and your position. The markers exist only in your client, added the way
 the server adds its own items; nothing is sent to the server, and your character is never moved.
 
+## Credits
+
+The Wurmpedia "Water divining" page for the pendulum messages; encode32's
+[Wurm ESP Revisited](https://github.com/encode32/WurmEspRevisited) for the idea of highlighting tiles; bdew's
+[compass](https://github.com/bdew-wurm/compass) mod for the coordinates. No code was taken from them; the
+distances come from the game's own server code.
+
 **Download:** the `WaterDivining` zip on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page.
