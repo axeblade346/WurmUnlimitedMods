@@ -54,8 +54,7 @@ the server adds its own items; nothing is sent to the server, and your character
 
 ## Credits
 
-The Wurmpedia "Water divining" page for the pendulum messages; encode32's
-[Wurm ESP Revisited](https://github.com/encode32/WurmEspRevisited) for the idea of highlighting tiles; bdew's
+The Wurmpedia "Water divining" page for the pendulum messages, and bdew's
 [compass](https://github.com/bdew-wurm/compass) mod for the coordinates. No code was taken from them; the
 distances come from the game's own server code.
 

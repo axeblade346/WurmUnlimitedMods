@@ -53,8 +53,7 @@ axeblade on the Wurm modding Discord, or an issue on this repository.
 - Warlander, for the WOM Model Viewer and DeedPlanner 3 that the viewer is modelled on.
 - Xintao Wang and contributors, for Real-ESRGAN.
 - Ago, for the Wurm Unlimited client mod loader.
-- For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, encode32's Wurm ESP Revisited
-  (https://github.com/encode32/WurmEspRevisited) for the idea of highlighting tiles, and bdew's compass mod
+- For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, and bdew's compass mod
   (https://github.com/bdew-wurm/compass) for the position shown on the compass. No code was taken from them.
 
 Wurm Unlimited is owned by Code Club AB. This project is not affiliated with Code Club AB.
