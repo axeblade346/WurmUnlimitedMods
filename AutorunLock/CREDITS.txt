@@ -1,0 +1,4 @@
+Autorun lock 1.0
+Made by Axeblade (axeblade346 on the Sklotopolis forums), 16 December 2026.
+The highway reading and the window layout come from Axeblade's Waypoint Beam 2.1 (whose original 1.0 is by Locath / Delulu).
+The compass mouse-over idea follows bdew's compass and tooltips mods (no code copied).

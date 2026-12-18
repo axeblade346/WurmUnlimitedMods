@@ -13,18 +13,22 @@ import org.gotti.wurmunlimited.modsupport.console.ConsoleListener;
 import org.gotti.wurmunlimited.modsupport.console.ModConsole;
 
 import com.wurmonline.client.game.CaveDataBuffer;
+import com.wurmonline.client.game.NearTerrainDataBuffer;
 import com.wurmonline.client.game.World;
 import com.wurmonline.client.renderer.PickData;
 import com.wurmonline.client.renderer.gui.HeadsUpDisplay;
+import com.wurmonline.client.renderer.structures.BridgePartData;
+import com.wurmonline.client.renderer.structures.StructureData;
 
 /**
  * Cave Heights: adds the four corner heights, the height above the floor and the border slopes of a cave ceiling
- * to its mouse-over text. The game keeps these heights for drawing the cave but never shows
+ * to its mouse-over text. Since 1.1.0 it also adds the level and height of built floors, roofs and bridges and
+ * their height above the ground under them. The game keeps these heights for drawing but never shows
  * them. Read-only: nothing is sent to the server.
  */
 public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Configurable, ConsoleListener {
 
-	static final String VERSION = "1.0.1";
+	static final String VERSION = "1.1.0";
 	static final String NAME = "Cave Heights ( V#: " + VERSION + " )";
 	private static final Logger logger = Logger.getLogger(CaveHeightsMod.class.getName());
 
@@ -32,26 +36,48 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	private static final int CEILING = 1;
 	/** CaveDataBuffer returns this outside the area it has data for */
 	private static final int NO_DATA = -100;
+	/** the server's floor level is its height offset divided by this (one storey = 3 m = 30 dirt) */
+	private static final int STOREY = 30;
+	/** keeps bridge corner lookups inside the bridge part's own tile */
+	private static final float INSET = 0.01f;
 
 	private static boolean enabled = true;
+	private static boolean floors = true;
+	private static boolean bridges = true;
 	private static HeadsUpDisplay hud;
 	private static boolean errorShown = false;
 
 	@Override
 	public void configure(Properties p) {
-		enabled = !"false".equalsIgnoreCase(p.getProperty("enabled", "true").trim());
-		logger.info(NAME + " : " + (enabled ? "on" : "off"));
+		enabled = isOn(p, "enabled");
+		floors = isOn(p, "floors");
+		bridges = isOn(p, "bridges");
+		logger.info(NAME + " : " + state());
+	}
+
+	private static boolean isOn(Properties p, String key) {
+		return !"false".equalsIgnoreCase(p.getProperty(key, "true").trim());
 	}
 
 	@Override
 	public void preInit() {
+		javassist.ClassPool pool = HookManager.getInstance().getClassPool();
+		hook(pool, "com.wurmonline.client.renderer.cave.CaveWallPicker",
+				"axeblade.wurm.caveheights.CaveHeightsMod.describe($1, world, x, y, wallSide);", "cave");
+		hook(pool, "com.wurmonline.client.renderer.structures.FloorData",
+				"axeblade.wurm.caveheights.CaveHeightsMod.describeFloor($1, world, $0, \"Floor\");", "floor");
+		hook(pool, "com.wurmonline.client.renderer.structures.RoofData",
+				"axeblade.wurm.caveheights.CaveHeightsMod.describeFloor($1, world, $0, \"Roof\");", "roof");
+		hook(pool, "com.wurmonline.client.renderer.structures.BridgePartData",
+				"axeblade.wurm.caveheights.CaveHeightsMod.describeBridge($1, world, $0);", "bridge");
+	}
+
+	/** adds code after the game's own getHoverDescription of a class; one failing hook leaves the others working */
+	private static void hook(javassist.ClassPool pool, String cls, String code, String what) {
 		try {
-			javassist.ClassPool pool = HookManager.getInstance().getClassPool();
-			javassist.CtClass picker = pool.get("com.wurmonline.client.renderer.cave.CaveWallPicker");
-			picker.getDeclaredMethod("getHoverDescription").insertAfter(
-					"axeblade.wurm.caveheights.CaveHeightsMod.describe($1, world, x, y, wallSide);");
+			pool.get(cls).getDeclaredMethod("getHoverDescription").insertAfter(code);
 		} catch (Throwable t) {
-			logger.log(Level.SEVERE, NAME + " : could not hook the cave mouse-over", t);
+			logger.log(Level.SEVERE, NAME + " : could not hook the " + what + " mouse-over", t);
 		}
 	}
 
@@ -83,12 +109,70 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 			pd.addText("From floor : SW " + (c[2] - f[2]) + "   SE " + (c[3] - f[3]));
 			pd.addText("Ceiling slopes : " + slopes(c));
 		} catch (Throwable t) {
-			if (!errorShown) {
-				errorShown = true;
-				logger.log(Level.WARNING, NAME + " : " + t, t);
-				console("stopped working : " + t + ". Please send this line to Axeblade.");
-			}
+			failed(t);
 		}
+	}
+
+	/**
+	 * called from FloorData/RoofData.getHoverDescription after the game's own text. A floor or roof is flat at its
+	 * height offset above the tile's NW corner: the server sends that offset and the client places the model there.
+	 */
+	public static void describeFloor(PickData pd, World world, StructureData s, String what) {
+		if (!enabled || !floors || pd == null || world == null || s == null) return;
+		try {
+			int x = s.getTileX(), y = s.getTileY();
+			int offset = s.getHeightOffset();
+			pd.addText(what + " level : " + Math.floorDiv(offset, STOREY) + "   (" + offset + " over NW corner)");
+			int[] g = ground(world, x, y, s.getLayer());
+			if (g == null) return;
+			int h = g[0] + offset;
+			pd.addText(what + " height : " + h);
+			pd.addText("Above ground : NW " + (h - g[0]) + "   NE " + (h - g[1]));
+			pd.addText("Above ground : SW " + (h - g[2]) + "   SE " + (h - g[3]));
+			pd.addText("Ground slopes : " + slopes(g));
+		} catch (Throwable t) {
+			failed(t);
+		}
+	}
+
+	/** called from BridgePartData.getHoverDescription after the game's own text; bridge parts can slope */
+	public static void describeBridge(PickData pd, World world, BridgePartData b) {
+		if (!enabled || !bridges || pd == null || world == null || b == null) return;
+		try {
+			int x = b.getTileX(), y = b.getTileY();
+			float x0 = x * 4 + INSET, x1 = x * 4 + 4 - INSET, y0 = y * 4 + INSET, y1 = y * 4 + 4 - INSET;
+			int[] h = { dirt(b.getBridgeInterpolatedHeight(x0, y0)), dirt(b.getBridgeInterpolatedHeight(x1, y0)),
+					dirt(b.getBridgeInterpolatedHeight(x0, y1)), dirt(b.getBridgeInterpolatedHeight(x1, y1)) };
+			pd.addText("Bridge corners : NW " + h[0] + "   NE " + h[1]);
+			pd.addText("Bridge corners : SW " + h[2] + "   SE " + h[3]);
+			pd.addText("Bridge slopes : " + slopes(h));
+			int[] g = ground(world, x, y, b.getLayer());
+			if (g == null) return;
+			pd.addText("Above ground : NW " + (h[0] - g[0]) + "   NE " + (h[1] - g[1]));
+			pd.addText("Above ground : SW " + (h[2] - g[2]) + "   SE " + (h[3] - g[3]));
+		} catch (Throwable t) {
+			failed(t);
+		}
+	}
+
+	/** ground (or cave floor) heights in dirt at the corners NW, NE, SW, SE of a tile; null when not known */
+	private static int[] ground(World world, int x, int y, int layer) {
+		if (layer < 0) {
+			CaveDataBuffer cb = world.getCaveBuffer();
+			if (cb == null) return null;
+			int[] g = { cb.getRawFloor(x, y), cb.getRawFloor(x + 1, y), cb.getRawFloor(x, y + 1), cb.getRawFloor(x + 1, y + 1) };
+			for (int v : g) if (v == NO_DATA) return null;
+			return g;
+		}
+		NearTerrainDataBuffer tb = world.getNearTerrainBuffer();
+		if (tb == null) return null;
+		return new int[] { dirt(tb.getHeight(x, y)), dirt(tb.getHeight(x + 1, y)), dirt(tb.getHeight(x, y + 1)),
+				dirt(tb.getHeight(x + 1, y + 1)) };
+	}
+
+	/** metres to dirt (0.1 m) */
+	private static int dirt(float metres) {
+		return Math.round(metres * 10f);
 	}
 
 	/** border slopes N, E, S, W as the height difference between the border's two corners */
@@ -98,8 +182,20 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		return "N " + n + "   E " + e + "   S " + s + "   W " + w;
 	}
 
+	private static void failed(Throwable t) {
+		if (!errorShown) {
+			errorShown = true;
+			logger.log(Level.WARNING, NAME + " : " + t, t);
+			console("stopped working : " + t + ". Please send this line to Axeblade.");
+		}
+	}
+
 	private static void console(String s) {
 		if (hud != null) hud.consoleOutput(NAME + " : " + s);
+	}
+
+	private static String state() {
+		return (enabled ? "on" : "off") + ", floors " + (floors ? "on" : "off") + ", bridges " + (bridges ? "on" : "off");
 	}
 
 	@Override
@@ -108,9 +204,12 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		String[] a = string.trim().split("\\s+");
 		if (a.length == 0 || !"caveheights".equalsIgnoreCase(a[0])) return false;
 		String cmd = a.length > 1 ? a[1].toLowerCase() : "";
+		String arg = a.length > 2 ? a[2].toLowerCase() : "";
 		if ("on".equals(cmd)) enabled = true;
 		else if ("off".equals(cmd)) enabled = false;
-		console((enabled ? "on" : "off") + ". Commands : caveheights on|off");
+		else if ("floors".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) floors = "on".equals(arg);
+		else if ("bridges".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) bridges = "on".equals(arg);
+		console(state() + ". Commands : caveheights on|off, caveheights floors on|off, caveheights bridges on|off");
 		return true;
 	}
 

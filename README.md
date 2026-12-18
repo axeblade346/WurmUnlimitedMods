@@ -15,6 +15,23 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
 
+## Beta branch: mods for testing
+
+**This is the `beta` branch.** These mods are here so others can test them before they go to `main`.
+Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade, or an issue on this repository.
+
+| Mod | Version | What it is |
+|---|---|---|
+| [Cave Heights](CaveHeights) | 1.1.0 | Cave ceiling heights, and now also the level and height of floors, roofs and bridges, in the mouse-over text |
+| [Autorun Lock](AutorunLock) | 1.3 | Autorun that keeps a straight line, stops at slopes, gaps and deep water, follows highways and bridges, rides and sails |
+| [Waypoint Beam](WaypointBeam) | 2.3 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) |
+| [Sermon Style](SermonStyle) | 0.2 | Easier-to-read Sklotopolis sermon tracker windows and Sermon chat tab |
+| [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.0 | Fills the crafting window with the next component an unfinished item needs (turned off by default) |
+| [Sklo Planters](SkloPlanters) | 0.1 | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show a planter instead of a sack |
+
+Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
+Rename it to `.properties` (game closed) to turn the mod on.
+
 ## Installing
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and

@@ -1,0 +1,21 @@
+Waypoint Beam - credits
+=======================
+
+Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
+  Used and published with her permission (Discord, 16 Dec 2026).
+  Waypoint Beam 1.0: the "waypoint" console command and a beam of light on a tile of your choice.
+  Her original files are kept unchanged in the folder original-by-Delulu.
+
+Version 2.0 to 2.3: changes by Axeblade (axeblade346 on the Sklotopolis forums).
+  2.0: options window, Altar of Three / Bone Altar / custom colour beams, green direction arrow.
+  2.1: navigation along highways (red arrows; around steep land, fences, water and deeds),
+       the last 100 named places and 10 favourites with their own beams.
+  2.2: "Take me home" routes in caves, joining highways where you stand, highway cost setting,
+       arrows half a metre up, and your own web map files (deeds, highways, map picture or tiles),
+       read loosely so other web map styles work. Made for the Sklotopolis servers.
+  2.3: bridges and tunnels on the way (stacked highways, unfinished bridges gone around), bridge warnings,
+       names over nearby beams, a beam colour for each place, around thorn bushes, WurmMapGen web maps
+       (roads read off the map picture), ways for boats and crocodiles, deeds as places to go to,
+       the window in three columns.
+
+Building: sh build.sh (needs a JDK and Wurm Unlimited; see the paths at the top of build.sh).

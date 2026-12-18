@@ -1,0 +1,35 @@
+classname=axeblade.wurm.assistedcrafting.AssistedCraftingMod
+classpath=assistedcrafting.jar
+sharedClassLoader=true
+# Assisted Continue Crafting ( V#: 1.4.0 ) by Axeblade
+# While the crafting window is open with an unfinished item in one slot and the other slot empty, it puts the next
+# component the unfinished item needs from your inventory into the empty slot (all you have of it, up to 100,
+# never more than it still needs), the same way the game's "add to crafting window" keybind does. When the slot is
+# used up it fills it again, until the item needs no more of that component, then it does the next one. You still click Continue yourself: it never starts, repeats or queues
+# an action, never takes components from containers outside your inventory or the ground, and never replaces what you put
+# in a slot. The unfinished item may be in your inventory or on the ground (guard tower, forge, ship); planned
+# fences, walls, floors and roofs are left to you. Only use it where the server owner allows it.
+#
+# In game (console F1) : assist, assist on|off, assist items <1-100>, assist every <seconds>, assist rare on|off,
+# assist leave <component>|all|none
+
+# Start switched on
+enabled=true
+
+# Seconds between checks (3 at least, 5 by default)
+checkSeconds=5
+
+# How many of the needed component to put in the slot at a time (1-100), never more than the item still needs
+# and never more than you have.
+itemsPerFill=100
+
+# A console line (F1) each time it puts items in the slot, or finds none (nothing goes to the Event tab)
+consoleMessages=true
+
+# Also use rare, supreme and fantastic items (true/false, false by default). They are added last: normal ones are
+# added only up to what is needed minus your rarity ones. Rarity is the item's own, so plain "rare meat" is normal.
+useRare=false
+
+# Components to leave the last one of to you, comma separated (e.g. peg,hull plank), all for every one, or empty.
+# It adds what is needed minus 1 and moves on when only 1 is left, e.g. the last peg that sets a knarr's wood type.
+leaveOne=
