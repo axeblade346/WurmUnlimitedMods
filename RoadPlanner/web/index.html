@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadplanner WEB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a surveyor's field sheet: calm, exact, numbers first.
+   IDEA: the game's map dump as the survey plate, your walk drawn on it, and the cross-section under it.
+   PICTURE: the map with the route and height pins; below it the ground profile (surface, dirt, rock, water).
+   COLOUR: deep moss header, chalk panels, signal orange for selection; heights run blue to red; dirt brown, rock grey.
+   TYPE: Archivo 800 titles, Archivo body, Archivo Narrow for figures. LAYOUT: map + field book, profile full width, readings below. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1ec,#121815);--panel:light-dark(#ffffff,#1b2420);--ink:light-dark(#18211c,#e9efe9);
+  --dim:light-dark(#5a6a60,#9aaba0);--line:light-dark(#d6ddd6,#2c3832);--moss:light-dark(#2f4a3c,#243a2f);
+  --sig:#ff7a29;--field:light-dark(#f6f8f5,#151d19);--dirt:#8a5a34;--rock:#7d8288;--water:#3a78c2;--surf:#3f9a52}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--moss);color:#eef5ee;padding:18px max(3vw,16px) 16px}
+h1{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:#c9dbcf;max-width:75ch}
+header p.notice{margin-top:8px;font-size:14px;color:#eef5ee;border-left:3px solid var(--sig);padding-left:10px}
+.wrap{padding:16px max(3vw,16px) 32px;display:grid;gap:16px}
+.leftcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.leftcol>.box{margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig{position:relative;min-height:340px;height:min(66vh,760px);background:var(--field);touch-action:none;cursor:grab}
+.fig.drag{cursor:grabbing}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.prof{height:300px;min-height:260px;cursor:crosshair;touch-action:pan-y}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.bar .sp{flex:1}
+button,.file,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button,.file{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.go{background:var(--moss);color:#eef5ee;border-color:transparent;font-weight:600}
+button:focus-visible,.file:focus-within,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.file{position:relative}.file input{position:absolute;width:1px;height:1px;opacity:0}
+select,input[type=text],input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px}
+aside{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:19px;margin:0 0 8px;font-weight:800;line-height:1.2}
+.ph{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:12px 14px 0}
+.ph h2{margin:0}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:10px;font:14px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+.hint{color:var(--dim);font-size:14px;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:600 14px 'Archivo Narrow',sans-serif;color:var(--dim)}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.grad{display:block;width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b6cb0,#38a169,#ecc94b,#e53e3e)}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border:1px solid var(--line);text-align:center!important;white-space:nowrap}
+th{background:color-mix(in srgb,var(--line) 45%,transparent)}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 18%,transparent)}
+th{position:sticky;top:0;background:var(--panel);font:600 13px 'Archivo Narrow',sans-serif;color:var(--dim);z-index:1}
+td.n{text-align:right;font-family:'Archivo Narrow',sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+tbody tr.sel td{background:color-mix(in srgb,var(--sig) 16%,transparent)!important}
+#rows tr{cursor:pointer}
+.tracks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tracks li{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tracks li.on{border-color:var(--sig);box-shadow:0 0 0 1px var(--sig)}
+.tracks .hd{display:flex;gap:8px;align-items:center}
+.tracks .hd input{flex:1;min-height:38px;font-weight:600}
+.tracks .hd button{min-height:38px;padding:0 10px}
+.legs{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.legs li{border:0;padding:2px 0;display:flex;gap:8px}
+.legs b{font-family:'Archivo Narrow',sans-serif}
+.turn{color:var(--sig);font-weight:600}
+.mapset{padding:4px 14px 12px;border-top:1px solid var(--line)}
+.mapset h2{margin:8px 0 2px}
+.mapset .hint{margin:4px 0}
+.mapset .row{flex-wrap:wrap;align-items:center}
+.ck{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.empty{color:var(--dim);padding:10px 0;font-size:15px}
+.tip{position:absolute;pointer-events:none;background:#101814ee;color:#f0f6f1;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;display:none;max-width:260px;z-index:3;white-space:nowrap}
+#msg{min-height:1.4em;font-size:14px;color:var(--dim)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;font:600 14px 'Archivo Narrow',sans-serif;color:var(--dim);padding:0 14px}
+.stats b{color:var(--ink)}
+details>summary{cursor:pointer;font-weight:800;font-size:19px;padding:12px 14px;min-height:44px}
+details .in{padding:0 14px 14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Roadplanner WEB</h1>
+  <p>Paste a walk from your event log: the route goes on the map, split into straight stretches along X or Y with the turns between them, and the ground profile (surface, dirt, rock, water level) is drawn underneath.</p>
+  <p class="notice">This is a community project and not part of the Sklotopolis team's work. Contact: Axeblade346 (Forums) / Seraphinaknight (Inf6 / Discord)</p>
+</header>
+<div class="wrap">
+  <div class="top">
+    <div class="leftcol">
+    <div class="box">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
+      <div class="bar">
+        <select id="server" aria-label="Server map"></select>
+        <label class="file" title="Use your own map image for this server (any size, 256 to 8192 tiles)">Load map image<input type="file" id="mapfile" accept="image/*"></label>
+        <button id="pngout" title="Save the whole map with everything drawn on it as a PNG, one pixel per map image pixel (2048 × 2048, 4096 × 4096 …)">Export PNG</button><button id="fit">Fit map</button><button id="fitT">Fit track</button>
+        <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
+        <label class="ck" title="The server's deeds from its deeds.json, like the Livemap mod: deed green, perimeter red"><input type="checkbox" id="sdeeds" checked> Server deeds</label>
+        <select id="lab" aria-label="Pin label"><option value="h">Label: height</option><option value="d">Label: dirt</option><option value="r">Label: rock</option><option value="">No labels</option></select>
+        <span class="sp"></span>
+        <span class="legend"><span id="lmin">–</span><span class="grad"></span><span id="lmax">–</span></span>
+      </div>
+      <div class="mapset">
+        <h2>Map</h2>
+        <p class="hint" id="mapsrc">Map: loading…</p>
+        <div class="row"><button id="online">Use the online map</button>
+          <label for="size">Map size (tiles)</label><input type="number" id="size" min="64" step="64" style="width:7em" title="Set from the image (1 pixel = 1 tile). If your map dump was saved smaller or bigger than the map, type the real map size here.">
+          <label for="base">Pin links</label><input type="text" id="base" value="https://andistyr.github.io/wu-map/14903/" style="flex:1;min-width:14em"></div>
+        <div class="row"><span class="hint" id="sdeedsrc" style="flex:1">Server deeds: loading…</span><button id="sdeedsre">Reload deeds</button></div>
+        <p class="hint">Map size is set from the image (1 pixel = 1 tile). If your map dump was saved smaller or bigger than the map, type the real size.</p>
+      </div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 id="ptitle">Ground profile</h2>
+        <span class="legend"><span><i style="background:var(--surf)"></i>Height above water</span><span><i style="background:var(--rock)"></i>Rock (height − dirt)</span><span><i style="background:var(--dirt);opacity:.6"></i>Dirt</span><span><i style="background:var(--water)"></i>Water level</span><span><i style="background:var(--sig)"></i>Turn</span></span>
+      </div>
+      <div class="bar" style="border-top:0;padding-bottom:0">
+        <select id="pmode" aria-label="Profile view"><option value="auto">View: lines over each other (when there are several)</option><option value="lines">View: lines over each other</option><option value="walk">View: along the walk, with turns</option></select>
+        <select id="paxis" aria-label="Lines along"><option value="auto">Lines: along the longest axis</option><option value="Y">Lines along Y (compared by Y)</option><option value="X">Lines along X (compared by X)</option></select>
+      </div>
+      <div class="bar" id="planbar" style="border-top:0">
+        <b>Best path</b>
+        <label class="ck"><input type="checkbox" id="pon" checked> show</label>
+        <select id="pstep" aria-label="Slope rule"><option value="steps">only flat, +limit or −limit per tile</option><option value="any">any slope up to ±limit per tile</option></select>
+        <label>limit <input type="number" id="plim" value="10" min="1" max="100" style="width:5em"></label>
+        <label>stay above rock by <input type="number" id="pclear" value="0" min="0" max="200" style="width:5em"></label>
+        <label class="ck"><input type="checkbox" id="pfill" checked> may fill dips</label>
+      <label class="ck" title="The planner may put the road through rock. Entrance and exit: the rock corners at the edge are shaped down to the road, and the corners one tile in are both 50 or more above the road. Inside, the rock stays 50 above the road. Needs the rock layer: dirt readings or bare rock."><input type="checkbox" id="ptun"> tunnels through rock</label>
+      <label title="How much work one tunnel tile is, counted like dirt moved. Higher: tunnels only where they save a lot of digging and filling.">tunnel tile = <input type="number" id="ptcost" value="20" min="1" max="500" style="width:4.5em"> dirt</label>
+      <label title="How much the tunnel floor may rise or fall per tile inside (0 = flat)">tunnel slope ± <input type="number" id="ptlim" value="20" min="0" max="100" style="width:4.5em"></label>
+      <label title="The floor drops this much on the entrance tile going in, and rises as much on the exit tile coming out">entrance drop <input type="number" id="ptdrop" value="20" min="0" max="100" style="width:4.5em"></label>
+      <label title="For tunnels only: where the rock isn't known (no dirt reading, not bare rock), assume this much dirt over the rock. Empty = only where the rock is known.">unknown rock: assume <input type="number" id="padirt" value="" placeholder="–" min="0" max="500" style="width:4.5em"> dirt</label>
+        <select id="pchange" aria-label="Keep slopes together" title="How much extra dirt the path may move to avoid a change of slope"><option value="0">Slopes: least dirt, any number of changes</option><option value="10">Slopes: keep together a little</option><option value="30" selected>Slopes: keep together (one slope over several tiles)</option><option value="80">Slopes: keep together strongly</option></select>
+        <label class="ck"><input type="checkbox" id="pround" checked> heights in 10s (410, 420, 430…)</label>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="fig prof" id="pfig"><svg id="psvg"></svg><div class="tip" id="ptip"></div></div>
+      <div class="stats" id="planout" style="padding-bottom:12px"></div>
+    </div>
+
+    </div>
+    <aside>
+      <section class="card">
+        <h2>Add a walk</h2>
+        <textarea id="paste" spellcheck="false" placeholder="[14:47:40] Your current coordinates are: x: 706   y: 909
+[14:47:40] Dirt above rock: 51
+[14:47:40] Height above water: 242"></textarea>
+        <div class="row"><label class="file">Open readings file (.csv, .txt)<input type="file" id="csvin" accept=".csv,.txt,.log" multiple></label></div>
+        <div class="row"><button class="go" id="add">Add as new track</button><button id="addTo">Add to selected</button><button id="clearpaste">Clear box</button></div>
+        <p class="hint">Paste the event log as it is: other lines are skipped, a spot read twice in a row counts once. Each "coordinates" line starts a reading; the dirt and height lines after it belong to it.</p>
+        <p id="msg" role="status"></p>
+      </section>
+      <section class="card">
+        <h2>Deeds (DeedPlanner .MAP)</h2>
+        <div class="row"><label class="file">Load .MAP files<input type="file" id="mapin" accept=".map,.MAP" multiple></label><button id="mapclr" title="Forget every .MAP loaded for this server (your files on disk are not touched)">Remove all</button></div>
+        <ul class="tracks" id="deeds"></ul>
+        <p class="hint">A DeedPlanner map has a height for every tile corner of the deed, but no rock layer and no place on the server. To place it: stand on a tile you can find in DeedPlanner (the token is found by itself), paste that coordinates + height reading in the "Add a walk" box, enter the tile's DeedPlanner x,y and press "Place from box". Heights that were changed in game after the export (flattened, dug) won't match: "Fit height to walks" takes the middle difference to your walked readings.</p>
+      </section>
+      <section class="card" id="roadcard">
+        <h2>Road plan</h2>
+        <label class="ck"><input type="checkbox" id="rall"> Plan from all tracks and deeds on this server</label>
+        <div class="row"><select id="rax" aria-label="Lines along"><option value="Y">Lines along Y at x</option><option value="X">Lines along X at y</option></select>
+          <input type="number" id="rk0" aria-label="First line" style="width:5.5em"> to <input type="number" id="rk1" aria-label="Last line" style="width:5.5em"></div>
+        <div class="row"><span id="ralong">from y</span> <input type="number" id="rc0" placeholder="start" aria-label="Start" style="width:5.5em"> to <input type="number" id="rc1" placeholder="end" aria-label="End" style="width:5.5em"></div>
+        <p class="hint">One place for the whole road instead of one plan per track: a 2-tile road on x 704 to 706 uses the corner lines 704, 705 and 706. Every track's readings and the deeds are put together; a corner you walked counts before a deed's height, and the newest reading of a corner counts. Empty start / end: as far as your readings go.</p>
+        <p class="hint" id="rnote" role="status"></p>
+        <p class="hint" id="deedwarn" role="status"></p>
+        <h2 style="margin-top:12px">Ground rules</h2>
+        <label class="ck" title="A corner shared with a paved tile (beside the road or under it) keeps its height. It is changed only where the slope limit leaves no other way. The slope is checked on the road's own tiles, not on the paved tiles beside it."><input type="checkbox" id="rkeep" checked> keep the heights of paved tiles touching the road</label>
+        <div class="row"><label title="Tar and clay are easy to raise but take many digging actions to lower by 1: where they touch the road, the plan fills up rather than digs down">tar / clay: lowering 1 = <input type="number" id="rtar" value="20" min="1" max="500" style="width:4.5em"> digs</label></div>
+        <div class="row"><label title="Cave floors are easy to mine down; raising one needs mortar, which is a lot of work: the plan mines a corner down rather than raising another">cave floor: raising 1 (mortar) = <input type="number" id="rmortar" value="20" min="1" max="500" style="width:4.5em"> digs</label></div>
+        <div class="row"><label title="Extra work counted for each tunnel entrance or exit, so a tunnel runs all the way between its two ends rather than coming up for a short open stretch. An existing cave exit costs nothing.">each tunnel entrance / exit = <input type="number" id="rportal" value="300" min="0" max="5000" style="width:5em"> dirt</label></div>
+        <label class="ck"><input type="checkbox" id="rbridge" checked> bridges over water</label>
+        <div class="row"><label title="How much work one bridge tile is, counted like dirt moved">bridge tile = <input type="number" id="rbcost" value="40" min="0" max="1000" style="width:4.5em"> dirt</label><label title="The deck is at least this much above the ground and the water under it">deck clear <input type="number" id="rbclear" value="10" min="0" max="200" style="width:4.5em"></label></div>
+        <p class="hint">Every bridge gets a flat tile before each end. Tunnels follow the tunnel settings above the profile.</p>
+        <h2 style="margin-top:12px">Set by hand</h2>
+        <textarea id="rset" spellcheck="false" style="min-height:90px" placeholder="900 = 310&#10;704,880 = 290&#10;tunnel 880-920&#10;bridge 850-858"></textarea>
+        <p class="hint">One per line, numbers along the lines (y for lines along Y). <b>900 = 310</b>: road height 310 at 900. <b>704,880 = 290</b>: corner 704,880, so its row gets road 290. <b>tunnel 880-920</b>: tunnel entrance at 880, exit at 920. <b>bridge 850-858</b>: bridge ends at 850 and 858 (an overpass too). Works for one track or for the whole road.</p>
+      </section>
+      <section class="card">
+        <h2>Tracks</h2>
+        <ul class="tracks" id="tracks"></ul>
+        <div class="row"><button id="copy">Copy tracks as CSV</button><button id="undo" disabled>Undo</button></div>
+        <p class="hint">Kept in this browser only. Copy as CSV to keep or share; paste the CSV back into the box to restore.</p>
+      </section>
+    </aside>
+  </div>
+
+  <details class="box" id="planbox">
+    <summary>Best path, tile by tile <span id="plancount" class="hint"></span></summary>
+    <div class="in"><div class="scroll"><table><thead id="planhead"></thead><tbody id="planrows"></tbody></table></div>
+    <p class="hint">One row per corner along the road. Each reading (/gps x, y) is the height of that tile corner, and the road keeps one height across all lines at that corner. For each line: the corner's height now, then the digs (↓) to bring it down to the road or the dirt to drop (↑) to raise it; = means it is already right. Corners you didn't stand on are estimated from the readings either side and marked ~: read them to be exact.</p></div>
+  </details>
+
+  <details class="box" id="readbox">
+    <summary>Readings of the selected track <span id="count" class="hint"></span></summary>
+    <div class="in"><div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>X</th><th>Y</th><th>Height</th><th>Dirt</th><th>Rock</th><th>Stretch</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  </details>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+// lowest / highest of an array (a loop: spreading 200 000 values into Math.min overflows)
+const amin = (a) => { let m = Infinity; for (const v of a) if (v < m) m = v; return m; };
+const amax = (a) => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } } };
+const SAMPLE = [[706,910,51,232],[706,909,51,242],[706,908,53,256],[706,907,56,268],[706,906,57,274],[706,905,56,284],[706,904,61,290],[706,903,62,289],[706,901,63,283],[706,899,63,285],[706,896,60,291],[706,893,61,297],[706,890,53,318],[706,887,55,349],[706,884,55,383],[706,881,56,406],[706,878,52,441],[706,875,55,471],[706,872,51,510],[706,869,53,539],[706,866,58,569],[706,862,60,585],[706,858,53,590],[706,854,49,605],[706,850,47,619],[706,846,47,607],[706,842,56,608],[706,838,56,582],[706,834,58,564],[706,830,56,544],[706,826,57,504],[706,822,57,476],[706,818,57,456],[706,814,55,439],[706,810,57,422],[706,806,54,431],[706,802,52,440],[706,798,51,449],[706,794,51,438],[706,790,59,416],[706,786,55,400],[706,782,55,383],[706,778,56,370],[706,774,54,364],[706,770,56,375],[706,766,59,386],[706,764,59,388]];
+// Sklotopolis map dumps: https://web.game.sklotopolis.com/unlimited/<n>/mapdump-flat.png
+const SERVERS = [['2', 'Liberty'], ['3', 'Novus'], ['4', 'Caza'], ['5', 'OLD Infinity'], ['6', 'New Infinity']];
+const dumpUrl = (n) => `https://web.game.sklotopolis.com/unlimited/${n}/mapdump-flat.png`;
+const srvName = (n) => (SERVERS.find((x) => x[0] === n) || [n, 'Server ' + n])[1];
+$('server').innerHTML = SERVERS.map(([n, name]) => `<option value="${n}">${n} · ${name}</option>`).join('');
+let server = store.get('whs.server', '6');
+$('server').value = server;
+let tracks = store.get('whs.tracks', null);
+if (!tracks) tracks = [{ id: 1, name: 'Sample: your walk x 706, y 910 → 764', sample: true, pts: SAMPLE.map(([x, y, d, h]) => ({ x, y, h, d, t: '' })) }];
+for (const t of tracks) t.server ||= '6';   // tracks from before servers were added: New Infinity
+let cur = store.get('whs.cur', tracks[0] ? tracks[0].id : null), sel = -1, img = null, undo = [];
+const mine = () => tracks.filter((t) => t.server === server);
+let view = { s: 1, ox: 0, oy: 0 };
+const cv = $('cv'), fig = $('fig'), ctx = cv.getContext('2d'), tip = $('tip');
+const BASES = store.get('whs.bases', { 6: 'https://andistyr.github.io/wu-map/14903/' });
+$('base').value = BASES[server] || '';
+$('size').value = store.get('whs.size.' + server, 2048);
+$('lab').value = store.get('whs.lab', 'h');
+const N = () => Number($('size').value) || 2048;
+const track = () => mine().find((t) => t.id === cur) || null;
+const save = () => { store.set('whs.tracks', tracks); store.set('whs.cur', cur); };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- parsing (event log, wu-map links, CSV)
+function parse(text) {
+  const out = []; let r = null, inCave = false;
+  const push = (o) => { const last = out[out.length - 1]; if (last && last.x === o.x && last.y === o.y) { r = last; if (o.t) last.t = o.t; return; } r = o; out.push(o); };
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim(); if (!l) continue;
+    const t = (/^\[(\d\d:\d\d:\d\d)\]/.exec(l) || [])[1] || '';
+    if (/you enter the cave/i.test(l)) { inCave = true; continue; }
+    if (/you leave the cave|you exit the cave/i.test(l)) { inCave = false; continue; }
+    let m = /x:\s*(-?\d+)\s+y:\s*(-?\d+)/i.exec(l);
+    if (m) { push({ x: +m[1], y: +m[2], h: null, d: null, t, cave: inCave || undefined }); continue; }
+    m = /#(\d+)_(\d+)\b/.exec(l);
+    if (m) { if (!r || r.x !== +m[1] || r.y !== +m[2]) push({ x: +m[1], y: +m[2], h: null, d: null, t }); continue; }
+    m = /dirt above rock:\s*(-?\d+)/i.exec(l); if (m && r) { r.d = +m[1]; continue; }
+    m = /height above water:\s*(-?\d+)/i.exec(l); if (m && r) { r.h = +m[1]; continue; }
+    m = /^(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d*)\s*,\s*(-?\d*)\s*(?:,\s*"?([^",]*)"?)?\s*(?:,\s*"?([^",]*)"?)?\s*(?:,\s*"?([^",]*)"?)?\s*(?:,\s*"?([^",]*)"?)?$/.exec(l);   // x,y,height,dirt,time,track[,cave[,tile]]
+    if (m) { const o = { x: +m[1], y: +m[2], h: m[3] === '' ? null : +m[3], d: m[4] === '' ? null : +m[4], t: m[5] || '' }; o.track = m[6] || ''; if (/cave/i.test(m[7] || '')) o.cave = true; if (/^TILE_/.test(m[8] || '')) o.tile = m[8]; out.push(o); r = o; }
+  }
+  return out;
+}
+// Several readings of the same spot (the ground was changed between walks): keep the newest, and keep the
+// older readings only where there is no newer one. Surface and cave floor are different spots.
+// Newer = later time stamp (file date + time of day); without stamps, later in the list.
+function newestOnly(pts) {
+  const best = new Map();
+  pts.forEach((p, i) => {
+    if (p.h == null) return;
+    const k = p.x + ',' + p.y + (p.cave ? 'c' : ''), o = best.get(k);
+    if (!o || (p.ts != null && o.p.ts != null ? p.ts >= o.p.ts : i >= o.i)) best.set(k, { p, i });
+  });
+  const keep = new Set([...best.values()].map((o) => o.p));
+  const out = pts.filter((p) => p.h == null || keep.has(p));
+  return { pts: out, dropped: pts.length - out.length };
+}
+// the date of a readings file: from its name (readings_2026-11-22.csv, roadplan_20261122-164216.MAP), else when it was saved
+function fileDate(f) {
+  const m = /(20\d\d)-?(\d\d)-?(\d\d)(?:[-_ T]?(\d\d)(\d\d)(\d\d))?/.exec(f.name);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  return f.lastModified || Date.now();
+}
+const daySecs = (t) => { const m = /(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(t || ''); return m ? (+m[1] * 3600 + +m[2] * 60 + +(m[3] || 0)) * 1000 : null; };
+function addWalk(asNew, pre) {
+  const got = pre || parse($('paste').value);
+  if (got.some((p) => p.d != null)) for (const p of got) if (p.h != null && p.d == null) p.cave = true;   // no "Dirt above rock" line: inside a cave
+  if (!got.length) { $('msg').textContent = 'No coordinates found in the box.'; return; }
+  undo.push(JSON.stringify(tracks));
+  tracks = tracks.filter((t) => !t.sample || t.server !== server);
+  const byName = {};
+  if (got.some((p) => p.track)) {   // CSV with track names: one track per name
+    for (const p of got) { const n = p.track || 'Imported'; (byName[n] ||= []).push(p); delete p.track; }
+    for (const [name, pts] of Object.entries(byName)) { const id = Date.now() + Math.random(); tracks.push({ id, name, pts, server }); cur = id; }
+  } else if (asNew || !track()) {
+    const id = Date.now(); const first = got[0], last = got[got.length - 1];
+    tracks.push({ id, name: `Walk ${first.t || ''} (${first.x},${first.y} → ${last.x},${last.y})`.replace('  ', ' '), pts: got, server }); cur = id;
+  } else track().pts.push(...got);
+  let dropped = 0;
+  for (const T of mine()) { const r = newestOnly(T.pts); if (r.dropped) { T.pts = r.pts; dropped += r.dropped; } }
+  $('msg').textContent = `${got.length} readings added.` + (dropped ? ` ${dropped} older reading${dropped === 1 ? '' : 's'} of the same spot replaced by the newest.` : '');
+  sel = -1; save(); renderAll(); fitTrack();
+}
+
+// ---------- DeedPlanner maps (.MAP): corner heights of a whole deed
+// <map width height><tile x y height><ground id/><level value="0"><object…/><hBorder/><vBorder/>…
+// DeedPlanner's y runs the other way to the game's (checked against walked readings): world y = anchor y + anchor tile y - y.
+const ROADS = new Set(['cs', 'st', 'sl', 'ssl', 'ssl2', 'msl', 'gv', 'pd', 'mb', 'ta', 'pl', 'ma', 'sb', 'rb', 'cb', 'ss', 'cob', 'rd']);
+let deeds = [];
+const saveDeeds = async () => {
+  try { const d = await idb(); d.transaction('f', 'readwrite').objectStore('f').put(deeds.map(({ _img, ...rest }) => rest), 'deeds'); }
+  catch (e) { $('msg').textContent = 'Could not keep the deeds in this browser: ' + e.message; }
+};
+async function loadDeeds() {
+  try {
+    const old = store.get('whs.deeds', null);   // from before: move out of localStorage
+    const d = await idb();
+    const got = await new Promise((res) => { const q = d.transaction('f').objectStore('f').get('deeds'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
+    deeds = got || old || [];
+    if (old) { try { localStorage.removeItem('whs.deeds'); } catch (e) { /* ignore */ } if (!got) saveDeeds(); }
+  } catch (e) { deeds = store.get('whs.deeds', []); }
+  for (const D of deeds) { D._img = null; D.date ||= fileDate({ name: D.name, lastModified: Math.floor(D.id) }); }
+  renderDeeds(); drawMap(); drawProfile();   // the road plan needs the saved maps too
+}
+// newest first: where maps overlap, the newest one's corners are used and older maps only fill what it lacks
+const myDeeds = () => deeds.filter((d) => d.server === server).sort((a, b) => (b.date || 0) - (a.date || 0) || b.id - a.id);
+function resetDeedImgs() { for (const D of deeds) D._img = null; }
+function fmtDate(t) { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function parseDeedMap(text, name) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml'), root = doc.documentElement;
+  if (!root || root.nodeName !== 'map') throw new Error('not a DeedPlanner map');
+  const tiles = [...root.getElementsByTagName('tile')];
+  let W = 0, Hh = 0; for (const t of tiles) { W = Math.max(W, +t.getAttribute('x')); Hh = Math.max(Hh, +t.getAttribute('y')); }
+  const h = new Array((W + 1) * (Hh + 1)).fill(null), g = new Array((W + 1) * (Hh + 1)).fill(''), border = [];
+  let w = null, cw = null, ch = null;   // Road Planner 1.7 exports: wurm tile names, cave tile names and cave floor heights
+  let token = null;
+  for (const t of tiles) {
+    const x = +t.getAttribute('x'), y = +t.getAttribute('y'), i = y * (W + 1) + x;
+    h[i] = Number(t.getAttribute('height'));
+    const gr = t.getElementsByTagName('ground')[0]; if (gr) { g[i] = gr.getAttribute('id') || '';
+      const wn = gr.getAttribute('wurm'), cn = gr.getAttribute('cave'), cf = gr.getAttribute('caveFloor');
+      if (wn) (w ||= new Array(h.length).fill(''))[i] = wn;
+      if (cn && cf != null && cf !== '') { (cw ||= new Array(h.length).fill(''))[i] = cn; (ch ||= new Array(h.length).fill(null))[i] = Number(cf); } }
+    for (const lv of t.getElementsByTagName('level')) {
+      if (lv.getAttribute('value') !== '0') continue;
+      for (const c of lv.children) {
+        if (c.nodeName === 'hBorder') border.push([x, y, 'h']);
+        else if (c.nodeName === 'vBorder') border.push([x, y, 'v']);
+        else if (c.nodeName === 'object' && /token/i.test(c.getAttribute('id') || '')) token = [x, y];
+      }
+    }
+  }
+  // exports from the Road Planner mod carry their own place: worldX/worldY = world corner of local 0,0
+  const wx = root.getAttribute('worldX'), wy = root.getAttribute('worldY');
+  const placed = wx != null && wy != null && wx !== '' && wy !== '';
+  return { id: Date.now() + Math.random(), name: name.replace(/\.map$/i, '').replace(/^[0-9a-f]{8}-/, ''), server, W, H: Hh, h, g, w, cw, ch, border, token,
+    tile: placed ? [0, 0] : (token || [0, 0]), at: placed ? [+wx, +wy] : null, off: 0, show: true, recorded: placed };
+}
+// DeedPlanner corner (x, y) -> world tile coordinates (null until placed)
+// DeedPlanner numbers its height corners one row off from the game's tile numbers: the game's /gps
+// reading on tile (x, y) is DeedPlanner corner (x, y + 1) counted from the tile you place it by
+// (checked against a game export: all 1088 corners of a deed matched exactly). Road Planner mod
+// exports use the game's own numbering, so no shift there.
+const shiftOf = (D) => (D.recorded ? 0 : 1);
+function deedWorld(D, x, y) { return D.at ? [D.at[0] + (x - D.tile[0]), D.at[1] + (D.tile[1] + shiftOf(D) - y)] : null; }
+function deedLocal(D, wx, wy) { return [wx - D.at[0] + D.tile[0], D.tile[1] + shiftOf(D) - (wy - D.at[1])]; }
+function deedHeight(D, x, y) { const v = D.h[y * (D.W + 1) + x]; return v == null ? null : v + D.off; }
+// world tile -> the deed's corner height there (any placed deed on this server)
+function deedAt(wx, wy, skipHidden) {
+  for (const D of myDeeds()) {
+    if (!D.at || (skipHidden && !D.show)) continue;
+    const [x, y] = deedLocal(D, wx, wy);
+    if (x >= 0 && y >= 0 && x <= D.W && y <= D.H) { const v = deedHeight(D, x, y); if (v != null) return { D, x, y, h: v, g: D.g[y * (D.W + 1) + x] }; }
+  }
+  return null;
+}
+function drawDeeds() {
+  const list = myDeeds();
+  for (const D of list.slice().reverse()) {   // oldest first; each only where no newer shown map has the corner
+    if (!D.at || !D.show) continue;
+    const newer = list.slice(0, list.indexOf(D)).filter((N) => N.at && N.show);
+    const covered = (wx, wy) => newer.some((N) => { const [x, y] = deedLocal(N, wx, wy); return x >= 0 && y >= 0 && x <= N.W && y <= N.H && N.h[y * (N.W + 1) + x] != null; });
+    if (!D._img || D._imgOff !== D.off) {   // world-oriented picture: column = world x, row = world y
+      let lo = Infinity, hi = -Infinity;
+      for (const M of list) if (M.at && M.show) for (const v of M.h) if (v != null) { if (v + M.off - D.off < lo) lo = v + M.off - D.off; if (v + M.off - D.off > hi) hi = v + M.off - D.off; }
+      const c = document.createElement('canvas'); c.width = D.W + 1; c.height = D.H + 1;
+      const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+      const [ox, oy] = deedWorld(D, 0, D.H);   // world corner of the picture's top-left
+      for (let y = 0; y <= D.H; y++) for (let x = 0; x <= D.W; x++) {
+        const v = D.h[y * (D.W + 1) + x]; if (v == null) continue;
+        const [wx, wy] = deedWorld(D, x, y), px = wx - ox, py = wy - oy; if (px < 0 || py < 0 || px > D.W || py > D.H) continue;
+        if (newer.length && covered(wx, wy)) continue;
+        const col = colour(v + D.off, lo + D.off, hi + D.off).match(/\d+(\.\d+)?/g).map(Number), k = (py * c.width + px) * 4;
+        im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 140;
+      }
+      g.putImageData(im, 0, 0); D._img = c; D._imgOff = D.off; D._ox = ox; D._oy = oy;
+    }
+    { const [sx, sy] = toS(D._ox - 0.5, D._oy - 0.5); ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(D._img, sx, sy, (D.W + 1) * view.s, (D.H + 1) * view.s); ctx.restore(); }
+    if (view.s > 4) {   // roads and bare rock, only on screen
+      const r = figRect();
+      for (let y = 0; y <= D.H; y++) for (let x = 0; x <= D.W; x++) {
+        const gid = D.g[y * (D.W + 1) + x]; if (!ROADS.has(gid) && gid !== 'ro') continue;
+        const [wx, wy] = deedWorld(D, x, y), [sx, sy] = toS(wx + 0.5, wy + 0.5);
+        if (newer.length && covered(wx, wy)) continue;
+        if (sx < -4 || sy < -4 || sx > r.width + 4 || sy > r.height + 4) continue;
+        ctx.fillStyle = gid === 'ro' ? 'rgba(60,60,60,.85)' : 'rgba(250,240,220,.8)'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+      }
+    }
+    ctx.beginPath();   // deed border
+    for (const [x, y, k] of D.border) {
+      const [ax, ay] = deedWorld(D, x, y);
+      if (k === 'h') { const [s1, t1] = toS(ax, ay + 1), [s2, t2] = toS(ax + 1, ay + 1); ctx.moveTo(s1, t1); ctx.lineTo(s2, t2); }
+      else { const [s1, t1] = toS(ax, ay), [s2, t2] = toS(ax, ay + 1); ctx.moveTo(s1, t1); ctx.lineTo(s2, t2); }
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+  }
+}
+function renderDeeds() {
+  const list = myDeeds();
+  $('deeds').innerHTML = list.length ? list.map((D) => `<li data-d="${D.id}"><div class="hd"><b style="flex:1">${esc(D.name)}${D.date ? ` <span class="hint" style="font-weight:400">${fmtDate(D.date)}${list.length > 1 && D === list[0] ? ' · newest' : ''}</span>` : ''}</b><button data-dshow="${D.id}">${D.show ? 'Hide' : 'Show'}</button><button data-ddel="${D.id}" aria-label="Remove deed">✕</button></div>
+    <div class="row" style="margin-top:6px"><label>DeedPlanner tile x <input type="number" data-k="tx" value="${D.tile[0]}" style="width:4.5em"></label><label>y <input type="number" data-k="ty" value="${D.tile[1]}" style="width:4.5em"></label>
+    <label>is world x <input type="number" data-k="wx" value="${D.at ? D.at[0] : ''}" style="width:5.5em"></label><label>y <input type="number" data-k="wy" value="${D.at ? D.at[1] : ''}" style="width:5.5em"></label>
+    <label>height + <input type="number" data-k="off" value="${D.off}" style="width:5em"></label></div>
+    <div class="row"><button data-dplace="${D.id}">Place from box</button><button data-dfit="${D.id}">Fit height to walks</button></div>
+    <div class="row"><select data-k="ax"><option value="Y">Lines along Y at x =</option><option value="X">Lines along X at y =</option></select><input type="text" data-k="lines" placeholder="704, 707" style="width:8em"><button data-dlines="${D.id}" ${D.at ? '' : 'disabled'}>Make track</button></div>
+    <p class="hint" style="margin:4px 0 0">${D.W + 1} × ${D.H + 1} corners${D.token ? ', token at ' + D.token.join(',') : ''}${D.at ? `; covers x ${deedWorld(D, 0, 0)[0]}–${deedWorld(D, D.W, 0)[0]}, y ${deedWorld(D, 0, D.H)[1]}–${deedWorld(D, 0, 0)[1]}` : '; not placed yet'}</p></li>`).join('')
+    : `<li class="empty">No deeds on ${esc(srvName(server))}.</li>`;
+  if (list.filter((D) => D.at).length > 1) $('deeds').insertAdjacentHTML('afterbegin', '<li class="empty" style="font-style:normal">Where maps overlap, the newest one is used and older ones only fill in what it doesn\'t cover.</li>');
+}
+$('mapin').addEventListener('change', async (e) => {
+  for (const f of e.target.files) {
+    try { const D = parseDeedMap(await f.text(), f.name); D.date = fileDate(f); deeds.push(D); $('msg').textContent = `Deed ${D.name}: ${D.W + 1} × ${D.H + 1} corners${D.token ? ', token at ' + D.token.join(',') : ''}.`; }
+    catch (err) { $('msg').textContent = `${f.name}: ${err.message}`; }
+  }
+  e.target.value = ''; resetDeedImgs(); saveDeeds(); renderDeeds(); drawMap(); drawProfile();
+});
+$('deeds').addEventListener('change', (e) => {
+  const li = e.target.closest('li[data-d]'); if (!li) return; const D = deeds.find((d) => String(d.id) === li.dataset.d); if (!D) return;
+  const k = e.target.dataset.k, v = Number(e.target.value);
+  if (k === 'tx') D.tile[0] = v; if (k === 'ty') D.tile[1] = v; if (k === 'off') D.off = v || 0;
+  if (k === 'wx' || k === 'wy') { const q = li.querySelector('[data-k=wx]').value, r = li.querySelector('[data-k=wy]').value; D.at = q !== '' && r !== '' ? [+q, +r] : null; }
+  if (k === 'ax' || k === 'lines') return;
+  resetDeedImgs(); saveDeeds(); renderDeeds(); drawMap(); drawProfile();
+});
+let clrT = null;
+$('mapclr').addEventListener('click', () => {   // first click asks, second click (within 4 s) removes
+  const n = myDeeds().length, B = $('mapclr');
+  if (!n) { $('msg').textContent = 'No .MAP files loaded for this server.'; return; }
+  if (!clrT) { B.textContent = `Remove ${n}? click again`; clrT = setTimeout(() => { clrT = null; B.textContent = 'Remove all'; }, 4000); return; }
+  clearTimeout(clrT); clrT = null; B.textContent = 'Remove all';
+  deeds = deeds.filter((d) => d.server !== server);
+  resetDeedImgs(); saveDeeds(); renderDeeds(); drawMap(); drawProfile();
+  $('msg').textContent = `Removed ${n} .MAP file${n > 1 ? 's' : ''} for this server.`;
+});
+$('deeds').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.dshow || b.dataset.ddel || b.dataset.dplace || b.dataset.dfit || b.dataset.dlines; if (!id) return;
+  const D = deeds.find((d) => String(d.id) === id); if (!D) return;
+  if (b.dataset.ddel) { deeds = deeds.filter((d) => d !== D); }
+  else if (b.dataset.dshow) D.show = !D.show;
+  else if (b.dataset.dplace) {
+    const r = parse($('paste').value).find((p) => p.h != null) || parse($('paste').value)[0];
+    if (!r) { $('msg').textContent = 'Paste a "Your current coordinates" reading (with its height line) in the box first.'; return; }
+    D.at = [r.x, r.y];
+    const ty = D.tile[1] + shiftOf(D), v = ty >= 0 && ty <= D.H ? D.h[ty * (D.W + 1) + D.tile[0]] : null;
+    if (r.h != null && v != null) D.off = r.h - v;
+    $('msg').textContent = `${D.name}: tile ${D.tile.join(',')} is ${r.x},${r.y}` + (r.h != null && v != null ? `; game height ${r.h}, DeedPlanner ${v}, so heights + ${D.off}.` : '.');
+  } else if (b.dataset.dfit) {
+    if (!D.at) { $('msg').textContent = 'Place the deed first.'; return; }
+    const diffs = [];
+    for (const p of allPts()) {
+      if (p.h == null || p.deed) continue;
+      const [x, y] = deedLocal(D, p.x, p.y);
+      if (x < 0 || y < 0 || x > D.W || y > D.H) continue;
+      const v = D.h[y * (D.W + 1) + x]; if (v != null) diffs.push(p.h - v);
+    }
+    if (!diffs.length) { $('msg').textContent = 'None of your walked readings are on this deed.'; return; }
+    diffs.sort((a, b) => a - b); D.off = diffs[diffs.length >> 1];
+    const close = diffs.filter((d) => Math.abs(d - D.off) <= 5).length;
+    $('msg').textContent = `${D.name}: heights + ${D.off} (middle of ${diffs.length} walked readings; ${close} within 5 of it, the rest are where the ground has changed since the export).`;
+  } else if (b.dataset.dlines) {
+    const li = b.closest('li'), ax = li.querySelector('[data-k=ax]').value, nums = (li.querySelector('[data-k=lines]').value.match(/-?\d+/g) || []).map(Number);
+    if (!nums.length) { $('msg').textContent = 'Type the world x (or y) of each line, e.g. 704, 707.'; return; }
+    const pts = [], dirtAt = new Map();   // your own walked dirt readings, by world tile
+    for (const p of allPts()) if (!p.deed && p.d != null) dirtAt.set(p.x + ',' + p.y, p.d);
+    nums.forEach((n, k) => {
+      const line = [];
+      if (ax === 'Y') { const x = n - D.at[0] + D.tile[0]; if (x < 0 || x > D.W) return; for (let y = D.H; y >= 0; y--) line.push([x, y]); }
+      else { const y = deedLocal(D, D.at[0], n)[1]; if (y < 0 || y > D.H) return; for (let x = 0; x <= D.W; x++) line.push([x, y]); }
+      if (k % 2) line.reverse();   // walk back along the next line, like a survey walk
+      for (const [x, y] of line) {
+        const [wx, wy] = deedWorld(D, x, y), hit = deedAt(wx, wy, true) || deedAt(wx, wy);   // newest map with this corner
+        if (!hit) continue;
+        const v = hit.h, gid = hit.g, rd = dirtAt.get(wx + ',' + wy);
+        pts.push({ x: wx, y: wy, h: v, d: gid === 'ro' ? 0 : rd != null ? rd : null, t: 'deed', deed: true });
+      }
+    });
+    if (pts.length < 2) { $('msg').textContent = 'Those lines are not on the deed.'; return; }
+    undo.push(JSON.stringify(tracks));
+    const tid = Date.now(); tracks.push({ id: tid, name: `Deed ${D.name}: along ${ax} at ${ax === 'Y' ? 'x' : 'y'} ${nums.join(', ')}`, pts, server }); cur = tid;
+    save(); sel = -1; renderAll(); fitTrack();
+    $('msg').textContent = `Track made from the deed: ${pts.length} corners. No rock layer in DeedPlanner maps: the best path only knows rock where the ground is bare rock, so set "stay above rock" by hand or walk it with the dirt readings.`;
+    return;
+  }
+  resetDeedImgs(); saveDeeds(); renderDeeds(); drawMap();
+});
+
+// ---------- straight stretches and turns
+const DIRS = { 'Y-1': 'north', 'Y1': 'south', 'X1': 'east', 'X-1': 'west' };
+function legsOf(pts) {
+  const n = pts.length; if (n < 2) return [];
+  const dirAt = (i) => {   // direction over the next few steps, so a 1-3 tile sidestep doesn't count as a turn
+    const j = Math.min(n - 1, i + 4), dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+    if (!dx && !dy) return null;
+    return Math.abs(dy) >= Math.abs(dx) ? ['Y', Math.sign(dy)] : ['X', Math.sign(dx)];
+  };
+  const out = []; let s = 0, d = null;
+  for (let i = 0; i < n - 1; i++) {
+    const nd = dirAt(i); if (!nd) continue;
+    if (!d) { d = nd; continue; }
+    if (nd[0] !== d[0] || nd[1] !== d[1]) {
+      const d2 = dirAt(Math.min(n - 2, i + 1));   // must hold for the next step too
+      if (d2 && d2[0] === nd[0] && d2[1] === nd[1]) {
+        // the corner: the furthest point reached in the old direction just ahead of here
+        let c = i, best = -Infinity;
+        for (let k = i; k <= Math.min(n - 1, i + 5); k++) { const v = (d[0] === 'X' ? pts[k].x : pts[k].y) * d[1]; if (v > best) { best = v; c = k; } }
+        if (c <= s) c = i;
+        out.push({ s, e: c, axis: d[0], sign: d[1] }); s = c; d = nd; i = Math.max(i, c - 1);
+      }
+    }
+  }
+  out.push({ s, e: n - 1, axis: d ? d[0] : 'Y', sign: d ? d[1] : 1 });
+  return out.map((L, k) => {
+    const seg = pts.slice(L.s, L.e + 1), hs = seg.map((p) => p.h).filter((v) => v != null), ds = seg.map((p) => p.d).filter((v) => v != null);
+    const fixed = L.axis === 'Y' ? seg.map((p) => p.x) : seg.map((p) => p.y);
+    let len = 0; for (let i = 1; i < seg.length; i++) len += Math.hypot(seg[i].x - seg[i - 1].x, seg[i].y - seg[i - 1].y);
+    let turn = '';
+    if (k > 0) {
+      const P = out[k - 1], a = P.axis === 'X' ? [P.sign, 0] : [0, P.sign], b = L.axis === 'X' ? [L.sign, 0] : [0, L.sign];
+      const cr = a[0] * b[1] - a[1] * b[0];
+      turn = cr > 0 ? 'turn right' : cr < 0 ? 'turn left' : 'turn back';
+    }
+    return { ...L, dir: DIRS[L.axis + L.sign], len: Math.round(len), fmin: amin(fixed), fmax: amax(fixed),
+      h0: seg[0].h, h1: seg[seg.length - 1].h, hmin: hs.length ? amin(hs) : null, hmax: hs.length ? amax(hs) : null,
+      dav: ds.length ? Math.round(ds.reduce((a, b) => a + b, 0) / ds.length) : null, turn, from: seg[0], to: seg[seg.length - 1] };
+  });
+}
+function legText(L) {
+  const line = L.axis === 'Y' ? `x ${L.fmin === L.fmax ? L.fmin : L.fmin + '–' + L.fmax}` : `y ${L.fmin === L.fmax ? L.fmin : L.fmin + '–' + L.fmax}`;
+  const span = L.axis === 'Y' ? `y ${L.from.y} → ${L.to.y}` : `x ${L.from.x} → ${L.to.x}`;
+  return `<b>Along ${L.axis}</b> heading ${L.dir} on ${line}, ${span}: ${L.len} tiles, height ${L.h0 ?? '?'} → ${L.h1 ?? '?'}`;
+}
+
+// ---------- map drawing
+const C = [[43, 108, 176], [56, 161, 105], [236, 201, 75], [229, 62, 62]];
+function colour(v, lo, hi) {
+  if (v == null || hi <= lo) return 'rgb(140,150,145)';
+  const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 3, i = Math.min(2, Math.floor(t)), f = t - i;
+  return `rgb(${C[i].map((a, k) => Math.round(a + (C[i + 1][k] - a) * f))})`;
+}
+const allPts = () => mine().flatMap((t) => t.pts);
+function range(pts) { const hs = pts.map((p) => p.h).filter((v) => v != null); return hs.length ? [amin(hs), amax(hs)] : [0, 0]; }
+var exportRect = null;   // while exporting: draw on a map-sized canvas instead of the screen
+const figRect = () => exportRect || fig.getBoundingClientRect();
+const toS = (x, y) => [x * view.s + view.ox, y * view.s + view.oy];
+const toW = (sx, sy) => [(sx - view.ox) / view.s, (sy - view.oy) / view.s];
+function drawMap() {
+  const r = figRect(), dpr = exportRect ? 1 : devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  const n = N();
+  ctx.save(); ctx.translate(view.ox, view.oy); ctx.scale(view.s, view.s);
+  if (img) { ctx.imageSmoothingEnabled = view.s * n / img.width < 2; ctx.drawImage(img, 0, 0, n, n); }
+  else { ctx.fillStyle = '#7d8a80'; ctx.fillRect(0, 0, n, n); }
+  ctx.restore();
+  drawDeeds();
+  const [lo, hi] = range(allPts()), mode = $('lab').value;
+  $('lmin').textContent = allPts().some((p) => p.h != null) ? lo : '–'; $('lmax').textContent = allPts().some((p) => p.h != null) ? hi : '–';
+  drawServerDeeds();
+  drawRoadArea();
+  for (const t of mine()) {   // route lines
+    if (t.pts.length < 2) continue;
+    ctx.beginPath(); t.pts.forEach((p, i) => { const [sx, sy] = toS(p.x, p.y); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
+    ctx.lineWidth = t.id === cur ? 3 : 2; ctx.strokeStyle = t.id === cur ? 'rgba(255,122,41,.9)' : 'rgba(255,255,255,.55)'; ctx.stroke();
+  }
+  const pr = view.s > 6 ? 5 : view.s > 2 ? 4 : 3;
+  ctx.font = '600 12px "Archivo Narrow",sans-serif'; ctx.textBaseline = 'middle';
+  for (const t of mine()) t.pts.forEach((p, i) => {
+    const [sx, sy] = toS(p.x, p.y);   // a reading is the height of tile corner x, y
+    const on = t.id === cur && i === sel, rad = on ? 8 : pr;
+    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 7); ctx.fillStyle = colour(p.h, lo, hi); ctx.fill();
+    ctx.lineWidth = on ? 3 : 1; ctx.strokeStyle = on ? '#ff7a29' : '#0d1310'; ctx.stroke();
+  });
+  const T = track();
+  if (T && mode && view.s > 3) {   // labels where they fit: right of the pin, else above it; never on top of another
+    const boxes = [], free = (b) => !boxes.some((o) => b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3]);
+    for (const p of T.pts) { const [sx, sy] = toS(p.x, p.y); boxes.push([sx - 6, sy - 6, 12, 12]); }   // keep pins visible
+    const order = T.pts.map((p, i) => i); if (sel >= 0) order.unshift(sel);
+    for (const i of order) {
+      const p = T.pts[i], v = mode === 'h' ? p.h : mode === 'd' ? p.d : p.h != null && p.d != null ? p.h - p.d : null; if (v == null) continue;
+      const [sx, sy] = toS(p.x, p.y), s = String(v), w = ctx.measureText(s).width + 8;
+      const spots = [[sx + 9, sy - 9, w, 18], [sx - w / 2, sy - 28, w, 18], [sx - w / 2, sy + 10, w, 18], [sx - 9 - w, sy - 9, w, 18]];
+      const b = spots.find(free); if (!b) continue; boxes.push(b);
+      ctx.fillStyle = 'rgba(13,19,16,.78)'; ctx.fillRect(b[0], b[1], b[2], b[3]); ctx.fillStyle = '#f2f7f3'; ctx.fillText(s, b[0] + 4, b[1] + 9);
+    }
+  }
+  if (T) for (const L of legsOf(T.pts).slice(1)) {   // turn markers
+    const [sx, sy] = toS(L.from.x, L.from.y);
+    ctx.beginPath(); ctx.arc(sx, sy, 10, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff7a29'; ctx.stroke();
+  }
+}
+// ---------- the server's deeds (deeds.json, a script: var deeds; deeds =[{name, x, y, tilesNorth…, tilesPerimeter}])
+// shown like the Livemap mod: deed tiles green, perimeter tiles red. Roads near or into a deed need the owner's ok.
+const withMayor = (d) => d.name + (d.mayor ? ' · Mayor ' + d.mayor : '');
+const sdeedUrl = (n) => `https://web.game.sklotopolis.com/unlimited/${n}/deeds.json`;
+var sdeeds = {};   // server -> [{ name, x0, y0, x1, y1, px0, py0, px1, py1 }] (tiles, inclusive)
+var sdeedLoad = 0;   // var: drawMap may run before these lines
+function loadServerDeeds(force) {
+  const n = server;
+  if (sdeeds[n] && !force) { showSdeedStatus(); return; }
+  const id = ++sdeedLoad, el = document.createElement('script');
+  $('sdeedsrc').textContent = `Server deeds: loading ${sdeedUrl(n)}…`;
+  delete window.deeds;
+  el.src = sdeedUrl(n) + '?t=' + Date.now();   // the server rewrites it every minute
+  el.onload = () => {
+    el.remove(); if (id !== sdeedLoad) return;
+    const raw = Array.isArray(window.deeds) ? window.deeds : null; delete window.deeds;
+    if (!raw) { $('sdeedsrc').textContent = 'Server deeds: the file had no deeds list.'; return; }
+    const num = (v) => (Number.isFinite(+v) ? +v : 0);
+    sdeeds[n] = raw.filter((d) => d && d.x != null && d.y != null).map((d) => {
+      const x0 = num(d.x) - num(d.tilesWest), y0 = num(d.y) - num(d.tilesNorth), x1 = num(d.x) + num(d.tilesEast), y1 = num(d.y) + num(d.tilesSouth), per = num(d.tilesPerimeter);
+      return { name: String(d.name || '?'), mayor: d.mayor ? String(d.mayor) : '', x0, y0, x1, y1, px0: x0 - per, py0: y0 - per, px1: x1 + per, py1: y1 + per };
+    });
+    sdeeds[n].at = new Date();
+    if (n === server) { showSdeedStatus(); drawMap(); drawProfile(); }
+  };
+  el.onerror = () => { el.remove(); if (id === sdeedLoad) $('sdeedsrc').textContent = `Server deeds: could not load ${sdeedUrl(n)} (offline, or this server has none).`; };
+  document.head.appendChild(el);
+}
+function showSdeedStatus() {
+  const L = sdeeds[server];
+  $('sdeedsrc').textContent = L ? `Server deeds: ${L.length} on ${srvName(server)}, loaded ${fmtDate(L.at)} (deed green, perimeter red).` : 'Server deeds: not loaded.';
+}
+const myServerDeeds = () => ($('sdeeds').checked && sdeeds[server]) || [];
+/** the server deed at tile (tx, ty): { d, inner } or null */
+function sdeedAtTile(tx, ty) {
+  let per = null;
+  for (const d of myServerDeeds()) {
+    if (tx >= d.x0 && tx <= d.x1 && ty >= d.y0 && ty <= d.y1) return { d, inner: true };
+    if (!per && tx >= d.px0 && tx <= d.px1 && ty >= d.py0 && ty <= d.py1) per = { d, inner: false };
+  }
+  return per;
+}
+/** server deeds touching the tiles x0..x1, y0..y1: [{ d, inner }] (deed first, then perimeter) */
+function sdeedsInBox(x0, y0, x1, y1) {
+  const out = [];
+  for (const d of myServerDeeds()) {
+    if (x1 < d.px0 || x0 > d.px1 || y1 < d.py0 || y0 > d.py1) continue;
+    out.push({ d, inner: !(x1 < d.x0 || x0 > d.x1 || y1 < d.y0 || y0 > d.y1) });
+  }
+  return out.sort((a, b) => b.inner - a.inner || a.d.name.localeCompare(b.d.name));
+}
+function drawServerDeeds() {
+  const L = myServerDeeds(); if (!L.length) return;
+  const r = figRect(), box = (x0, y0, x1, y1) => { const [ax, ay] = toS(x0, y0), [bx, by] = toS(x1 + 1, y1 + 1); return [ax, ay, bx - ax, by - ay]; };
+  const onScreen = (b) => b[0] < r.width && b[1] < r.height && b[0] + b[2] > 0 && b[1] + b[3] > 0;
+  ctx.font = '600 12px "Archivo Narrow",sans-serif'; ctx.textBaseline = 'middle';
+  for (const d of L) {
+    const P = box(d.px0, d.py0, d.px1, d.py1); if (!onScreen(P)) continue;
+    const D = box(d.x0, d.y0, d.x1, d.y1);
+    ctx.fillStyle = 'rgba(230,60,60,.28)';   // perimeter: the ring round the deed
+    ctx.fillRect(P[0], P[1], P[2], D[1] - P[1]); ctx.fillRect(P[0], D[1] + D[3], P[2], P[1] + P[3] - D[1] - D[3]);
+    ctx.fillRect(P[0], D[1], D[0] - P[0], D[3]); ctx.fillRect(D[0] + D[2], D[1], P[0] + P[2] - D[0] - D[2], D[3]);
+    ctx.fillStyle = 'rgba(60,200,90,.32)'; ctx.fillRect(D[0], D[1], D[2], D[3]);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(230,60,60,.8)'; ctx.strokeRect(P[0], P[1], P[2], P[3]);
+    ctx.strokeStyle = 'rgba(40,160,70,.95)'; ctx.strokeRect(D[0], D[1], D[2], D[3]);
+    if (view.s > 1.5 && D[2] > 30) {
+      const t = view.s > 3 ? withMayor(d) : d.name, w = ctx.measureText(t).width + 8, cx = D[0] + D[2] / 2 - w / 2, cy = D[1] + 4;
+      ctx.fillStyle = 'rgba(13,19,16,.72)'; ctx.fillRect(cx, cy, w, 18); ctx.fillStyle = '#f2f7f3'; ctx.fillText(t, cx + 4, cy + 9);
+    }
+  }
+}
+/** the road (or the selected track) near server deeds: who to ask */
+function deedWarn(x0, y0, x1, y1) {
+  if (!$('sdeeds').checked || x0 == null || !sdeeds[server]) { $('deedwarn').textContent = ''; return; }
+  const hits = sdeedsInBox(x0, y0, x1, y1);
+  $('deedwarn').innerHTML = hits.length
+    ? '<b>Deeds:</b> ' + hits.map((h) => `${esc(h.d.name)} (${h.d.mayor ? 'Mayor ' + esc(h.d.mayor) + ', ' : ''}${h.inner ? 'into the deed' : 'perimeter'})`).join('; ') + '. Ask the owners first: building in a perimeter needs permission, and joining a road to a deed is an agreement between everyone involved.'
+    : 'No server deeds or perimeters on these tiles.';
+}
+
+// ---------- the road plan's area on the map ("Plan from all tracks and deeds"): its lines, in the profile's colours
+var roadArea = null;   // var: drawMap may run before this line
+function setRoadArea(a) { const k = JSON.stringify(a); if (k === JSON.stringify(roadArea)) return; roadArea = a; drawMap(); }
+function roadBox(A) {
+  const ks = A.lines.map((l) => l.key), cs = A.lines.flatMap((l) => [l.c0, l.c1]);
+  const k0 = amin(ks), k1 = amax(ks), c0 = amin(cs), c1 = amax(cs);
+  return A.axis === 'Y' ? [k0, c0, k1, c1] : [c0, k0, c1, k1];   // world x0, y0, x1, y1 (tile corners)
+}
+function drawRoadArea() {
+  const A = roadArea; if (!A || !A.lines.length) return;
+  const [x0, y0, x1, y1] = roadBox(A), [ax, ay] = toS(x0, y0), [bx, by] = toS(x1, y1), pad = 4;
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(ax - pad, ay - pad, bx - ax + 2 * pad, by - ay + 2 * pad);
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(ax - pad, ay - pad, bx - ax + 2 * pad, by - ay + 2 * pad); ctx.setLineDash([]);
+  for (const l of A.lines) {
+    const [p, q] = A.axis === 'Y' ? [toS(l.key, l.c0), toS(l.key, l.c1)] : [toS(l.c0, l.key), toS(l.c1, l.key)];
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineWidth = 3; ctx.strokeStyle = l.col; ctx.stroke();
+  }
+}
+function fit() { const r = fig.getBoundingClientRect(), n = N(); view.s = Math.min(r.width, r.height) / n * 0.97; view.ox = (r.width - n * view.s) / 2; view.oy = (r.height - n * view.s) / 2; drawMap(); }
+function fitTrack() {
+  const T = track(), A = $('rall').checked && roadArea && roadArea.lines.length ? roadArea : null;
+  if (!A && (!T || !T.pts.length)) return fit();
+  const r = fig.getBoundingClientRect(), B = A ? roadBox(A) : null;
+  const xs = A ? [B[0], B[2]] : T.pts.map((p) => p.x), ys = A ? [B[1], B[3]] : T.pts.map((p) => p.y);
+  const x0 = amin(xs) - 6, x1 = amax(xs) + 7, y0 = amin(ys) - 6, y1 = amax(ys) + 7;
+  view.s = Math.min(40, Math.min(r.width / (x1 - x0), r.height / (y1 - y0)));
+  view.ox = r.width / 2 - (x0 + x1) / 2 * view.s; view.oy = r.height / 2 - (y0 + y1) / 2 * view.s; drawMap();
+}
+function zoom(k, cx, cy) { const r = fig.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2; const [wx, wy] = toW(cx, cy); view.s = Math.max(0.02, Math.min(60, view.s * k)); view.ox = cx - wx * view.s; view.oy = cy - wy * view.s; drawMap(); }
+
+// ---------- ground profile
+// ---------- tile types: Road Planner mod 1.7 readings ("tile" column) and exports (wurm=, cave=), or DeedPlanner ground ids
+// Paved (wurmpedia Paving): cobblestone (also rough and round), stone slabs, gravel, marble/sandstone/slate bricks and
+// slabs, pottery bricks, wooden planks (also tarred). In caves the same pavings, and reinforced or prepared floors.
+const PAVED = /^TILE_(COBBLESTONE(_ROUGH|_ROUND)?|STONE_SLABS|GRAVEL|MARBLE_(SLABS|BRICKS)|POTTERY_BRICKS|SANDSTONE_(SLABS|BRICKS)|SLATE_(SLABS|BRICKS)|PLANKS(_TARRED)?)$/;
+const DP_PAVED = new Set([...ROADS].filter((g) => g !== 'pd' && g !== 'ta'));
+function tileKind(name, cave) {
+  if (!name) return null;
+  if (name.startsWith('TILE_')) {
+    if (PAVED.test(name)) return 'paved';
+    if (name === 'TILE_TAR') return 'tar';
+    if (name === 'TILE_CLAY') return 'clay';
+    if (name === 'TILE_CAVE_FLOOR_REINFORCED' || name === 'TILE_CAVE_PREPATED_FLOOR_REINFORCED') return 'reinforced';
+    if (name === 'TILE_CAVE_EXIT') return 'exit';
+    return 'other';
+  }
+  if (cave) return 'other';
+  return DP_PAVED.has(name) ? 'paved' : name === 'ta' ? 'tar' : name === 'cl' ? 'clay' : 'other';
+}
+let tileCache = null;   // world tile "x,y" (surface) or "x,yc" (cave) -> kind; rebuilt on every redraw
+function tileMap() {
+  if (tileCache) return tileCache;
+  const m = new Map();
+  for (const D of myDeeds().slice().reverse()) {   // oldest first, newer maps overwrite
+    if (!D.at) continue;
+    for (let y = 0; y <= D.H; y++) for (let x = 0; x <= D.W; x++) {
+      const i = y * (D.W + 1) + x, [wx, wy] = deedWorld(D, x, y), ty = D.recorded ? wy : wy - 1;   // DeedPlanner's own maps: the tile is one row north
+      const s = D.w ? D.w[i] : D.g[i]; if (s) m.set(wx + ',' + ty, tileKind(s, false));
+      if (D.cw && D.cw[i]) m.set(wx + ',' + ty + 'c', tileKind(D.cw[i], true));
+    }
+  }
+  for (const T of mine()) for (const p of T.pts) if (p.tile) m.set(p.x + ',' + p.y + (p.cave ? 'c' : ''), tileKind(p.tile, !!p.cave));   // your own readings last
+  return (tileCache = m);
+}
+/** the kinds of the four tiles that share corner (wx, wy) */
+function cornerTiles(wx, wy, cave) {
+  const m = tileMap(), s = cave ? 'c' : '', out = new Set();
+  for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const k = m.get((wx + dx) + ',' + (wy + dy) + s); if (k) out.add(k); }
+  return out;
+}
+/** a cave floor height at corner (wx, wy) from a Road Planner export (newest first) */
+function deedCave(wx, wy) {
+  for (const D of myDeeds()) {
+    if (!D.at || !D.ch) continue;
+    const [x, y] = deedLocal(D, wx, wy);
+    if (x >= 0 && y >= 0 && x <= D.W && y <= D.H) { const v = D.ch[y * (D.W + 1) + x]; if (v != null) return v; }
+  }
+  return null;
+}
+// ---------- one road plan from every track and deed: lines along Y at x a..b (or along X at y a..b)
+function roadRange() {
+  const n = (id) => ($(id).value === '' ? null : Math.round(+$(id).value));
+  const R = { ax: $('rax').value, k0: n('rk0'), k1: n('rk1'), c0: n('rc0'), c1: n('rc1') };
+  if (R.k0 == null && R.k1 == null) return null;
+  if (R.k0 == null) R.k0 = R.k1; if (R.k1 == null) R.k1 = R.k0;
+  return R;
+}
+function roadLines(R) {
+  const axis = R.ax, a = Math.min(R.k0, R.k1), b = Math.max(R.k0, R.k1);
+  if (b - a > 11) return { err: 'At most 12 lines: the two numbers can be up to 11 apart.' };
+  const fixed = (p) => (axis === 'Y' ? p.x : p.y), along = (p) => (axis === 'Y' ? p.y : p.x);
+  // the newest walked reading of each corner, from every track on this server (tracks made from a deed are
+  // left out: the deed itself is used, newest map first, where nothing was walked)
+  const walked = new Map(), wcave = new Map();
+  for (const T of mine()) for (const p of T.pts) {
+    if (p.deed || p.h == null || fixed(p) < a || fixed(p) > b) continue;
+    const M = p.cave ? wcave : walked, k = p.x + ',' + p.y, o = M.get(k);
+    if (!o || o.ts == null || p.ts == null || p.ts >= o.ts) M.set(k, p);
+  }
+  let c0 = R.c0, c1 = R.c1;
+  if (c0 == null || c1 == null) {
+    let cs = [...walked.values(), ...wcave.values()].map(along);
+    if (!cs.length) for (const D of myDeeds()) if (D.at) {
+      const xs = [deedWorld(D, 0, 0)[0], deedWorld(D, D.W, 0)[0]], ys = [deedWorld(D, 0, D.H)[1], deedWorld(D, 0, 0)[1]];
+      const [fs, as] = axis === 'Y' ? [xs, ys] : [ys, xs];
+      if (b >= Math.min(...fs) && a <= Math.max(...fs)) cs.push(...as);
+    }
+    if (!cs.length) return { err: 'No readings or deed corners on these lines yet.' };
+    if (c0 == null) c0 = amin(cs); if (c1 == null) c1 = amax(cs);
+  }
+  if (c1 < c0) [c0, c1] = [c1, c0];
+  if (c1 - c0 > 1500) return { err: `That is ${c1 - c0} corners long: type a from and to (up to 1500 apart).` };
+  const lines = [];
+  for (let key = a; key <= b; key++) {
+    const exact = new Map(), caveAt = new Map(), pts = [], cave = [];
+    for (let c = c0; c <= c1; c++) {
+      const [wx, wy] = axis === 'Y' ? [key, c] : [c, key], k = wx + ',' + wy, w = walked.get(k);
+      let e = null;
+      if (w) e = { h: w.h, r: w.d != null ? w.h - w.d : null };
+      else { const hit = deedAt(wx, wy, true) || deedAt(wx, wy); if (hit) e = { h: hit.h, r: hit.g === 'ro' ? hit.h : null }; }
+      if (e) { exact.set(c, e); pts.push({ c, h: e.h, r: e.r }); }
+      const wc = wcave.get(k); if (wc) { caveAt.set(c, wc.h); cave.push({ c, h: wc.h }); }
+    }
+    if (!pts.length && !cave.length) continue;
+    lines.push({ cave, caveAt, exact, key, name: (axis === 'Y' ? 'x ' : 'y ') + key, col: LINE_COL[lines.length % LINE_COL.length], pts,
+      c0: pts.length ? pts[0].c : cave[0].c, c1: pts.length ? pts[pts.length - 1].c : cave[cave.length - 1].c });
+  }
+  if (!lines.length) return { err: 'No readings or deed corners on these lines yet.' };
+  return { axis, lines, name: `all tracks and deeds, ${axis === 'Y' ? 'x' : 'y'} ${a}${b > a ? '–' + b : ''}, ${axis === 'Y' ? 'y' : 'x'} ${c0}–${c1}` };
+}
+const psvg = $('psvg'), pfig = $('pfig'), ptip = $('ptip');
+let prof = null;
+// ---------- lines over each other, and the best path along them
+const LINE_COL = ['#2b6cb0', '#d53f8c', '#2f855a', '#b7791f', '#6b46c1', '#0f9fa8'];
+/** the track's straight stretches along one axis, grouped into lines by the coordinate they keep
+ *  (a 1-3 tile sidestep stays on its line); each line maps the shared coordinate to its readings */
+function linesOf(T) {
+  const legs = legsOf(T.pts);
+  const count = { X: 0, Y: 0 }; legs.forEach((L) => { count[L.axis] += L.e - L.s + 1; });
+  let axis = $('paxis').value; if (axis === 'auto') axis = count.Y >= count.X ? 'Y' : 'X';
+  // one line per exact x (or y): every reading is the corner it was taken on, so lines 1 apart (the two
+  // sides of a 1-tile road) stay apart; a short sidestep off a line makes a few readings that are left out
+  const groups = [];
+  for (const L of legs.filter((L) => L.axis === axis)) {
+    const seg = T.pts.slice(L.s, L.e + 1);
+    for (const p of seg) {
+      if (p.h == null) continue;
+      const key = axis === 'Y' ? p.x : p.y;
+      let g = groups.find((G) => G.key === key);
+      if (!g) { g = { key, at: new Map() }; groups.push(g); }
+      if (p.cave) { (g.cave || (g.cave = [])).push({ c: axis === 'Y' ? p.y : p.x, h: p.h }); continue; }   // cave floor, not the surface
+      const c = axis === 'Y' ? p.y : p.x, o = g.at.get(c) || { h: 0, r: 0, n: 0, nr: 0 };
+      o.h += p.h; o.n++; if (p.d != null) { o.r += p.h - p.d; o.nr++; }
+      g.at.set(c, o);
+      if ((axis === 'Y' ? p.x : p.y) === g.key) (g.exact || (g.exact = new Map())).set(c, { h: p.h, r: p.d != null ? p.h - p.d : null });   // this line's own corner, as read
+    }
+  }
+  groups.sort((a, b) => a.key - b.key);
+  const most = groups.reduce((m, g) => Math.max(m, g.at.size), 0), need = Math.max(2, Math.min(3, Math.ceil(most * 0.2)));
+  const lines = groups.filter((g) => g.at.size >= need).map((g, i) => {
+    const cs = [...g.at.keys()].sort((a, b) => a - b);
+    const pts = cs.map((c) => { const o = g.at.get(c); return { c, h: o.h / o.n, r: o.nr ? o.r / o.nr : null }; });
+    return { cave: g.cave || [], caveAt: new Map((g.cave || []).map((q) => [q.c, q.h])), exact: g.exact || new Map(), key: g.key, name: (axis === 'Y' ? 'x ' : 'y ') + g.key, col: LINE_COL[i % LINE_COL.length], pts, c0: cs[0], c1: cs[cs.length - 1] };
+  });
+  return { axis, lines };
+}
+/** value of a line at coordinate c, straight between its readings (none outside its own range) */
+function valAt(line, c, k) {
+  const P = line.pts; if (!P.length || c < line.c0 || c > line.c1) return null;
+  let i = 0; while (i < P.length - 1 && P[i + 1].c < c) i++;
+  const a = P[i], b = P[Math.min(P.length - 1, i + 1)];
+  if (a[k] == null || b[k] == null) return a[k] ?? b[k];
+  return b.c === a.c ? a[k] : a[k] + (b[k] - a[k]) * (c - a.c) / (b.c - a.c);
+}
+/** Best path: one road height per corner along the lines (flat across them). Dynamic programming over
+ *  (height, last step, state). Each corner of each line costs what it takes to bring it to the road:
+ *    plain ground   1 per dig, 1 per dirt dropped (or 1000 when "may fill dips" is off)
+ *    paved tile     kept: changing it costs KEEP per step, so it moves only where the slope limit forces it
+ *    tar or clay    lowering costs opt.tarDig per step (many digs), raising 1: fill rather than dig
+ *    cave floor     mining down 1 per step, raising costs opt.mortar per step (mortar)
+ *  States:
+ *    0 open road                       on the ground
+ *    2 tunnel entrance edge            rock at or above the road, shaped down to it; the next corner drops opt.tdrop
+ *    1 inside the tunnel               rock TUN above the floor (or an existing cave floor); mined
+ *    3 tunnel exit edge                the corner before rises opt.tdrop to it
+ *    5 bridge start (abutment)         open road, reached by a flat tile (step 0)
+ *    4 on the bridge                   the ground is left alone; deck at least opt.bclear above ground and water
+ *    6 bridge end (abutment)           open road; the next tile must be flat (step 0)
+ *  Allowed: 0→0 0→2 2→1 1→1 1→3 3→0 · 0→5 3→5 5→4 4→4 4→6 6→0. Start in 0 or 2, end in 0, 3 or 6.
+ *  Hand settings: a road height at a corner, forced tunnels (entrance a, exit b) and bridges (ends a, b). */
+const TUN = 50, KEEP = 200;
+function planPath(lines, opt) {
+  if (!lines.length) return null;
+  const S7 = 7, SET = opt.set || { target: new Map(), tunnels: [], bridges: [] };
+  const c0 = amin(lines.map((l) => l.c0)), c1 = amax(lines.map((l) => l.c1)), cols = [];
+  const forcedAt = new Map();   // along coordinate -> forced state
+  for (const [a, b] of SET.tunnels) { forcedAt.set(a, 2); forcedAt.set(b, 3); for (let c = a + 1; c < b; c++) forcedAt.set(c, 1); }
+  for (const [a, b] of SET.bridges) { forcedAt.set(a, 5); forcedAt.set(b, 6); for (let c = a + 1; c < b; c++) forcedAt.set(c, 4); }
+  const lo0 = Math.min(c0, ...[...forcedAt.keys(), ...SET.target.keys()]), hi0 = Math.max(c1, ...[...forcedAt.keys(), ...SET.target.keys()]);
+  const at = (l, c) => (opt.axis === 'Y' ? [l.key, c] : [c, l.key]);
+  for (let c = lo0; c <= hi0; c++) {
+    const hs = lines.map((l) => valAt(l, c, 'h')).filter((v) => v != null), rs = lines.map((l) => valAt(l, c, 'r')).filter((v) => v != null);
+    const known = rs.length === lines.length ? amin(rs) : null;
+    const tRock = known != null ? known : opt.adirt != null && hs.length === lines.length ? amin(hs) - opt.adirt : null;
+    // each line's corner at c: its own reading (a whole number), or an estimate between its readings (~); and what tiles touch it
+    const corners = lines.map((l) => {
+      const e = l.exact.get(c), v = e ? e.h : valAt(l, c, 'h'); if (v == null) return null;
+      const [wx, wy] = at(l, c), t = cornerTiles(wx, wy, false);
+      return { h: e ? e.h : Math.round(v), read: !!e, wx, wy, paved: t.has('paved'), tar: t.has('tar'), clay: t.has('clay') };
+    });
+    const caves = lines.map((l) => {
+      const [wx, wy] = at(l, c), f = l.caveAt && l.caveAt.has(c) ? l.caveAt.get(c) : deedCave(wx, wy); if (f == null) return null;
+      const t = cornerTiles(wx, wy, true);
+      return { h: f, paved: t.has('paved') || t.has('reinforced'), exit: t.has('exit') };
+    });
+    const nCave = caves.filter(Boolean).length;
+    if (!hs.length && !nCave && !forcedAt.has(c) && !SET.target.has(c)) continue;
+    const chs = corners.filter(Boolean).map((q) => q.h);
+    cols.push({ c, corners, caves, nCave, avg: chs.length ? chs.reduce((a, b) => a + b, 0) / chs.length : null, rock: rs.length ? Math.round(amax(rs)) : -Infinity,
+      rockLow: tRock == null ? null : Math.round(tRock), rockKnown: known != null, n: hs.length, water: chs.some((h) => h < 0),
+      deck: (chs.length ? Math.max(0, amax(chs)) : 0) + opt.bclear, forced: forcedAt.get(c), target: SET.target.get(c), exitHere: caves.some((q) => q && q.exit) });
+  }
+  if (cols.length < 2) return null;
+  const tunnelsOn = opt.tunnels || SET.tunnels.length > 0;
+  const deckOk = cols.map((k) => k.forced === 4 || (k.forced == null && opt.bridges && k.water));   // where a bridge deck may be
+  const bridgesOn = deckOk.some(Boolean);
+  cols.forEach((k, i) => { k.startOk = k.forced === 5 || (k.forced == null && !!deckOk[i + 1]); k.endOk = k.forced === 6 || (k.forced == null && i > 0 && deckOk[i - 1]); });
+  const floorAt = cols.map((k) => (k.rock === -Infinity ? -Infinity : Math.ceil(k.rock + opt.clear)));
+  const lows = cols.map((k, i) => {
+    let v = isFinite(floorAt[i]) ? floorAt[i] : k.avg != null ? Math.floor(k.avg) - 300 : Infinity;
+    if (tunnelsOn && k.rockLow != null) v = Math.min(v, Math.floor(Math.min(k.rockLow - TUN - opt.tdrop, k.avg ?? k.rockLow)) - 2 * Math.max(opt.lim, opt.tlim));
+    for (const q of k.caves) if (q) v = Math.min(v, q.h - 2 * Math.max(opt.lim, opt.tlim) - opt.tdrop);
+    if (k.target != null) v = Math.min(v, k.target);
+    return v;
+  }).filter(isFinite);
+  const lo = Math.floor(lows.length ? amin(lows) : 0) - 2;
+  const highs = cols.map((k) => Math.max(k.avg ?? -Infinity, k.target ?? -Infinity, bridgesOn ? k.deck : -Infinity, ...k.caves.filter(Boolean).map((q) => q.h + opt.tdrop))).filter(isFinite);
+  const hi = Math.ceil(highs.length ? amax(highs) : 0) + 2 * opt.lim + 20;
+  const H = hi - lo + 1;
+  const keep = (d) => !opt.round || d % 10 === 0;
+  const road = (opt.mode === 'steps' ? [-opt.lim, 0, opt.lim] : Array.from({ length: 2 * opt.lim + 1 }, (_, i) => i - opt.lim)).filter(keep);
+  const tun = tunnelsOn ? Array.from({ length: 2 * opt.tlim + 1 }, (_, i) => i - opt.tlim).filter(keep) : [];
+  const st = [...new Set([0, ...road, ...tun, ...(tunnelsOn ? [-opt.tdrop, opt.tdrop] : [])])].sort((x, y) => x - y), S = st.length;
+  const roadOk = st.map((d) => road.includes(d)), tunOk = st.map((d) => tun.includes(d));
+  const stepOk = (tp, t, j) => {
+    const d = st[j];
+    switch (t) {
+      case 0: return ((tp === 0 || tp === 3) && roadOk[j]) || (tp === 6 && d === 0);
+      case 2: return tp === 0 && roadOk[j];
+      case 1: return tp === 2 ? d === -opt.tdrop : tp === 1 && tunOk[j];
+      case 3: return tp === 1 && d === opt.tdrop;
+      case 5: return (tp === 0 || tp === 3) && d === 0;
+      case 4: return (tp === 5 || tp === 4) && roadOk[j];
+      default: return tp === 4 && roadOk[j];   // 6
+    }
+  };
+  // ground corners brought to road height h
+  const cornerCost = (q, h) => {
+    const dig = Math.max(0, q.h - h), fill = Math.max(0, h - q.h);
+    if (q.paved && opt.keep) return (dig + fill) * KEEP;
+    if (q.tar || q.clay) return dig * opt.tarDig + fill;
+    return dig + (opt.fill ? fill : fill * 1000);
+  };
+  const groundCost = (k, h) => { let s = 0, n = 0; for (const q of k.corners) if (q) { s += cornerCost(q, h); n++; } return n ? s / n : Infinity; };
+  // tunnel floor: existing cave corners are mined down (1) or raised with mortar; the rest is mined out of rock
+  const caveCost = (k, h) => { let s = 0; for (const q of k.caves) {
+      if (!q) { s += opt.tcost; continue; }
+      const dig = Math.max(0, q.h - h), fill = Math.max(0, h - q.h);
+      s += q.paved && opt.keep ? (dig + fill) * KEEP : dig + fill * opt.mortar;
+    } return s / k.caves.length; };
+  const cost = (i, h, t) => {
+    const k = cols[i];
+    if (k.target != null && h !== k.target) return Infinity;
+    if (k.forced != null ? t !== k.forced : (t >= 1 && t <= 3 && !opt.tunnels) || (t >= 4 && !bridgesOn)) return Infinity;
+    if (opt.round && h % 10 && k.target == null) return Infinity;
+    if (t !== 1 && t !== 4 && h <= 0 && k.corners.some(Boolean)) return Infinity;   // no road on the ground under water: fill it up or bridge it
+    if (t === 0 || t === 5 || t === 6) {
+      if (h < floorAt[i] && k.forced == null) return Infinity;
+      return groundCost(k, h);
+    }
+    if (t === 4) { if (h < k.deck || !deckOk[i]) return Infinity; return opt.bcost; }
+    if ((t === 5 && !k.startOk) || (t === 6 && !k.endOk)) return Infinity;
+    if (t === 1) {
+      if (k.nCave) return caveCost(k, h);
+      if (k.rockLow == null) return k.forced != null ? opt.tcost : Infinity;
+      return h + TUN > k.rockLow && k.forced == null ? Infinity : opt.tcost;   // inside: rock TUN above the floor, mined
+    }
+    // entrance / exit edge: rock at or above the road, dug and shaped down to it
+    const portal = k.exitHere ? 0 : opt.portal;
+    if (k.rockLow == null) return k.forced != null || k.nCave ? (k.corners.some(Boolean) ? groundCost(k, h) : 0) + portal : Infinity;
+    if (h > k.rockLow && k.forced == null) return Infinity;
+    return (k.avg != null ? Math.max(0, k.avg - h) : 0) + opt.tcost + portal;
+  };
+  const T = S7, N = H * S * T, idx = (h, j, t) => (h * S + j) * T + t;
+  let prev = new Float64Array(N).fill(Infinity);
+  for (let h = 0; h < H; h++) for (const t of [0, 2]) { const c = cost(0, lo + h, t); if (c < Infinity) for (let j = 0; j < S; j++) prev[idx(h, j, t)] = c; }
+  const back = [], minQ = new Float64Array(H * T), argQ = new Int32Array(H * T);
+  const portalOk = (k) => k.forced != null || k.nCave > 0 || k.rockLow == null;
+  const allow = new Uint8Array(T * T * S);   // allow[(t * T + tp) * S + j]: step j from state tp into state t
+  for (let t = 0; t < T; t++) for (let tp = 0; tp < T; tp++) for (let j = 0; j < S; j++) allow[(t * T + tp) * S + j] = stepOk(tp, t, j) ? 1 : 0;
+  for (let i = 1; i < cols.length; i++) {
+    for (let p = 0; p < H; p++) for (let tp = 0; tp < T; tp++) {   // the best earlier step into (p, tp), whatever it was
+      let b = Infinity, bq = -1; for (let q = 0; q < S; q++) { const v = prev[idx(p, q, tp)]; if (v < b) { b = v; bq = q; } }
+      minQ[p * T + tp] = b; argQ[p * T + tp] = bq;
+    }
+    const curr = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1);
+    for (let h = 0; h < H; h++) for (let t = 0; t < T; t++) {
+      const ch = cost(i, lo + h, t); if (ch === Infinity) continue;
+      for (let j = 0; j < S; j++) {
+        const p = h - st[j]; if (p < 0 || p >= H) continue;
+        let best = Infinity, bi = -1;
+        for (let tp = 0; tp < T; tp++) {
+          if (!allow[(t * T + tp) * S + j]) continue;
+          const mq = minQ[p * T + tp]; if (mq === Infinity) continue;
+          if (tp === 2 && t === 1 && !portalOk(cols[i]) && !(cols[i].rockLow >= lo + p + TUN)) continue;          // entrance: one tile in, rock TUN above the edge road
+          if (tp === 1 && t === 3 && !portalOk(cols[i - 1]) && !(cols[i - 1].rockLow >= lo + h + TUN)) continue;  // exit: last tile inside, the same
+          const same = prev[idx(p, j, tp)], other = mq + opt.change;
+          const v = (same <= other ? same : other) + Math.abs(st[j]) * 1e-4;
+          if (v < best) { best = v; bi = same <= other ? idx(p, j, tp) : idx(p, argQ[p * T + tp], tp); }
+        }
+        if (bi >= 0 && best < Infinity) { curr[idx(h, j, t)] = best + ch; from[idx(h, j, t)] = bi; }
+      }
+    }
+    back.push(from); prev = curr;
+  }
+  let k = -1; for (let x = 0; x < N; x++) { const t = x % T; if ((t === 0 || t === 3 || t === 6) && (k < 0 || prev[x] < prev[k])) k = x; }
+  if (k < 0 || prev[k] === Infinity) return { cols, fail: true, opt };
+  const path = new Array(cols.length), state = new Array(cols.length);
+  const put = (i, x) => { path[i] = Math.floor(x / (S * T)); state[i] = x % T; };
+  put(cols.length - 1, k);
+  for (let i = cols.length - 1; i > 0; i--) { k = back[i - 1][k]; put(i - 1, k); }
+  const out = cols.map((c, i) => ({ ...c, p: lo + path[i], state: state[i], tunnel: state[i] === 1, portal: state[i] === 2 || state[i] === 3, bridge: state[i] === 4, abut: state[i] === 5 || state[i] === 6 }));
+  out.forEach((k, i) => {
+    k.slope = i ? k.p - out[i - 1].p : 0;
+    k.mortar = 0; k.keptPaved = 0; k.brokePaved = 0;
+    if (k.bridge) { k.dig = 0; k.fill = 0; k.cut = k.corners.map(() => null); k.above = null; return; }
+    if (k.tunnel) {
+      k.cut = k.corners.map(() => null);
+      k.ccut = k.caves.map((q) => (q == null ? null : { h: q.h, dig: Math.max(0, q.h - k.p), fill: Math.max(0, k.p - q.h), paved: q.paved }));
+      k.dig = k.ccut.reduce((a, q) => a + (q ? q.dig : 0), 0); k.fill = 0; k.mortar = k.ccut.reduce((a, q) => a + (q ? q.fill : 0), 0);
+      for (const q of k.ccut) if (q && q.paved) (q.dig || q.fill ? k.brokePaved++ : k.keptPaved++);
+      k.above = null; return;
+    }
+    // digs and fills per corner: one dig lowers a corner by 1, one dirt dropped on it raises it by 1
+    k.cut = k.corners.map((q) => (q == null ? null : { dig: Math.max(0, q.h - k.p), fill: Math.max(0, k.p - q.h), read: q.read, paved: q.paved, tar: q.tar, clay: q.clay }));
+    k.dig = k.cut.reduce((a, q) => a + (q ? q.dig : 0), 0); k.fill = k.cut.reduce((a, q) => a + (q ? q.fill : 0), 0);
+    for (const q of k.cut) if (q && q.paved) (q.dig || q.fill ? k.brokePaved++ : k.keptPaved++);
+    k.above = k.portal ? null : isFinite(k.rock) ? k.p - k.rock : null;
+    if (k.portal) k.shape = k.rockLow != null ? Math.max(0, k.rockLow - k.p) : 0;   // how far the rock corners are lowered
+  });
+  const spans = [], bspans = [];
+  out.forEach((k, i) => {
+    if (k.state === 2) spans.push({ a: i, b: null }); if (k.state === 3 && spans.length) spans[spans.length - 1].b = i;
+    if (k.state === 5) bspans.push({ a: i, b: null }); if (k.state === 6 && bspans.length) bspans[bspans.length - 1].b = i;
+  });
+  return { cols: out, opt, tunnels: { spans: spans.filter((t) => t.b != null) }, bridges: bspans.filter((t) => t.b != null) };
+}
+function roadSet(text, axis) {
+  const o = { target: new Map(), tunnels: [], bridges: [], bad: [] };
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const l = raw.trim(); if (!l || l.startsWith('#')) continue; let m;
+    if ((m = /^(tunnel|bridge)\s+(-?\d+)\s*(?:-|–|to)\s*(-?\d+)$/i.exec(l))) {
+      const a = Math.min(+m[2], +m[3]), b = Math.max(+m[2], +m[3]);
+      if (b - a < 2) { o.bad.push(l + ' (needs at least 1 tile between the ends)'); continue; }
+      (m[1].toLowerCase() === 'tunnel' ? o.tunnels : o.bridges).push([a, b]); continue;
+    }
+    if ((m = /^(-?\d+)\s*,\s*(-?\d+)\s*=\s*(-?\d+)$/.exec(l))) { o.target.set(axis === 'Y' ? +m[2] : +m[1], +m[3]); continue; }
+    if ((m = /^(?:[xy]\s*)?(-?\d+)\s*=\s*(-?\d+)$/i.exec(l))) { o.target.set(+m[1], +m[2]); continue; }
+    o.bad.push(l);
+  }
+  return o;
+}
+function planOpts(axis) {
+  const o = { axis, mode: $('pstep').value, lim: Math.max(1, Math.round(+$('plim').value || 10)), clear: Math.max(0, +$('pclear').value || 0), fill: $('pfill').checked, tunnels: $('ptun').checked, tcost: Math.max(1, +$('ptcost').value || 20), tlim: Math.max(0, Math.round(+$('ptlim').value || 0)), tdrop: Math.max(0, Math.round(+$('ptdrop').value || 0)), adirt: $('padirt').value === '' ? null : Math.max(0, +$('padirt').value), round: $('pround').checked, change: +$('pchange').value,
+    keep: $('rkeep').checked, tarDig: Math.max(1, +$('rtar').value || 20), mortar: Math.max(1, +$('rmortar').value || 20), portal: Math.max(0, +$('rportal').value || 0),
+    bridges: $('rbridge').checked, bcost: Math.max(0, +$('rbcost').value || 0), bclear: Math.max(0, +$('rbclear').value || 0) };
+  o.set = roadSet($('rset').value, axis || 'Y');
+  o.unround = o.round && [...o.set.target.values()].some((h) => h % 10 !== 0);
+  if (o.unround) o.round = false;   // a hand height that isn't in 10s: heights in 10s is switched off for this plan
+  return o;
+}
+function drawOverlay(T, W, H, LS) {
+  const { axis, lines } = LS, plan = $('pon').checked ? planPath(lines, planOpts(axis)) : null;
+  const c0 = Math.min(amin(lines.map((l) => l.c0)), plan && plan.cols ? plan.cols[0].c : Infinity), c1 = Math.max(amax(lines.map((l) => l.c1)), plan && plan.cols ? plan.cols[plan.cols.length - 1].c : -Infinity);
+  const vals = lines.flatMap((l) => l.pts.flatMap((p) => [p.h, p.r]).concat(l.cave.map((q) => q.h))).filter((v) => v != null).concat(plan && !plan.fail ? plan.cols.map((k) => k.p) : []);
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const pad = (hi - lo) * 0.08 || 10; lo -= pad; hi += pad;
+  const m = { l: W < 520 ? 40 : 52, r: 14, t: 18, b: 34 };
+  const X = (c) => m.l + (c - c0) / Math.max(1, c1 - c0) * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const step = (span, n) => { const r = span / n, p = 10 ** Math.floor(Math.log10(r)); return [1, 2, 5, 10].map((k) => k * p).find((q) => q >= r); };
+  const hy = step(hi - lo, H < 280 ? 4 : 6), cx = step(Math.max(1, c1 - c0), W < 520 ? 4 : 8);
+  let s = `<g font-family="Archivo Narrow,sans-serif" font-size="12" fill="currentColor">`;
+  for (let v = Math.ceil(lo / hy) * hy; v <= hi; v += hy) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" opacity=".7">${v}</text>`;
+  for (let c = Math.ceil(c0 / cx) * cx; c <= c1; c += cx) s += `<text x="${X(c)}" y="${H - m.b + 16}" text-anchor="middle" opacity=".7">${axis.toLowerCase()} ${c}</text>`;
+  s += `</g><line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--water)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const path = (pts, k) => pts.filter((p) => p[k] != null).map((p, i) => (i ? 'L' : 'M') + X(p.c).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join('');
+  if (plan && !plan.fail) {   // cut (to dig) and fill areas between the average ground and the path
+    const C = plan.cols, area = (top, bot) => 'M' + C.map((k) => X(k.c) + ' ' + Y(top(k))).join('L') + 'L' + C.slice().reverse().map((k) => X(k.c) + ' ' + Y(bot(k))).join('L') + 'Z';
+    const G = (k) => (k.tunnel || k.bridge || k.avg == null ? k.p : k.avg);
+    s += `<path d="${area((k) => Math.max(G(k), k.p), (k) => k.p)}" fill="var(--dirt)" opacity=".45"/><path d="${area((k) => k.p, (k) => Math.min(G(k), k.p))}" fill="var(--water)" opacity=".22"/>`;
+    s += `<path d="${'M' + C.filter((k) => k.avg != null).map((k) => X(k.c) + ' ' + Y(k.avg)).join('L')}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" opacity=".55"/>`;
+  }
+  for (const l of lines) s += `<path d="${path(l.pts, 'r')}" fill="none" stroke="${l.col}" stroke-width="1.6" stroke-dasharray="7 4" opacity=".9"/><path d="${path(l.pts, 'h')}" fill="none" stroke="${l.col}" stroke-width="2.4"/>`;
+  if (plan && !plan.fail && plan.tunnels) {
+    for (const t of plan.tunnels.spans) { const xa = X(plan.cols[t.a].c), xb = X(plan.cols[t.b].c);
+      s += `<rect x="${xa}" y="${m.t}" width="${xb - xa}" height="${H - m.t - m.b}" fill="#6b5a45" opacity=".16"/><text x="${(xa + xb) / 2}" y="${m.t + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity=".7">tunnel</text>`; }
+    for (const t of plan.tunnels.spans) for (const [i, dir] of [[t.a, 1], [t.b, -1]]) { const k = plan.cols[i], xe = X(k.c), ye = Y(k.p);
+      s += `<path d="M${xe} ${ye - 14} l${dir * 9} 6 l${-dir * 9} 6 z" fill="#6b5a45"><title>Tunnel ${dir > 0 ? 'entrance' : 'exit'} at ${axis.toLowerCase()} ${k.c}: road ${k.p}, rock ${Math.round(k.rockLow)} shaped down ${Math.round(k.shape || 0)}</title></path>`; }
+  }
+  if (plan && !plan.fail) for (const t of plan.bridges || []) { const xa = X(plan.cols[t.a].c), xb = X(plan.cols[t.b].c);
+    s += `<rect x="${xa}" y="${m.t}" width="${xb - xa}" height="${H - m.t - m.b}" fill="var(--water)" opacity=".12"/><text x="${(xa + xb) / 2}" y="${m.t + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity=".7">bridge</text>`; }
+  if (plan && !plan.fail) s += `<path d="${'M' + plan.cols.map((k) => X(k.c) + ' ' + Y(k.p)).join('L')}" fill="none" stroke="var(--sig)" stroke-width="3"/>`;
+  for (const l of lines) for (const q of l.cave) s += `<rect x="${X(q.c) - 4}" y="${Y(q.h) - 4}" width="8" height="8" fill="#6b5a45" stroke="${l.col}" stroke-width="1.5"><title>Cave floor (reading inside a tunnel) ${axis === 'Y' ? 'y' : 'x'} ${q.c}: ${q.h}</title></rect>`;
+  s += `<line id="pcur" y1="${m.t}" y2="${H - m.b}" stroke="var(--sig)" stroke-width="1.5" visibility="hidden"/>`;
+  psvg.innerHTML = s;
+  prof = { kind: 'lines', X, Y, m, W, c0, c1, lines, plan, axis };
+  $('stats').innerHTML = lines.map((l) => `<span><i style="display:inline-block;width:16px;height:4px;border-radius:2px;background:${l.col};vertical-align:middle;margin-right:5px"></i>Line <b>${l.name}</b>: ${axis.toLowerCase()} ${l.c0}–${l.c1}, ${l.pts.length} readings</span>`).join('') +
+    `<span>solid = height above water, dashed = rock${plan && !plan.fail ? ', dotted = average ground, <b style="color:var(--sig)">orange = best path</b>, brown = dig, blue = fill' : ''}${lines.some((l) => l.cave.length) ? ', brown squares = cave floor (readings inside a tunnel)' : ''}</span>`;
+  $('ptitle').textContent = `Lines along ${axis} over each other: ${T.name}`;
+  renderPlan(plan, axis, lines);
+}
+function renderPlan(plan, axis, lines) {
+  $('planbox').hidden = !plan || plan.fail; $('planout').innerHTML = '';
+  if (!plan) { $('planrows').innerHTML = ''; return; }
+  const O = plan.opt, cA = axis.toLowerCase();
+  const setNote = (O.set.bad.length ? `<span><b>Not understood</b> in "Set by hand": ${O.set.bad.map(esc).join(' · ')}</span>` : '') + (O.unround ? '<span>A hand height is not in 10s, so "heights in 10s" is off for this plan.</span>' : '');
+  if (plan.fail) { $('planout').innerHTML = setNote + '<span><b>No path possible</b> with these rules: somewhere the rock, a hand-set height, a tunnel or a bridge end leaves no way within the slope limit. Raise the limit, lower the rock clearance, check the hand settings' + (O.tunnels ? '' : ', or tick "tunnels through rock"') + '.</span>'; return; }
+  const C = plan.cols, sum = (f) => C.reduce((a, k) => a + (f(k) || 0), 0);
+  const dig = sum((k) => (k.tunnel ? 0 : k.dig)), fill = sum((k) => k.fill), cdig = sum((k) => (k.tunnel ? k.dig : 0)), mortar = sum((k) => k.mortar);
+  const kept = sum((k) => k.keptPaved), broke = sum((k) => k.brokePaved);
+  const tarTouch = C.reduce((a, k) => a + (k.cut || []).filter((q) => q && (q.tar || q.clay)).length, 0);
+  const minAbove = amin(C.filter((k) => k.above != null).map((k) => k.above)), maxCut = amax(C.flatMap((k) => (k.cut || []).filter(Boolean).map((q) => q.dig)).concat([0]));
+  const est = C.reduce((a, k) => a + (k.cut || []).filter((q) => q && !q.read).length, 0);
+  const runs = []; C.forEach((k, i) => { const sl = i ? k.slope : (C[1] ? C[1].slope : 0); const r = runs[runs.length - 1]; if (r && r.sl === sl) { r.b = k; } else runs.push({ sl, a: i ? C[i - 1] : k, b: k }); });
+  const runTxt = runs.slice(0, 14).map((r) => `${cA} ${r.a.c}–${r.b.c}: ${r.sl === 0 ? 'flat' : (r.sl > 0 ? '+' : '') + r.sl + '/tile'} (${r.a.p} → ${r.b.p})`).join(' · ') + (runs.length > 14 ? ` · … ${runs.length - 14} more in the table` : '');
+  const forced = !O.fill ? C.filter((k) => !k.tunnel && (k.cut || []).some((q) => q && q.fill && !q.tar && !q.clay)) : [];
+  const forcedTxt = forced.length ? `<span><b>Fill needed anyway</b> at ${cA} ${forced.slice(0, 12).map((k) => k.c).join(', ')}${forced.length > 12 ? '…' : ''}: the slope limit, the rock or a hand setting leaves no dig-only way there.</span>` : '';
+  const TN = plan.tunnels || { spans: [] }, BR = plan.bridges || [];
+  const tunTxt = !(O.tunnels || O.set.tunnels.length) ? '' : TN.spans.length
+    ? `<span><b>Tunnel${TN.spans.length > 1 ? 's' : ''}</b>: ${TN.spans.map((t) => { const A = C[t.a], B = C[t.b], f = C.slice(t.a + 1, t.b).map((k) => k.p), old = C.slice(t.a + 1, t.b).filter((k) => k.nCave).length;
+        return `${cA} ${A.c}–${B.c}, ${B.c - A.c - 1} tiles inside${old ? ` (${old} in an existing cave)` : ''}, floor ${amin(f) === amax(f) ? amin(f) : amin(f) + '–' + amax(f)}; entrance road ${A.p}${A.rockLow != null ? ` (rock ${A.rockLow}, shape down ${A.shape})` : ''}${A.exitHere ? ', already a cave exit' : ''}, exit road ${B.p}${B.rockLow != null ? ` (rock ${B.rockLow}, shape down ${B.shape})` : ''}${B.exitHere ? ', already a cave exit' : ''}`; }).join(' · ')}</span>`
+    : '<span>No tunnel is better here. A tunnel needs an existing cave floor, or the rock on every line (dirt readings, bare rock, or "unknown rock: assume … dirt") 50 above the floor inside.</span>';
+  const brTxt = BR.length ? `<span><b>Bridge${BR.length > 1 ? 's' : ''}</b>: ${BR.map((t) => { const A = C[t.a], B = C[t.b]; return `ends ${cA} ${A.c} (road ${A.p}) and ${cA} ${B.c} (road ${B.p}), ${B.c - A.c} tiles long, a flat tile before each end`; }).join(' · ')}</span>` : '';
+  const ground = `<span>Best path: dig <b>${dig}</b> times, fill <b>${fill}</b> dirt (all corners of all lines${est ? `; ${est} corner${est === 1 ? ' was' : 's were'} not read and are estimates, marked ~` : ''})${cdig || mortar ? `, cave floor: mine <b>${cdig}</b>, raise <b>${mortar}</b> with mortar` : ''}, deepest cut <b>${maxCut}</b> on one corner, closest to rock <b>${isFinite(minAbove) ? Math.round(minAbove) : '–'}</b> above it, ${runs.length} stretch${runs.length === 1 ? '' : 'es'} of even slope</span>`;
+  const tileTxt = kept || broke || tarTouch ? `<span>${kept || broke ? `Paved corners: <b>${kept}</b> kept as they are${broke ? `, <b>${broke}</b> changed (the slope limit leaves no way to keep them${O.keep ? '' : ', or "keep paved" is off'})` : ''}. ` : ''}${tarTouch ? `<b>${tarTouch}</b> corners touch tar or clay: filled up rather than dug down where it can.` : ''}</span>` : '';
+  $('planout').innerHTML = setNote + tunTxt + brTxt + forcedTxt + tileTxt + ground + `<span style="font-weight:500">${runTxt}</span>`;
+  $('plancount').textContent = `(${C.length} corners along each line)`;
+  $('planhead').innerHTML = `<tr><th>${axis}</th><th>Road</th><th>Slope</th>${lines.map((l) => `<th title="The corner of line ${esc(l.name)}: its height now, then digs (↓) or dirt to drop (↑) to reach the road. ~ = not read, estimated. P paved, T tar, C clay; in a tunnel the cave floor, ↑ = mortar" style="color:${l.col}">Corner ${esc(l.name)}</th>`).join('')}<th>Dig</th><th>Fill</th><th>Rock (highest)</th><th>Above rock</th></tr>`;
+  const tag = (q) => (q.paved ? ' <span title="touches a paved tile">P</span>' : '') + (q.tar ? ' <span title="touches tar">T</span>' : '') + (q.clay ? ' <span title="touches clay">C</span>' : '');
+  const cell = (k, j) => {
+    if (k.tunnel) { const q = k.ccut && k.ccut[j]; if (!q) return k.corners[j] ? `<span class="hint">rock</span>` : ''; return `cave ${q.h} ${q.dig ? '<b>↓' + q.dig + '</b>' : q.fill ? '<b>↑' + q.fill + ' mortar</b>' : '='}${q.paved ? ' P' : ''}`; }
+    const q = k.corners[j], u = k.cut && k.cut[j]; if (!q) return '';
+    if (k.bridge) return `${q.read ? '' : '~'}${q.h} <span class="hint">under</span>`;
+    return `${q.read ? '' : '~'}${q.h} ${u && u.dig ? '<b>↓' + u.dig + '</b>' : u && u.fill ? '<b>↑' + u.fill + '</b>' : '='}${tag(q)}${u && q.paved && (u.dig || u.fill) ? ' <b title="paved tile changed">!</b>' : ''}`;
+  };
+  const what = (k) => (k.tunnel ? 'tunnel' + (k.nCave ? ' (cave)' : '') : k.portal ? (k.state === 2 ? 'entrance' : 'exit') + (k.rockLow != null ? ', shape ' + k.shape : '') : k.bridge ? 'bridge' : k.abut ? 'bridge end' : k.above != null ? k.above : '') + (k.target != null ? ' · set by hand' : '');
+  $('planrows').innerHTML = C.map((k) => `<tr><td class="n">${cA} ${k.c}</td><td class="n"><b>${k.p}</b></td><td class="n">${k.slope > 0 ? '+' : ''}${k.slope}</td>${lines.map((l, j) => `<td class="n">${cell(k, j)}</td>`).join('')}<td class="n">${k.dig || ''}</td><td class="n">${k.fill || k.mortar ? (k.fill || '') + (k.mortar ? (k.fill ? ' + ' : '') + k.mortar + ' mortar' : '') : ''}</td><td class="n">${isFinite(k.rock) ? k.rock : ''}</td><td class="n">${what(k)}</td></tr>`).join('');
+}
+function drawProfile() {
+  const Tl = track(), mode = $('pmode').value;
+  tileCache = null; $('rnote').textContent = '';
+  let area = null;
+  if (mode !== 'walk' && $('rall').checked) {
+    const R = roadRange();
+    if (!R) $('rnote').textContent = 'Type the line numbers (from and to) to plan from all tracks and deeds.';
+    else {
+      const LS = roadLines(R);
+      if (LS.lines) {
+        area = { axis: LS.axis, lines: LS.lines.map((l) => ({ key: l.key, c0: l.c0, c1: l.c1, col: l.col })) };
+        setRoadArea(area);
+        { const [x0, y0, x1, y1] = roadBox(area); deedWarn(x0 - 1, y0 - 1, x1, y1); }
+        drawOverlay({ name: LS.name }, pfig.clientWidth, pfig.clientHeight, LS); return;
+      }
+      $('rnote').textContent = LS.err;
+    }
+  }
+  setRoadArea(area);
+  { const T = track(); if (T && T.pts.length) deedWarn(amin(T.pts.map((p) => p.x)) - 1, amin(T.pts.map((p) => p.y)) - 1, amax(T.pts.map((p) => p.x)), amax(T.pts.map((p) => p.y))); else deedWarn(null); }
+  if (Tl && mode !== 'walk' && Tl.pts.length > 2) {
+    const LS = linesOf(Tl);
+    if (LS.lines.length && (mode === 'lines' || LS.lines.length > 1)) { drawOverlay(Tl, pfig.clientWidth, pfig.clientHeight, LS); return; }
+  }
+  $('planbox').hidden = true; $('planout').innerHTML = '';
+  const T = track(), W = pfig.clientWidth, H = pfig.clientHeight;
+  if (!T || T.pts.length < 2) { psvg.innerHTML = `<text x="16" y="34" fill="currentColor" opacity=".6" font-size="15">Add a walk to see its ground profile.</text>`; prof = null; $('stats').innerHTML = ''; return; }
+  const pts = T.pts, dist = [0];
+  for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const hs = pts.map((p) => p.h).filter((v) => v != null), rs = pts.filter((p) => p.h != null && p.d != null).map((p) => p.h - p.d);
+  let lo = Math.min(0, ...rs, ...hs), hi = Math.max(0, ...hs); const pad = (hi - lo) * 0.08 || 10; lo -= pad; hi += pad;
+  const m = { l: W < 520 ? 40 : 52, r: 14, t: 26, b: W < 520 ? 28 : 40 }, D = dist[dist.length - 1] || 1;
+  const X = (d) => m.l + d / D * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const surf = pts.map((p, i) => p.h == null ? null : [X(dist[i]), Y(p.h)]), rock = pts.map((p, i) => p.h == null || p.d == null ? null : [X(dist[i]), Y(p.h - p.d)]);
+  const line = (a) => a.filter(Boolean).map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const both = pts.map((p, i) => surf[i] && rock[i] ? i : -1).filter((i) => i >= 0);
+  const dirtArea = both.length > 1 ? 'M' + both.map((i) => surf[i].join(' ')).join('L') + 'L' + both.slice().reverse().map((i) => rock[i].join(' ')).join('L') + 'Z' : '';
+  const rockArea = both.length > 1 ? 'M' + both.map((i) => rock[i].join(' ')).join('L') + `L${X(dist[both[both.length - 1]])} ${H - m.b}L${X(dist[both[0]])} ${H - m.b}Z` : '';
+  // ticks: height every "nice" step; distance with the coordinate that changes
+  const step = (span, n) => { const r = span / n, p = 10 ** Math.floor(Math.log10(r)); return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= r); };
+  const hy = step(hi - lo, H < 280 ? 4 : 6), ticksY = []; for (let v = Math.ceil(lo / hy) * hy; v <= hi; v += hy) ticksY.push(v);
+  const dx = step(D, W < 520 ? 4 : 8), ticksX = []; for (let d = 0; d <= D + 0.01; d += dx) ticksX.push(d);
+  const near = (d) => { let k = 0; while (k < dist.length - 1 && dist[k + 1] <= d) k++; return k; };
+  const legs = legsOf(pts);
+  let s = `<g font-family="Archivo Narrow,sans-serif" font-size="12" fill="currentColor">`;
+  ticksY.forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" opacity=".7">${v}</text>`; });
+  ticksX.forEach((d) => { const p = pts[near(d)]; s += `<text x="${X(d)}" y="${H - m.b + 15}" text-anchor="middle" opacity=".7">${Math.round(d)}</text>` + (W >= 520 ? `<text x="${X(d)}" y="${H - m.b + 30}" text-anchor="middle" opacity=".5">${p.x},${p.y}</text>` : ''); });
+  s += `</g><path d="${rockArea}" fill="var(--rock)" opacity=".28"/><path d="${dirtArea}" fill="var(--dirt)" opacity=".45"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--water)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - m.r - 4}" y="${Y(0) - 5}" text-anchor="end" font-size="12" fill="var(--water)" font-family="Archivo Narrow,sans-serif">water level 0</text>`;
+  s += `<path d="${line(rock)}" fill="none" stroke="var(--rock)" stroke-width="2"/><path d="${line(surf)}" fill="none" stroke="var(--surf)" stroke-width="2.5"/>`;
+  legs.forEach((L, k) => {   // turns and stretch names
+    const xa = X(dist[L.s]), xb = X(dist[L.e]);
+    if (k) s += `<line x1="${xa}" x2="${xa}" y1="${m.t - 6}" y2="${H - m.b}" stroke="var(--sig)" stroke-width="2" stroke-dasharray="4 3"/>`;
+    if (xb - xa > 70) s += `<text x="${(xa + xb) / 2}" y="${m.t - 9}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--sig)" font-family="Archivo Narrow,sans-serif">${k ? esc(L.turn) + ' · ' : ''}along ${L.axis}, ${L.dir}</text>`;
+  });
+  s += `<line id="pcur" y1="${m.t}" y2="${H - m.b}" stroke="var(--sig)" stroke-width="1.5" visibility="hidden"/><circle id="pdot" r="5" fill="var(--sig)" visibility="hidden"/>`;
+  psvg.innerHTML = s;
+  prof = { kind: 'walk', X, Y, dist, D, m, W };
+  const dl = pts.filter((p) => p.d != null).map((p) => p.d);
+  const hiP = pts.reduce((a, p) => (p.h != null && (a == null || p.h > a.h) ? p : a), null), loP = pts.reduce((a, p) => (p.h != null && (a == null || p.h < a.h) ? p : a), null);
+  let up = 0, down = 0; for (let i = 1; i < pts.length; i++) if (pts[i].h != null && pts[i - 1].h != null) { const dd = pts[i].h - pts[i - 1].h; dd > 0 ? up += dd : down -= dd; }
+  $('stats').innerHTML = `<span>Length <b>${Math.round(D)}</b> tiles</span><span>Highest <b>${hiP ? hiP.h : '–'}</b>${hiP ? ` at ${hiP.x},${hiP.y}` : ''}</span><span>Lowest <b>${loP ? loP.h : '–'}</b>${loP ? ` at ${loP.x},${loP.y}` : ''}</span><span>Climb <b>+${up}</b> / <b>−${down}</b></span><span>Dirt <b>${dl.length ? amin(dl) : '–'}–${dl.length ? amax(dl) : '–'}</b>, average <b>${dl.length ? Math.round(dl.reduce((a, b) => a + b, 0) / dl.length) : '–'}</b></span><span>${legs.length} stretch${legs.length > 1 ? 'es' : ''}, ${legs.length - 1} turn${legs.length === 2 ? '' : 's'}</span>`;
+  $('ptitle').textContent = 'Ground profile: ' + T.name;
+  markProfile();
+}
+function markProfile() {
+  const T = track(), c = document.getElementById('pcur'), d = document.getElementById('pdot'); if (!prof || !c) return;
+  if (sel < 0 || !T || !T.pts[sel]) { c.setAttribute('visibility', 'hidden'); d.setAttribute('visibility', 'hidden'); return; }
+  const x = prof.X(prof.dist[sel]), p = T.pts[sel];
+  c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('visibility', 'visible');
+  if (p.h != null) { d.setAttribute('cx', x); d.setAttribute('cy', prof.Y(p.h)); d.setAttribute('visibility', 'visible'); }
+}
+const info = (p) => `Corner <b>${p.x}, ${p.y}</b>${p.t ? ' · ' + p.t : ''}<br>Height ${p.h ?? '?'} · dirt ${p.d ?? '?'}${p.h != null && p.d != null ? '<br>Rock ' + (p.h - p.d) : ''}`;
+pfig.addEventListener('pointermove', (e) => {
+  const T = track(); if (!prof || !T) return;
+  if (prof.kind === 'lines') {
+    const r = pfig.getBoundingClientRect(), mx = e.clientX - r.left;
+    const c = Math.round(prof.c0 + (mx - prof.m.l) / (prof.W - prof.m.l - prof.m.r) * (prof.c1 - prof.c0));
+    if (c < prof.c0 || c > prof.c1) return;
+    const cur = document.getElementById('pcur'); cur.setAttribute('x1', prof.X(c)); cur.setAttribute('x2', prof.X(c)); cur.setAttribute('visibility', 'visible');
+    const k = prof.plan && !prof.plan.fail ? prof.plan.cols.find((q) => q.c === c) : null;
+    ptip.innerHTML = `<b>${prof.axis.toLowerCase()} ${c}</b><br>` + prof.lines.map((l) => { const h = valAt(l, c, 'h'), rk = valAt(l, c, 'r'); return h == null ? '' : `<span style="color:${l.col}">■</span> ${l.name}: ${Math.round(h)}${rk != null ? ' · rock ' + Math.round(rk) : ''}<br>`; }).join('') +
+      (k ? `Path <b>${k.p}</b>${k.dig ? ' · dig ' + k.dig.toFixed(0) : ''}${k.fill ? ' · fill ' + k.fill.toFixed(0) : ''}` : '');
+    ptip.style.display = 'block'; ptip.style.left = Math.min(mx + 14, r.width - 220) + 'px'; ptip.style.top = '24px';
+    let best = -1, bd = Infinity; T.pts.forEach((p, i) => { const d = Math.abs((prof.axis === 'Y' ? p.y : p.x) - c); if (d < bd) { bd = d; best = i; } });
+    if (best !== sel) { sel = best; drawMap(); highlightRow(); }
+    return;
+  }
+  const r = pfig.getBoundingClientRect(), mx = e.clientX - r.left, d = (mx - prof.m.l) / (prof.W - prof.m.l - prof.m.r) * prof.D;
+  let k = 0, bd = Infinity; prof.dist.forEach((v, i) => { if (Math.abs(v - d) < bd) { bd = Math.abs(v - d); k = i; } });
+  sel = k; markProfile(); drawMap(); highlightRow();
+  ptip.innerHTML = info(T.pts[k]); ptip.style.display = 'block';
+  ptip.style.left = Math.min(mx + 14, r.width - 190) + 'px'; ptip.style.top = '30px';
+});
+pfig.addEventListener('pointerleave', () => { ptip.style.display = 'none'; });
+
+// ---------- lists
+function renderTracks() {
+  const list = mine();
+  $('tracks').innerHTML = list.length ? list.map((t) => {
+    const legs = legsOf(t.pts);
+    return `<li class="${t.id === cur ? 'on' : ''}" data-t="${t.id}"><div class="hd"><input type="text" value="${esc(t.name)}" data-name="${t.id}" aria-label="Track name"><button data-show="${t.id}">Show</button><button data-del="${t.id}" aria-label="Delete track">✕</button></div>
+      <ul class="legs">${legs.map((L, k) => `<li>${k ? `<span class="turn">${esc(L.turn)}</span>` : ''}<span>${legText(L)}</span></li>`).join('')}</ul></li>`;
+  }).join('') : `<li class="empty">No tracks on ${esc(srvName(server))} yet.</li>`;
+  $('undo').disabled = !undo.length;
+}
+function renderRows() {
+  const T = track(); const legs = T ? legsOf(T.pts) : [];
+  const legOf = (i) => legs.findIndex((L) => i >= L.s && i <= L.e && !(i === L.e && legs.indexOf(L) < legs.length - 1));
+  $('count').textContent = T ? `(${T.pts.length})` : '';
+  $('rows').innerHTML = T && T.pts.length ? T.pts.map((p, i) => { const L = legs[legOf(i)];
+    return `<tr data-i="${i}" class="${i === sel ? 'sel' : ''}"><td class="n">${i + 1}</td><td>${esc(p.t)}</td><td class="n">${p.x}</td><td class="n">${p.y}</td><td class="n">${p.h ?? ''}</td><td class="n">${p.d ?? ''}</td><td class="n">${p.h != null && p.d != null ? p.h - p.d : ''}</td><td>${L ? 'along ' + L.axis + ', ' + L.dir : ''}</td><td>${$('base').value ? `<a href="${esc($('base').value.replace(/#.*$/, '') + '#' + p.x + '_' + p.y)}">map</a>` : ''}</td></tr>`; }).join('')
+    : '<tr><td colspan="9" class="empty">No readings.</td></tr>';
+}
+function highlightRow() { document.querySelectorAll('#rows tr.sel').forEach((r) => r.classList.remove('sel')); const r = document.querySelector(`#rows tr[data-i="${sel}"]`); if (r) r.classList.add('sel'); }
+function renderAll() { renderDeeds(); renderTracks(); renderRows(); drawMap(); drawProfile(); }
+$('tracks').addEventListener('click', (e) => {
+  const sh = e.target.closest('[data-show]'), del = e.target.closest('[data-del]');
+  if (del) { undo.push(JSON.stringify(tracks)); tracks = tracks.filter((t) => String(t.id) !== del.dataset.del); if (!track()) cur = mine()[0] ? mine()[0].id : null; sel = -1; save(); renderAll(); return; }
+  const li = e.target.closest('li[data-t]'); if (!li || e.target.closest('input')) return;
+  cur = tracks.find((t) => String(t.id) === li.dataset.t).id; sel = -1; save(); renderAll(); if (sh) fitTrack();
+});
+$('tracks').addEventListener('change', (e) => { const n = e.target.dataset.name; if (n) { tracks.find((t) => String(t.id) === n).name = e.target.value; save(); drawProfile(); } });
+$('rows').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-i]'); if (!tr) return; sel = +tr.dataset.i; highlightRow(); drawMap(); markProfile(); });
+
+// ---------- map interaction
+let drag = null, moved = false;
+fig.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy }; moved = false; fig.setPointerCapture(e.pointerId); fig.classList.add('drag'); });
+fig.addEventListener('pointermove', (e) => {
+  const r = fig.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; view.ox = drag.ox + dx; view.oy = drag.oy + dy; drawMap(); }
+  const h = hit(mx, my), [wx, wy] = toW(mx, my);
+  const sd = sdeedAtTile(Math.floor(wx), Math.floor(wy));
+  tip.innerHTML = (h ? info(h.p) : `Corner x ${Math.round(wx)}, y ${Math.round(wy)}<br>Tile x ${Math.floor(wx)}, y ${Math.floor(wy)}`) + (sd ? `<br><b>${esc(sd.d.name)}</b>${sd.inner ? '' : ' (perimeter)'}${sd.d.mayor ? '<br>Mayor ' + esc(sd.d.mayor) : ''}` : '');
+  tip.style.display = 'block'; tip.style.left = Math.min(mx + 14, r.width - 200) + 'px'; tip.style.top = Math.min(my + 14, r.height - 80) + 'px';
+});
+fig.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+fig.addEventListener('pointerup', (e) => {
+  fig.classList.remove('drag'); drag = null; if (moved) return;
+  const r = fig.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
+  if (h) { if (h.t.id !== cur) { cur = h.t.id; save(); renderAll(); } sel = h.i; highlightRow(); drawMap(); markProfile(); }
+});
+fig.addEventListener('wheel', (e) => { e.preventDefault(); const r = fig.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+function hit(mx, my) { let best = null, bd = 10 * 10; for (const t of mine()) t.pts.forEach((p, i) => { const [sx, sy] = toS(p.x, p.y), d = (sx - mx) ** 2 + (sy - my) ** 2; if (d < bd || (d === bd && t.id === cur)) { bd = d; best = { t, i, p }; } }); return best; }
+
+// ---------- map image: the server's online map dump, or your own file for that server; map.png as fallback
+let loadId = 0;
+function useImage(src, label, fallback) {
+  const id = ++loadId, im = new Image();
+  $('mapsrc').textContent = 'Map: loading ' + label + '…';
+  im.onload = () => {
+    if (id !== loadId) return;
+    img = im; $('size').value = Math.max(im.width, im.height); store.set('whs.size.' + server, +$('size').value);
+    $('mapsrc').textContent = `Map: ${label} (${im.width} × ${im.height} tiles)`;
+    track() ? fitTrack() : fit();
+  };
+  im.onerror = () => {
+    if (id !== loadId) return;
+    if (fallback) { fallback(); return; }
+    img = null; drawMap();
+    $('mapsrc').textContent = `Map: couldn't load ${label}. Check your connection, or use "Load map image".`;
+  };
+  im.src = src;
+}
+const idb = () => new Promise((res, rej) => { const q = indexedDB.open('whs', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+async function ownMap(key) { try { const d = await idb(); return await new Promise((res) => { const q = d.transaction('f').objectStore('f').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function setOwnMap(key, f) { try { const d = await idb(); d.transaction('f', 'readwrite').objectStore('f').put(f, key); } catch (e) { /* not kept */ } }
+async function loadServerMap() {
+  img = null; drawMap();
+  const own = await ownMap('map-' + server);
+  if (own) { useImage(URL.createObjectURL(own), `your own image for ${srvName(server)}`); $('online').hidden = false; return; }
+  $('online').hidden = true;
+  const local = server === '6' ? () => useImage('map.png', 'New Infinity (saved copy, map.png)') : null;
+  useImage(dumpUrl(server), `${srvName(server)} map dump (${dumpUrl(server)})`, local);
+}
+$('mapfile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  useImage(URL.createObjectURL(f), `your own image for ${srvName(server)}`);
+  $('online').hidden = false; await setOwnMap('map-' + server, f);
+  e.target.value = '';
+});
+$('online').addEventListener('click', async () => { try { const d = await idb(); d.transaction('f', 'readwrite').objectStore('f').delete('map-' + server); } catch (e) { /* none */ } loadServerMap(); });
+$('server').addEventListener('change', () => {
+  server = $('server').value; store.set('whs.server', server);
+  $('base').value = BASES[server] || ''; $('size').value = store.get('whs.size.' + server, 2048);
+  cur = mine()[0] ? mine()[0].id : null; sel = -1; save(); renderAll(); loadServerMap();
+});
+loadServerMap();
+$('sdeeds').checked = store.get('whs.sdeeds', true);
+$('sdeeds').addEventListener('change', () => { store.set('whs.sdeeds', $('sdeeds').checked); drawMap(); drawProfile(); });
+$('sdeedsre').addEventListener('click', () => loadServerDeeds(true));
+$('server').addEventListener('change', () => loadServerDeeds());
+loadServerDeeds();
+
+// ---------- export the whole map as a PNG: one pixel per pixel of the map image (or per tile without one)
+function canvasOk(c) { try { c.getContext('2d').getImageData(0, 0, 1, 1); return true; } catch (e) { return false; } }
+function renderExport() {
+  const n = N(), px = Math.min(16384, Math.max(img ? Math.max(img.width, img.height) : 0, n));
+  const keep = { ...view }, keepIdx = $('lab').value;
+  view = { s: px / n, ox: 0, oy: 0 }; exportRect = { width: px, height: px, left: 0, top: 0 };
+  let out = null;
+  try {
+    drawMap();
+    out = document.createElement('canvas'); out.width = px; out.height = px;
+    out.getContext('2d').drawImage(cv, 0, 0);
+  } finally { exportRect = null; view = keep; $('lab').value = keepIdx; drawMap(); }
+  return out;
+}
+function corsImage(src) {   // the same map dump again, loaded so the browser lets us save it
+  return new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src + (src.includes('?') ? '&' : '?') + 'cors=1'; });
+}
+async function exportPng() {
+  const B = $('pngout'); B.disabled = true; B.textContent = 'Exporting…';
+  await new Promise((r) => setTimeout(r, 30));
+  try {
+    let out = renderExport();
+    if (!canvasOk(out) && img && /^https?:/.test(img.src)) {
+      const im = await corsImage(img.src);
+      if (im) { img = im; out = renderExport(); }
+    }
+    if (!canvasOk(out)) {
+      $('msg').textContent = 'The browser will not save this map image (it came from another site or from a file next to the page). Save the map image to your PC, use "Load map image" to load it, then export again.';
+      return;
+    }
+    const blob = await new Promise((r) => out.toBlob(r, 'image/png'));
+    const d = new Date(), z = (v) => String(v).padStart(2, '0');
+    const name = `RP_Map_${srvName(server).replace(/[^\w-]+/g, '_')}_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.png`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    $('msg').textContent = `Saved ${name} (${out.width} × ${out.height}).`;
+  } catch (e) { $('msg').textContent = 'Export failed: ' + e.message; }
+  finally { B.disabled = false; B.textContent = 'Export PNG'; }
+}
+$('pngout').addEventListener('click', exportPng);
+
+// ---------- buttons
+$('add').addEventListener('click', () => addWalk(true));
+$('csvin').addEventListener('change', async (e) => {   // a readings CSV from the Road Planner mod, or a saved event log
+  // oldest file first, every reading stamped with its file's date + time, so the newest reading of a spot wins
+  const files = [...e.target.files].sort((a, b) => fileDate(a) - fileDate(b)), texts = [], got = [];
+  for (const f of files) {
+    const text = await f.text(), day = new Date(fileDate(f)); day.setHours(0, 0, 0, 0);
+    const pts = parse(text);
+    if (pts.some((p) => p.d != null)) for (const p of pts) if (p.h != null && p.d == null) p.cave = true;
+    pts.forEach((p, i) => { const t = daySecs(p.t); p.ts = t != null ? day.getTime() + t : fileDate(f) + i; });
+    texts.push(text); got.push(...pts);
+  }
+  e.target.value = ''; if (!got.length) return;
+  $('paste').value = texts.join('\n'); addWalk(true, got);
+});
+$('addTo').addEventListener('click', () => addWalk(false));
+$('clearpaste').addEventListener('click', () => { $('paste').value = ''; $('paste').focus(); });
+$('fit').addEventListener('click', fit); $('fitT').addEventListener('click', fitTrack);
+$('zin').addEventListener('click', () => zoom(1.5)); $('zout').addEventListener('click', () => zoom(1 / 1.5));
+$('lab').addEventListener('change', () => { store.set('whs.lab', $('lab').value); drawMap(); });
+$('base').addEventListener('change', () => { BASES[server] = $('base').value; store.set('whs.bases', BASES); renderRows(); });
+$('size').addEventListener('change', () => { store.set('whs.size.' + server, +$('size').value); fit(); });
+$('undo').addEventListener('click', () => { if (!undo.length) return; tracks = JSON.parse(undo.pop()); if (!track()) cur = mine()[0] ? mine()[0].id : null; sel = -1; save(); renderAll(); });
+$('copy').addEventListener('click', async () => {
+  const csv = 'x,y,height,dirt,time,track,where,tile\n' + mine().flatMap((t) => t.pts.map((p) => [p.x, p.y, p.h ?? '', p.d ?? '', p.t || '', '"' + t.name.replace(/"/g, "'") + '"', p.cave ? 'cave' : 'surface', p.tile || ''].join(','))).join('\n');
+  try { await navigator.clipboard.writeText(csv); $('msg').textContent = `Copied the ${srvName(server)} tracks as CSV.`; }
+  catch (e) { $('paste').value = csv; $('msg').textContent = 'Copying was blocked: the CSV is in the box above to copy by hand.'; }
+});
+new ResizeObserver(() => drawMap()).observe(fig);
+new ResizeObserver(() => drawProfile()).observe(pfig);
+loadDeeds();
+for (const id of ['pmode', 'paxis', 'pstep', 'plim', 'pclear', 'pchange', 'pfill', 'ptun', 'ptcost', 'ptlim', 'ptdrop', 'padirt', 'pround', 'pon']) $(id).addEventListener('change', () => { store.set('whs.' + id, $(id).type === 'checkbox' ? $(id).checked : $(id).value); drawProfile(); });
+for (const id of ['pmode', 'paxis', 'pstep', 'plim', 'pclear', 'pchange', 'ptcost', 'ptlim', 'ptdrop', 'padirt']) { const v = store.get('whs.' + id, null); if (v != null) $(id).value = v; }
+for (const id of ['pfill', 'ptun', 'pround', 'pon']) { const v = store.get('whs.' + id, null); if (v != null) $(id).checked = v; }
+const RKEYS = ['rall', 'rax', 'rk0', 'rk1', 'rc0', 'rc1', 'rkeep', 'rtar', 'rmortar', 'rportal', 'rbridge', 'rbcost', 'rbclear', 'rset'];
+const RDEF = {}; for (const id of RKEYS) RDEF[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value;
+function roadLabel() { $('ralong').textContent = $('rax').value === 'Y' ? 'from y' : 'from x'; }
+function loadRoad() { const o = store.get('whs.road.' + server, {}); for (const id of RKEYS) { const v = id in o ? o[id] : RDEF[id]; if ($(id).type === 'checkbox') $(id).checked = v; else $(id).value = v; } roadLabel(); }
+function saveRoad() { const o = {}; for (const id of RKEYS) o[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; store.set('whs.road.' + server, o); }
+for (const id of RKEYS) $(id).addEventListener('change', () => { roadLabel(); saveRoad(); drawProfile(); });
+$('server').addEventListener('change', () => { loadRoad(); drawProfile(); });
+loadRoad();
+renderAll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Texture Swap : swaps textures and models, one line per swap, written like a line of the game's mappings.txt.
+# After changing this file: console (F1)  textureswap reload  , then log out and in (or walk away and back)
+# to see it on things that are already loaded. Lines starting with # are comments.
+#
+# ---------------------------------------------------------------- 1. a resource name points to another file
+#   <resource name> = <file>[?<material>.texture=<file>&...]
+# The resource name is the left part of a line in the game's mappings.txt (D:\WORKSPACE\WurmJars\mappings.txt,
+# or hover over a thing with the Code Names mod). Overrides after ? work as in mappings.txt.
+#
+# model.creature.quadraped.horse.hell.ash = creatures/horse/hellHorse.wom?horseMat.texture=HellHorse_blood.dds
+# model.creature.quadraped.unicorn       = D:\WORKSPACE\WurmJars\graphics_obj\creatures\horse\Unicorn.obj
+# img.texture.terrain.grass               = my_grass.png
+#
+# ---------------------------------------------------------------- 2. a file is swapped wherever it is used
+#   <file> = <file>
+# With a folder (creatures/horse/HellHorse_mat.dds) only that file is swapped; a bare file name
+# (HellHorse_mat.dds) swaps every file of that name in any folder. Every model that uses it gets the new one.
+#
+# HellHorse_mat.dds = HellHorse_gold.dds
+# creatures/horse/Unicorn.dds = red_unicorn.png
+# saddle1.dds = D:\My textures\saddle_black.dds
+#
+# ---------------------------------------------------------------- where the new file can be
+#   * a file in the game's jars or packs: its path as in mappings.txt (creatures/horse/HellHorse_gold.dds),
+#     or only its name when that name is unique (HellHorse_gold.dds). Console: textureswap find <part of a name>
+#   * a loose file in mods\textureswap\files (by name or sub-folder/name)
+#   * a loose file anywhere: its full path (D:\My textures\x.png). Paths with spaces are fine.
+# Textures : .dds .png .jpg .gif (and other picture files the game reads).
+# Models   : .wom .dae, and .obj (+ its .mtl), which is turned into a .wom in memory when it is loaded.
+#            Textures a loose model asks for are taken from its own folder first, then from the game's jars.
+#            .obj models have no skeleton: fine for items and buildings, but animated creatures stand still
+#            (convert those with the WOM-Converter, which keeps the skeleton, and use the .wom).
+

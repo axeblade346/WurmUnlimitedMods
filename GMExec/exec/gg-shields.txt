@@ -1,0 +1,5 @@
+say #give 82 50 1
+say #give 83 50 1
+say #give 84 50 1
+say #give 85 50 1
+say #give 86 50 1

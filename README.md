@@ -15,6 +15,22 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
 
+## Personal-testing branch: NOT for general use
+
+**This is the `personal-testing` branch. These mods are for personal use or testing only:** unfinished,
+proofs of concept, or made for one person's own setup. Use them at your own risk. Zips are in [downloads](downloads).
+
+| Mod | Version | What it is |
+|---|---|---|
+| [Guard Gear](GuardGear) | 0.6 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) |
+| [GM exec](GMExec) | 1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets |
+| [Texture Swap](TextureSwap) | 1.0 | Swap any texture or model for another one |
+| [Animal Colour](AnimalColour) | 0.1.1 | Colours animals on your screen by name or creature id (turned off by default) |
+| [Road Planner](RoadPlanner) | 2.0 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) |
+
+Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
+Rename it to `.properties` (game closed) to turn the mod on.
+
 ## Installing
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and

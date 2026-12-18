@@ -1,0 +1,4 @@
+Loose textures and models for Texture Swap can go in this folder (mods\textureswap\files).
+A file here is found by its name alone, e.g.  HellHorse_mat.dds = red_horse.png
+Sub-folders work too:                         HellHorse_mat.dds = horses/red_horse.png
+Files elsewhere on your PC need the full path: HellHorse_mat.dds = D:\My textures\red_horse.png

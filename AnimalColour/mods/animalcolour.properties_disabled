@@ -1,0 +1,48 @@
+classname=animalcolour.AnimalColourMod
+classpath=animalcolour.jar
+sharedClassLoader=true
+
+# ---------------------------------------------------------------- Animal Colour (client mod by Axeblade)
+# Right-click an animal > Animal Colour MOD > Modify: pick a name and colour, Accept. The mod examines the animal
+# (its trait line is kept out of the Event tab), makes a trait number and renames it through Manage Animal to
+#   Name HEX_Colour traitNumber      e.g. Aged fat hell horse 'Micheal FF0000 0'
+# Every player with this mod then sees that animal in that colour, and its traits in the mouse-over text.
+# Settings window: Options menu > Animal Colour options, the right-click menu, or console: animalcolour gui
+# Console: animalcolour on|off, animalcolour test on|off|HEX_Colour, animalcolour refresh, animalcolour gui
+# Colours: #HEX_Colour, HEX_Colour or R,G,B (e.g. #FF8800, FF8800 or 255,136,0).
+
+# enabled              : true = the mod colours creatures (only on your screen; the server is not changed)
+# nameColours          : true = an animal with a HEX_Colour in its name gets that colour
+# idColours            : true = other animals get a colour worked out from their creature id (the same on every client)
+# keepConditionColours : true = raging and other conditions that tint a creature keep their own look
+# traitsOnHover        : true = traits from the trait number in the name show in the mouse-over text
+enabled=true
+nameColours=true
+idColours=true
+keepConditionColours=true
+traitsOnHover=true
+
+# sections     : true = only the body is coloured; parts whose name holds a word from skipMeshes stay as they are
+# skipMeshes   : words separated by commas (saddle, bridle, bags, Christmas sack, barding, shoes, a hell horse's lava, helmet)
+# secondMeshes : parts that get the 2nd colour instead (club = a troll's club)
+# secondColour : auto (the opposite colour), none (uncoloured) or a colour
+sections=true
+skipMeshes=saddle,bridle,bag,xmas,barding,horseshoe,lava,helmet
+secondMeshes=club
+secondColour=auto
+
+# testMode   : true = every creature the mod colours gets testColour, whatever its name or id
+testMode=false
+testColour=#FF00FF
+
+# unicornBarding : off, cloth, leather or chain = show that barding on unicorns (your screen only; the server
+#                  can't put barding on a unicorn, so other players don't see it)
+# unicornModel   : true = load the unicorn model that has the horse's barding parts (animalcolour/unicorn-barding.jar).
+#                  Without it unicorns can't show barding at all. Changes need a game restart.
+unicornBarding=off
+unicornModel=true
+
+# skipModels    : creatures whose model name holds one of these are never coloured (people, guards, GM avatar)
+# examineWaitMs : how long the mod waits for the examine text before renaming (milliseconds)
+skipModels=humanoid.human,gmdark
+examineWaitMs=2500

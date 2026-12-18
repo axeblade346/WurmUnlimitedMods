@@ -1,0 +1,10 @@
+Animal Colour - change list
+
+0.1.1 (18 Dec 2026)
+- Fixed: the game crashed when you right-clicked an animal (the mod's menu entries had no name).
+
+0.1 (16 Dec 2026)
+- First version: colours from name or creature id, right-click Modify window (name, colour, colour buttons, Suggest),
+  examine without the trait line in the Event tab, trait number, rename through Manage Animal, traits in the
+  mouse-over text, body-only colouring, troll club 2nd colour, server and condition colours kept, test mode,
+  options window and console commands, unicorn model with barding and a barding preview for unicorns.

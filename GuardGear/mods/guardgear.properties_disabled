@@ -1,0 +1,43 @@
+classname=guardgear.GuardGearMod
+classpath=guardgear.jar
+sharedClassLoader=true
+
+# ---------------------------------------------------------------- looks per guard group
+# A group is the kingdom of the tower the guard belongs to: free (Freedom), jenn (Jenn-Kellon), molr (Mol Rehan),
+# hots (Horde of the Summoned). A tower of another kingdom gets that kingdom's look, whoever placed it.
+# Faces, hair styles, eyes and beards always vary per guard; these settings keep each group alike.
+# A server pack's own guard model becomes its own group (the last part of its model name) and can get its own lines.
+#
+# skin.<group>  : one skin colour for the whole group, 1-7 (3 lightest, 2 and 1 light, 4 medium, 5, 6, 7 dark),
+#                 or any (every guard random). HotS guards also get the game's own pale HotS skin set.
+# hair.<group>  : hair colours the group may have, 0-7 separated by commas, or any.
+#                 0 black, 1 blonde, 2 brown, 3 white, 4 orange, 5 brown 2, 6 blonde 2, 7 red
+skin.free=1
+hair.free=0,1,2,5,6
+skin.jenn=4
+hair.jenn=0,2,4,5,7
+skin.molr=5
+hair.molr=0,2,5
+skin.hots=2
+hair.hots=0,3
+
+# ---------------------------------------------------------------- settings (also in the Guard Gear options window:
+# Options menu, or console: guardgear gui. Its Save button writes these lines; comments stay.)
+# enabled      : true = guards that wear or hold gear are drawn in that gear (false = normal guard look)
+# tabard       : true = guards with gear also get their kingdom's tabard over the armour (only on your screen)
+# label        : true = text above guards' heads, so they don't look like players' characters
+# label.all    : true = every tower and kingdom guard gets the text; false = only guards with gear
+# label.text   : the text shown
+# label.colour : its colour: #HEX_Colour, HEX_Colour or R,G,B, e.g. #FFCC33, FFCC33 or 255,204,51
+# label.size   : not used for now (the text uses the game's normal font)
+# label.range  : only guards closer than this many metres to the camera get the text (80 = a tower's 20 tiles)
+# label.height : metres above the guard's feet
+enabled=true
+tabard=true
+label=true
+label.all=true
+label.text=Guard
+label.colour=#FFCC33
+label.size=0
+label.range=80
+label.height=1.95
