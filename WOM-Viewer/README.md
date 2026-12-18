@@ -31,7 +31,7 @@ PATH" if the installer shows it). Without Python, open wom_viewer.html directly 
 ## Model viewer (wom_viewer.html)
 
 **Easiest:** double-click **`WOM Viewer.bat`** (Windows), or run `python wom_viewer.py` (same as `python wom_tool.py viewer`). It asks Steam where Wurm Unlimited is installed (any
-Steam library, e.g. `C:\Program Files (x86)\Steam\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
+Steam library, e.g. `I:\SteamLibrary\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
 and opens the viewer with that `graphics.jar` already loaded. Keep its window open while you use the
 viewer. If Steam doesn't know the game, it uses the jar from last time, or asks once with a file
 picker; the choice is kept in `wom_viewer_settings.json`. `--jar "<path to graphics.jar>"` picks

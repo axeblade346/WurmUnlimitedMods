@@ -11,6 +11,9 @@ skeleton (joints) and skin weights so animated models still animate.
 
   python wom_tool.py info female_1_04.wom
 
+  python wom_tool.py xsi2obj spring.xsi          (old Softimage .xsi models, a file or a folder)
+      -> spring.obj, spring.mtl and its texture, ready for Blender
+
 Only needs Python 3.8+ and numpy (pip install numpy).
 
 How rebuilding works
@@ -115,10 +118,10 @@ def write_mtl(model, path, tex_map=None):
             if mat.get('shininess') is not None:
                 f.write('Ns %s\n' % fmt(mat['shininess'][0]))
             f.write('Kd 1 1 1\n')
-            if mat.get('specular') is not None:
-                f.write('Ks %s %s %s\n' % tuple(fmt(v) for v in mat['specular'][:3]))
-            if mat.get('emissive') is not None:
-                f.write('Ke %s %s %s\n' % tuple(fmt(v) for v in mat['emissive'][:3]))
+            for key, prop in (('Ks', 'specular'), ('Ke', 'emissive')):
+                c = list(mat.get(prop) or [])[:3]
+                if len(c) == 3:                  # anything that isn't a colour is left out
+                    f.write('%s %s %s %s\n' % ((key,) + tuple(fmt(v) for v in c)))
             if mat['texture']:
                 f.write('map_Kd %s\n' % tex_map.get(mat['texture'], mat['texture']))
 
@@ -1145,6 +1148,9 @@ def main():
     k.add_argument('--no-place', action='store_true', help="don't move hair/helmet models onto the body's head in the .obj")
     k.add_argument('--mappings', help="mappings.txt to use (default: mappings.txt next to wom_tool.py, if present)")
     k.add_argument('--no-mappings', action='store_true', help="don't use mappings.txt")
+    xs = sub.add_parser('xsi2obj', help='old Softimage dotXSI models (.xsi, a file or a whole folder) -> .obj/.mtl with textures, for Blender')
+    xs.add_argument('path', help='an .xsi file or a folder (all .xsi in it and its subfolders)')
+    xs.add_argument('-o', '--out', help='output: .obj base path for a file, folder for a folder (default: next to the file / <folder>_obj)')
     mp = sub.add_parser('mappings', help="find the mappings.txt lines that use files in a folder; export texture variants")
     mp.add_argument('folder')
     mp.add_argument('--file', help='mappings.txt to use (default: mappings.txt next to wom_tool.py)')
@@ -1168,6 +1174,16 @@ def main():
         speed = dict(cpu_jobs=args.cpu_jobs, gpu_jobs=args.gpu_jobs, tile=args.tile, redo=args.redo, repair=args.repair, cpu_cores=args.cpu_cores)
         batch(args.folder, args.out, args.png, not args.no_textures, not args.no_anims, args.glb_meshes,
               args.upscale or 1, eng, None if args.no_mappings else find_mappings(args.mappings), not args.no_place, speed)
+        return
+    if args.cmd == 'xsi2obj':
+        import womxsi
+        if os.path.isdir(args.path):
+            womxsi.xsi_folder(args.path, args.out)
+        else:
+            out = os.path.splitext(args.out)[0] if args.out else None
+            objs, faces, missing = womxsi.xsi2obj(args.path, out)
+            print('%s: %d object%s, %d faces -> %s.obj%s' % (os.path.basename(args.path), objs, '' if objs == 1 else 's', faces,
+                  out or os.path.splitext(args.path)[0], ('  (texture not found: %s)' % ', '.join(missing)) if missing else ''))
         return
     if args.cmd == 'mappings':
         fo = os.path.abspath(args.folder)

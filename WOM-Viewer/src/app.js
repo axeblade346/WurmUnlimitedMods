@@ -800,9 +800,10 @@ async function makeMaterial(mat, modelDir, override) {
   const m = { ...mat };
   if (override) {
     if (override.texture) m.texture = override.texture;
-    if (override.specular) m.specular = nums(override.specular);
+    const colour = (s) => { const a = nums(s); return a.length >= 3 ? a : null; };   // not a colour: keep the model's own
+    if (override.specular && colour(override.specular)) m.specular = colour(override.specular);
     if (override.shininess) m.shininess = [Number(override.shininess)];
-    if (override.emissive) m.emissive = nums(override.emissive);
+    if (override.emissive && colour(override.emissive)) m.emissive = colour(override.emissive);
   }
   const params = { color: 0xffffff, side: THREE.DoubleSide };
   let info = null;
@@ -1949,10 +1950,22 @@ function renderPanels() {
   }
 
   // meshes
-  const box = el('div', { class: 'meshes' });
+  // grouped, as the game uses them: the model itself, then each far-away version (LOD 1, 2, 3), then the
+  // boxes the game only clicks and culls with; a file keeps them in any order (wagonLod3Mesh among the main ones)
   const metas = [...cur.base.meshes.values()];
-  for (const m of metas) {
-    box.append(check(m.name, m.visible, (v) => { m.visible = v; if (cur.character || cur.mount) cur.meshOverride[m.name.toLowerCase()] = v; }));
+  const lodOf = (n) => { const x = /lod([1-9])/i.exec(n); return x ? Number(x[1]) : 0; };
+  const rank = (n) => (HIDDEN_RE.test(n) ? 99 : lodOf(n));
+  const sorted = metas.slice().sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+  const box = el('div', { style: 'max-height:300px; overflow:auto;' });
+  let group = null, last = null;
+  for (const m of sorted) {
+    const r = rank(m.name);
+    if (r !== last) {
+      if (last !== null || r !== 0) box.append(el('div', { class: 'hint', style: 'margin:6px 0 2px; font-weight:600;' },
+        r === 99 ? 'Picking / bounding boxes (not drawn in game)' : `LOD ${r} (shown far away instead)`));
+      group = el('div', { class: 'meshes', style: 'max-height:none; overflow:visible;' }); box.append(group); last = r;
+    }
+    group.append(check(m.name, m.visible, (v) => { m.visible = v; if (cur.character || cur.mount) cur.meshOverride[m.name.toLowerCase()] = v; }));
   }
   const det = section(`Meshes (${metas.length})`, el('div', { class: 'btns' },
     el('button', { onclick: () => { metas.forEach((m) => (m.visible = !HIDDEN_RE.test(m.name))); renderPanels(); } }, 'All'),

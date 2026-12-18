@@ -205,7 +205,11 @@ export function parseMappings(text) {
         const k = part.slice(0, e2).trim(), v = part.slice(e2 + 1).trim();
         const dot = k.lastIndexOf('.');
         const mat = k.slice(0, dot), prop = k.slice(dot + 1);
-        (overrides[mat] = overrides[mat] || {})[prop] = v;
+        const d = (overrides[mat] = overrides[mat] || {});
+        // Wurm's mappings.txt has "doorMat.specular=1,1,1,1&doorMat.specular=26" (mine doors):
+        // a repeated specular/emissive that isn't a colour is ignored, the first one is kept
+        if ((prop === 'specular' || prop === 'emissive') && prop in d && !v.includes(',')) continue;
+        d[prop] = v;
       }
     }
     out.push({ line: i + 1, key, file, overrides, section });

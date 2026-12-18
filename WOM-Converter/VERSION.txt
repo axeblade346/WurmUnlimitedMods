@@ -1,6 +1,15 @@
-WOM Converter for Wurm Unlimited 7.9 (2026-11-22)
+WOM Converter for Wurm Unlimited 7.10 (2026-12-12)
 
 Changes
+7.10 xsi2obj: old Softimage dotXSI models (.xsi, text versions 3.0 and 3.5/3.6, the old Wurm models)
+     to .obj/.mtl for Blender, a file or a whole folder (into <folder>_obj); the texture each material
+     uses is found next to the model or anywhere in the folder and copied next to the .obj.
+     Convert_XSI_to_OBJ.bat: drag .xsi files or folders onto it. Convert_to_OBJ.bat also takes .xsi files.
+7.9.2 Viewer: the Meshes list is grouped: the model's own meshes first, then LOD 1, LOD 2 and LOD 3
+     (the far-away versions), then the picking / bounding boxes; a file can keep them in any order.
+7.9.1 mappings.txt: a material line that gives specular (or emissive) twice keeps the first
+     colour and ignores a second value that is not a colour (the mine doors: doorMat.specular=1,1,1,1
+     &doorMat.specular=26). Batch no longer stops at MineDoorSilverG.
 7.9  Viewer: dyes keep the texture detail and give the dye's true colour (paint mask and armour);
      Metal look panel (15 metals); colour boxes for barding, saddle, bridle and saddle bags;
      realistic highlights (on by default, "classic" in the Model panel); clean see-through edges on

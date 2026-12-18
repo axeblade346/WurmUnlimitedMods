@@ -1,6 +1,11 @@
-WOM Converter for Wurm Unlimited 7.9 (2026-11-22)
+WOM Converter for Wurm Unlimited 7.9.2 (2026-12-10)
 
 Changes
+7.9.2 Viewer: the Meshes list is grouped: the model's own meshes first, then LOD 1, LOD 2 and LOD 3
+     (the far-away versions), then the picking / bounding boxes; a file can keep them in any order.
+7.9.1 mappings.txt: a material line that gives specular (or emissive) twice keeps the first
+     colour and ignores a second value that is not a colour (the mine doors: doorMat.specular=1,1,1,1
+     &doorMat.specular=26). Batch no longer stops at MineDoorSilverG.
 7.9  Viewer: dyes keep the texture detail and give the dye's true colour (paint mask and armour);
      Metal look panel (15 metals); colour boxes for barding, saddle, bridle and saddle bags;
      realistic highlights (on by default, "classic" in the Model panel); clean see-through edges on

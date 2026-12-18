@@ -35,7 +35,12 @@ def parse_mappings(path):
                         continue
                     k, v = part.split('=', 1)
                     mat, _, prop = k.strip().rpartition('.')
-                    ov.setdefault(mat, {})[prop] = v.strip()
+                    d = ov.setdefault(mat, {})
+                    # Wurm's mappings.txt has "doorMat.specular=1,1,1,1&doorMat.specular=26" (mine doors):
+                    # a repeated specular/emissive that isn't a colour is ignored, the first one is kept
+                    if prop in ('specular', 'emissive') and prop in d and ',' not in v:
+                        continue
+                    d[prop] = v.strip()
             out.append({'line': n, 'raw': line, 'key': key, 'file': file_.strip().replace('\\', '/'),
                         'overrides': ov, 'section': section})
     return out
@@ -153,7 +158,9 @@ def apply_overrides(model, overrides):
                     elif prop == 'shininess':
                         mat['shininess'] = floats(v, 1)
                     elif prop in ('specular', 'emissive'):
-                        mat[prop] = floats(v, 4)
+                        vals = floats(v, 4)
+                        if len(vals) >= 3:           # not a colour (e.g. one number): keep the model's own
+                            mat[prop] = vals
                 except ValueError:
                     pass
     missing = [k for k in overrides if k.lower() not in found]

@@ -14,7 +14,7 @@
   press Enter. Command Prompt opens already in that folder.
 - Or press **Windows key + R**, type `cmd` and press Enter (Command Prompt), or press
   **Windows key + X** and pick **Terminal** (PowerShell). Then go to the folder, e.g.
-  `cd "C:\Tools\WOM-Converter"`.
+  `cd "D:\WORKSPACE\Wom to OBJ PYTHON\WOM-Converter"`.
 - Microsoft's help: https://learn.microsoft.com/en-us/answers/questions/5637237/how-to-open-command-prompt-in-windows-11
 
 **3. Install / update everything the tools need** (run again any time to update):
@@ -65,6 +65,7 @@ Needs Python 3.8+, numpy and Pillow 11.2 or newer: `python -m pip install --upgr
 python wom_tool.py info    female_1_04.wom          # list meshes, textures, bones (or an animation's bones/length)
 python wom_tool.py wom2obj female_1_04.wom          # -> .obj + .mtl + .womdata.json
 python wom_tool.py obj2wom female_1_04.obj          # -> female_1_04_new.wom
+python wom_tool.py xsi2obj spring.xsi               # old Softimage model -> .obj + .mtl + texture
 ```
 
 **Keep the `.womdata.json` next to the `.obj`.** It holds what OBJ can't: skeleton, skin weights,
@@ -73,7 +74,7 @@ material settings and mesh order. Without it, `obj2wom` writes a static (unanima
 ## Model viewer (wom_viewer.html)
 
 **Easiest:** double-click **`WOM Viewer.bat`** (Windows), or run `python wom_viewer.py` (same as `python wom_tool.py viewer`). It asks Steam where Wurm Unlimited is installed (any
-Steam library, e.g. `C:\Program Files (x86)\Steam\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
+Steam library, e.g. `I:\SteamLibrary\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
 and opens the viewer with that `graphics.jar` already loaded. Keep its window open while you use the
 viewer. If Steam doesn't know the game, it uses the jar from last time, or asks once with a file
 picker; the choice is kept in `wom_viewer_settings.json`. `--jar "<path to graphics.jar>"` picks
@@ -253,6 +254,30 @@ missing animations or failures. A broken file is reported and skipped; the rest 
 
 `batch-back` rebuilds every .obj that has a `.womdata.json` next to it. Files you didn't edit
 come back byte-identical.
+
+## Old Softimage models (.xsi)
+
+The oldest Wurm models are Softimage dotXSI files (`.xsi`). Blender can't open them, so `xsi2obj`
+turns them into `.obj` + `.mtl`, with the texture each material uses copied next to the `.obj`:
+
+```
+python wom_tool.py xsi2obj tools\spring.xsi           -> tools\spring.obj, spring.mtl, weapons.jpg
+python wom_tool.py xsi2obj "D:\Wurm Dae models"       -> "D:\Wurm Dae models_obj" (same subfolders)
+```
+
+Or drag `.xsi` files or folders onto **Convert_XSI_to_OBJ.bat** (Convert_to_OBJ.bat takes `.xsi` files too).
+
+- Reads the text dotXSI versions 3.0, 3.5 and 3.6 (`xsi 0300txt` / `xsi 0360txt` on the first line).
+  Binary `.xsi` files are not supported.
+- Every model in the file becomes one object, placed with its transform; Y is up, so Blender's
+  normal OBJ import is right. Triangle, polygon and strip lists, normals and UV sets are read; the UV set
+  a material's texture uses is picked by its projection name.
+- Textures: the file name stored in the `.xsi` is looked for next to the model, in the folders above it,
+  then anywhere in the folder you converted (also with another picture extension, e.g. `.png` for `.jpg`).
+  Not found: the `.mtl` still names it, and the list at the end says which ones are missing.
+- Not converted: cameras, lights, animation and bones (envelopes).
+- A model's texture in the game could also come from `mappings.txt` (e.g. `?thornMat.texture=winter/thorn.png`);
+  only the texture named in the `.xsi` itself is used.
 
 ## mappings.txt (which game item uses which file)
 
@@ -467,7 +492,7 @@ python wom_tool.py batch "D:\WurmUnlimited\player" --upscale 2  # convert models
   the 2048 tier.
 
 Real-ESRGAN (c) Xintao Wang, BSD-3-Clause licence; see REALESRGAN_LICENSE.txt.
-The viewer uses three.js (MIT licence); see THREEJS_LICENSE.txt (next to wom_viewer.html in the release, in the WOM-Viewer folder of the source).
+The viewer uses three.js (MIT licence); see viewer/THREEJS_LICENSE.txt.
 
 ## Limits
 
