@@ -22,7 +22,7 @@ Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade,
 
 | Mod | Version | What it is |
 |---|---|---|
-| [Cave Heights](CaveHeights) | 1.1.0 | Cave ceiling heights, and now also the level and height of floors, roofs and bridges, in the mouse-over text |
+| [Cave Heights](CaveHeights) | 1.2.0 | Corner heights and slopes of cave ceilings and cave floors in the mouse-over text; optional floors, roofs and bridges |
 | [Autorun Lock](AutorunLock) | 1.3 | Autorun that keeps a straight line, stops at slopes, gaps and deep water, follows highways and bridges, rides and sails |
 | [Waypoint Beam](WaypointBeam) | 2.3 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) |
 | [Sermon Style](SermonStyle) | 0.2 | Easier-to-read Sklotopolis sermon tracker windows and Sermon chat tab |
