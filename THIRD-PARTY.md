@@ -26,6 +26,8 @@ they belong to their makers and keep their own licences or terms. If you reuse s
 
 - Ago's client mod loader (https://github.com/ago1024/WurmClientModLauncher) and javassist: needed by all client mods.
 - SkloGraphics and Wurm HUD Remastered: the compatibility fix works with both. None of their code is included.
+- BDEW's action mod (https://github.com/bdew-wurm/action) and Wurm HUD Remastered: needed by Action Fix. None of their
+  code is included.
 
 ## Wurm Unlimited
 
