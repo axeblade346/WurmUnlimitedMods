@@ -7,12 +7,11 @@ has its own zip with everything needed to run it. This repository holds the sour
 
 | Project | What it is | Needs |
 |---|---|---|
-| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
+| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [UserPacks 1.0](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
-| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
-| [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
+| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/UserPacks-1.0.1.zip) | Ago's client mod loader |
+| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WaterDivining-1.3.4.zip) | Ago's client mod loader |
 
 ## Beta branch: mods for testing
 
@@ -28,10 +27,12 @@ Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade,
 | [Waypoint Beam](WaypointBeam) | 2.5.2 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) | [zip](downloads/WaypointBeam-2.5.2-beta.zip) |
 | [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](downloads/RemasterFix-1.0.1-beta.zip) |
 | [Action Fix](ActionFix) | 1.0.0 | Makes bdew's action mod (`act` and its key binds) work with Wurm HUD Remastered (neither is included) | [zip](downloads/ActionFix-1.0.0-beta.zip) |
-| [Cave Heights](CaveHeights) | 1.3.0 | Corner heights and slopes of cave ceilings and floors, and water depth, in the mouse-over text | [zip](downloads/CaveHeights-1.3.0-beta.zip) |
+| [Lighthouse](Lighthouse) | 1.0.2 | A lit streetlamp renamed to "Lighthouse" gets a turning beam of light that you can see from far away | [zip](downloads/Lighthouse-1.0.2-beta.zip) |
 | [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](downloads/AssistedContinueCrafting-1.4.1-beta.zip) |
 
 **Bundles:** [BML Style + Sermon Style + Player Groups](downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](downloads/AutorunLock-WaypointBeam-bundle-beta.zip).
+
+Cave Heights is finished and moved to [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/CaveHeights).
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
 Rename it to `.properties` (game closed) to turn the mod on.
@@ -40,7 +41,7 @@ Rename it to `.properties` (game closed) to turn the mod on.
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (UserPacks, WaterDivining, CaveHeights): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (UserPacks, WaterDivining): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`.
 
 ## Building the mods from source
@@ -54,8 +55,7 @@ javac -source 8 -target 8 -d build -cp "%CP%" UserPacks\src\userpacks\*.java
 jar cf userpacks.jar -C build userpacks
 ```
 
-Use `WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade` the same way, and
-`CaveHeights\src\axeblade\wurm\caveheights\*.java` with `caveheights.jar` / `-C build axeblade`.
+Use `WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade` the same way.
 
 ## Licence
 
@@ -80,6 +80,7 @@ axeblade on the Wurm modding Discord, or an issue on this repository.
 - Xintao Wang and contributors, for Real-ESRGAN.
 - Meredit (Locath on Discord, Delulu on Sklotopolis), for the original Waypoint Beam 1.0.
 - Dominikk (SkloGraphics) and chamomilo (Wurm HUD Remastered), whose mods the compatibility fix works with.
+- Dominikk, whose SkloGraphics draws the spotlight of the Lighthouse mod.
 - BDEW and chamomilo, whose action mod and Wurm HUD Remastered the Action Fix works with.
 - Ago, for the Wurm Unlimited client mod loader.
 - For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, and bdew's compass mod

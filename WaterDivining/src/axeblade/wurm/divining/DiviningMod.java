@@ -28,7 +28,7 @@ import com.wurmonline.client.renderer.gui.HeadsUpDisplay;
  */
 public class DiviningMod implements WurmClientMod, Initable, Configurable, ConsoleListener {
 
-	static final String VERSION = "1.3.3";
+	static final String VERSION = "1.3.4";
 	static final String NAME = "Water divining ( V#: " + VERSION + " )";
 	private static final Logger logger = Logger.getLogger(DiviningMod.class.getName());
 
