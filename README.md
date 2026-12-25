@@ -25,7 +25,7 @@ proofs of concept, or made for one person's own setup. Use them at your own risk
 | [Guard Gear](GuardGear) | 0.6 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) |
 | [GM exec](GMExec) | 1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets |
 | [Texture Swap](TextureSwap) | 1.1.2 | Swap any texture or model for another one, also from the right-click menu of a creature |
-| [Animal Colour](AnimalColour) | 0.1.3 | Colours animals on your screen by name or creature id (turned off by default) |
+| [Animal Colour](AnimalColour) | 0.1.3 (retired) | **Retired, no longer updated.** Colours animals on your screen by name or creature id (turned off by default) |
 | [Road Planner](RoadPlanner) | 2.0 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) |
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.

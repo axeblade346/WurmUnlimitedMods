@@ -1,4 +1,6 @@
-# Animal Colour 0.1.3
+# Animal Colour 0.1.3 (retired)
+
+> **Retired on 25 December 2026: this mod is no longer updated.** The files stay here for anyone who wants to use the code.
 
 > **For personal use or testing only.** Not for general use: this mod is on the `personal-testing` branch,
 > unfinished or made for one person's own setup. Use it at your own risk.
