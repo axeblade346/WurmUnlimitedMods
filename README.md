@@ -10,21 +10,22 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [CodeNames](CodeNames) | Client mod: the hover tooltip shows the code name of what is under the mouse (`img.texture.cave.marble`, `model.rune.magranon.rift crystal.cherrywood.`) and the file it was loaded from. | Ago's client mod loader |
-| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
+| [UserPacks 1.0](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](downloads/UserPacks-1.0.zip) | Ago's client mod loader |
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
 | [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](downloads/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
+| [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](downloads/AreaMarker-1.0.1.zip) | Ago's client mod loader |
 | [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](downloads/SelfHelp-1.0.7.zip) | Ago's client mod loader |
 | [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
 
-More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing.
+More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing. Code Names moved to the
+[personal-testing branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/personal-testing/CodeNames).
 
 ## Installing
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp, AreaMarker): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`. ModProfiles also needs [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager); install that first.
 - **Userpacks** (SkloPlanters): copy the zip's `userpacks` folder into `WurmLauncher`.
 
@@ -35,12 +36,11 @@ Compile against the jars of your own game (Java 8):
 ```
 set WL=C:\Program Files (x86)\Steam\steamapps\common\Wurm Unlimited\WurmLauncher
 set CP=%WL%\client.jar;%WL%\common.jar;%WL%\javassist.jar;%WL%\lib\client-modlauncher-parent-0.10.1.jar
-javac -source 8 -target 8 -d build -cp "%CP%" CodeNames\src\codenames\*.java
-jar cf codenames.jar -C build codenames
+javac -source 8 -target 8 -d build -cp "%CP%" UserPacks\src\userpacks\*.java
+jar cf userpacks.jar -C build userpacks
 ```
 
-Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` the same way, and
-`WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade`, and
+Use `WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade` the same way, and
 `CaveHeights\src\axeblade\wurm\caveheights\*.java` with `caveheights.jar` / `-C build axeblade`.
 
 ## Licence
@@ -65,7 +65,7 @@ axeblade on the Wurm modding Discord, or an issue on this repository.
 - Warlander, for the WOM Model Viewer and DeedPlanner 3 that the viewer is modelled on.
 - Xintao Wang and contributors, for Real-ESRGAN.
 - Ago, for the Wurm Unlimited client mod loader.
-- Spike, for [Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager), which ModProfiles is an add-on to, made with Spike's permission.
+- Spike, for the idea of AreaMarker, and for [Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager), which ModProfiles is an add-on to, made with Spike's permission.
 - For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, and bdew's compass mod
   (https://github.com/bdew-wurm/compass) for the position shown on the compass. No code was taken from them.
 

@@ -31,3 +31,6 @@ Server packs
 Files
   mods\userpacks.properties, mods\userpacks\userpacks.jar   the mod
   Source code: https://github.com/axeblade346/WurmUnlimitedMods (UserPacks folder)
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

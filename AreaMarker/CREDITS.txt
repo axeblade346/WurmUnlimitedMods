@@ -1,0 +1,3 @@
+Area Marker by Axeblade. Idea by Spike.
+Window layout code shared with Texture Swap / Guard Gear (Axeblade).
+Draws with the game's own TilesOverlay (Code Club AB, Wurm Unlimited client).
