@@ -1,10 +1,10 @@
 # Guard Gear 0.1 - home server test plan
 
-Character: AxeModTester (only profile with guardgear=true). Pick it in the launcher, accept the Mod Profiles restart.
+Character: your GM test character (the only profile with guardgear=true). Pick it in the launcher, accept the Mod Profiles restart.
 Server: local Wurm Unlimited server (WurmServerLauncher), Creative or Adventure world.
 
-## 1. Make AxeModTester a GM (once)
-- Server launcher, tab "Players": give AxeModTester power 5 (ArchGM / implementor). Relog to get the ebony wand.
+## 1. Make your GM test character a GM (once)
+- Server launcher, tab "Players": give your GM test character power 5 (ArchGM / implementor). Relog to get the ebony wand.
 - If no wand: `#give 176 99 1` spawns an ebony wand (QL 99) in your inventory.
 - Handy binds: `bind <key> gmtool` (GM tool on hover), `bind <key> mutetool`.
 
@@ -32,7 +32,7 @@ Server: local Wurm Unlimited server (WurmServerLauncher), Creative or Adventure 
 6. A guard killed: corpse keeps the normal guard corpse / body bag look.
 7. Console `guardgear` (known / dressed counts), and mods\guardgear\guardgear.log.
 
-## Results so far (13-14 Dec 2026, home server, AxeModTester)
+## Results so far (13-14 Dec 2026, home server)
 Working: chain, plate, leather (blue dye), studded leather (supreme, pink dye), dragon scale (red dye),
 black squire wool cap, gold breastplate, rare adamantine open helm (rare shine, red dye 255,0,0), renamed items,
 huge axe, shields, short and medium bow (drawn in the left hand like on players), tabard switch, text colour.
@@ -51,7 +51,7 @@ Server limit: a shield put on a guard's arm is not sent to watching players unti
 6. Text: about 3x bigger, just above the helmet, seen up to 80 m (20 tiles). Text size in the window.
 7. Shield: first relog after giving it, then check it shows.
 
-## Results 14 Dec 2026 (0.4, home server, AxeModTester)
+## Results 14 Dec 2026 (0.4, home server)
 Working: unequip and re-equip (no more jumping), last item off puts the guard back to the guard look,
 two one-handed weapons, Sword of Magranon, mixing sets, chain coif + tabard (small cut-off at the neck is the
 game's own, players have it too), corpses (keep the guard corpse with its gear; for a moment the dying guard falls
