@@ -1,0 +1,48 @@
+BML Style 1.6.1 - for mod makers
+
+Your mod's .properties needs  sharedClassLoader=true  (and  depend.requires=bmlstyle, or depend.suggests=bmlstyle when your mod also
+works without it; both make BML Style load first).
+Register your rules in your mod's init():
+
+    public void init() {
+        bmlstyle.BmlStyle.register(new MyWindows());       // bmlstyle.BmlRule
+        bmlstyle.BmlStyle.registerChat(new MyChat());       // bmlstyle.ChatRule
+        bmlstyle.BmlStyle.onReload(MySettings::reload);     // run on "bmlstyle reload"
+    }
+
+BmlRule (all but claims have defaults):
+    boolean claims(String title, String bml)    - true: your rule styles this window
+    String rewrite(String title, String bml)    - change the BML text first (keep every id!)
+    void tag(BmlTag tag)                        - each tag before the game reads it:
+                                                  tag.name(), text(), id(), attr(k), setColour(r,g,b),
+                                                  setType("bold"), setAttr(k, v) (ids cannot be changed)
+    ButtonLook button(String id, String text)   - null = the game's button; ButtonLook.standard() = BML Style's;
+                                                  fields text, offText, offFace, withBorder(colour, width)
+    List<ExtraButton> extraButtons(title, bml)  - buttons added under the window, handled on the player's
+                                                  computer only: ExtraButton.openLink(label, url),
+                                                  copyText(label, text), chatCommand(label, "/cmd"),
+                                                  or new ExtraButton(label, runnable)
+    FontSpec font()                             - FontSpec.of("Segoe UI", 12, false) or null
+
+ChatRule:
+    List<ChatPiece> line(String tab, String text) - the line in coloured pieces, or null to leave it.
+                                                    Tabs come without the game's ':' ("Event", not ":Event").
+                                                    ChatPiece.painter(text, baseColour).paint(from, to, colour)
+                                                    .replace(from, to, newText, colour).pieces() helps.
+    FontSpec font(String tab), boolean keepBright(String tab)
+
+Helpers: BmlStyle.say(text) (a line in the Event tab), BmlStyle.sendCommand("/cmd"), BmlStyle.me() (your character's name), BmlStyle.rgb(r,g,b), BmlStyle.blend(from, to, t).
+Colours are 0xRRGGBB ints. The first registered rule that claims a window wins.
+
+Rules:
+  - Only change how things look. Never remove or rename inputs, checkboxes, radios, dropdowns, passthroughs
+    or buttons: the server reads the answer by those ids.
+  - dumpBml=all (or styled) in bmlstyle.properties saves windows to mods\bmlstyle\bml-dump to see their BML.
+  - Chat colours: the game's chat lines use a small numbered colour table; BML Style lends out 88 free numbers,
+    so a line can use any colour (they are rounded very slightly).
+
+The code is under the MIT licence: use it in your own mods, credit all the makers and keep the licence text.
+
+Optional name colours: register a bmlstyle.NameColourProvider to provide client-side name colours to windows and
+member lists. BmlStyle.groupColour(name) remains as a compatibility alias when Player Groups is installed.
+Player Groups is a separate mod and can be opened through BmlStyle.openGroups().

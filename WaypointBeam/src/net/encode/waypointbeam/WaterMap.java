@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -29,6 +29,7 @@ final class WaterMap {
 
     private static final Map<String, WaterMap> cache = new HashMap<>();
     private static final Set<String> loading = new HashSet<>();
+    private static final Set<String> old = new HashSet<>();       // loaded, to be read again: used until the new one is there
     private static volatile String status = "no water map loaded yet";
 
     static String status() { return status; }
@@ -62,14 +63,14 @@ final class WaterMap {
     static WaterMap forServer(String server, String overrideUrl, int worldSize) {
         if (server == null || server.isEmpty()) { status = "water map : server not known yet "; return null; }
         synchronized (cache) {
-            if (cache.containsKey(server)) return cache.get(server);
-            if (loading.contains(server)) return null;
+            if (loading.contains(server)) return cache.get(server);
+            if (cache.containsKey(server) && !old.contains(server)) return cache.get(server);
             loading.add(server);
         }
         String url = overrideUrl;
         if ((url == null || url.isEmpty()) && WebMap.folder(server) == null) {
-            if (server.contains("Infinity")) { synchronized (cache) { loading.remove(server); } return null; }   // still finding Infinity's folder
-            status = "water map : none known for " + server + " (add webMap." + server.replace(' ', '_') + "=https://.../unlimited/<n>/ or waterMap." + server.replace(' ', '_') + "= to WaypointBeam.properties)";
+            if (server.contains("Infinity")) { synchronized (cache) { loading.remove(server); return cache.get(server); } }   // still finding Infinity's folder
+            status = "water map : none known for " + server + " (add webMap." + server.replace(' ', '_') + "=https://.../unlimited/<n>/ or mapImage." + server.replace(' ', '_') + "= to WaypointBeam.properties)";
             synchronized (cache) { cache.put(server, null); loading.remove(server); }
             return null;
         }
@@ -81,17 +82,22 @@ final class WaterMap {
             try {
                 BufferedImage img = WebMap.picture(server, own, worldSize);
                 w = new WaterMap(img, worldSize);
+                synchronized (cache) { cache.put(server, w); }      // boats and shores need no slopes: they may be planned already
                 status = "water map : " + w.size + " x " + w.size + " for " + server;
+                if (Nav.farSlopes) SlopeMap.make(server, img, worldSize, w);
             } catch (Throwable e) {
                 status = "water map : could not load for " + server + " (" + e.getMessage() + ")";
                 Waypoints.logger.warning("water map " + address + " : " + e);
             }
-            synchronized (cache) { cache.put(server, w); loading.remove(server); }
+            synchronized (cache) { if (w != null || !old.contains(server)) cache.put(server, w); old.remove(server); loading.remove(server); }
         }, "waypointbeam-watermap");
         t.setDaemon(true);
         t.start();
-        return null;
+        synchronized (cache) { return cache.get(server); }
     }
 
-    static void reload() { synchronized (cache) { cache.clear(); } status = "water map : reloading"; }
+    /** read it again, keeping the loaded one until then */
+    static void recheck() { synchronized (cache) { cache.values().removeIf(java.util.Objects::isNull); old.addAll(cache.keySet()); } }
+
+    static void reload() { SlopeMap.reload(); synchronized (cache) { cache.clear(); old.clear(); } status = "water map : reloading"; }
 }

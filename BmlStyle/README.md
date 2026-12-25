@@ -1,0 +1,15 @@
+# BML Style 1.6.1
+
+> **Beta, for testing.** This mod is on the `beta` branch so others can try it before it goes to `main`.
+> Bugs and remarks: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
+
+Client mod for Wurm Unlimited: a better look for the windows servers send (BML windows) and for chat: skin-style buttons, buttons that open links or send a command, coloured log in and log out lines, no black chat text. It is also the shared base that Sermon Style and Player Groups need. Client side only: the server gets exactly the same answers as before.
+
+Full description: [bmlstyle-README.txt](bmlstyle-README.txt). Settings: [mods/bmlstyle.properties](mods/bmlstyle.properties).
+For mod makers: [BmlStyle-for-mod-makers.txt](BmlStyle-for-mod-makers.txt). Credits: [CREDITS.txt](CREDITS.txt).
+
+**Download (beta):** [downloads/BmlStyle-1.6.1-beta.zip](../downloads/BmlStyle-1.6.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+All in one zip: [downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip](../downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) (BML Style, Sermon Style and Player Groups).
+Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

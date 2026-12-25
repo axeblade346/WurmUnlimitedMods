@@ -34,7 +34,7 @@ public final class AssistedCraftingWindow extends WWindow {
         for (WurmComponent c : list) if (c instanceof AssistedCraftingWindow) return;
         AssistedCraftingWindow w = new AssistedCraftingWindow(h);
         mainMenu.registerComponent(TITLE, w);
-        list.add(w);
+        // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
         savePos.registerAndRefresh(w, "assistedcraftingwindow");
         w.enforceMinimum();
     }

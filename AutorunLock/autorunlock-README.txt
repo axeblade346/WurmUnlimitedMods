@@ -1,4 +1,4 @@
-Autorun lock 1.3 - a client mod for Wurm Unlimited
+Autorun lock 1.5.3 - a client mod for Wurm Unlimited
 by Axeblade (axeblade346 on the Sklotopolis forums)
 
 What it does
@@ -10,9 +10,8 @@ What it does
   turning (or switch "Mouse re-aims" off to hold the way). On foot only: riding and steering are left alone.
 - Stop at slopes: autorun stops before land steeper than Max slope (20 dirt per tile by default), uphill,
   downhill or both. Start it again on the spot and it carries on (you meant it).
-- Thorn bushes: while locked, autorun steers round thorn bush tiles two tiles ahead (they hurt you) and goes back
-  onto its line after; if there is no way round, autorun stops. Trees can be gone round the same way (Trees, off
-  by default).
+- Thorn bushes: autorun stops before thorn bushes on the way ahead. Route-around steering is disabled.
+- Stuck: when autorun is on but you have not left your tile for 8 seconds, you get a text and a bell (or it stops).
 - Open bridge sections: autorun stops one tile before a section that is missing or not finished.
 - Slow at joins: where road and bridge (or bridge and building) join, autorun stops 3 tiles before it, goes over it
   in small taps until you are a tile past it, then runs at full speed again. When riding or driving by default;
@@ -30,11 +29,20 @@ What it does
   The highways come from the Sklotopolis web map (highways.json), read by this mod itself.
 
 Console (arl or autorunlock)
-  arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | thorns on/off | trees on/off | slope <dirt> |
+  arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | slope <dirt> |
   range <tiles> | gaps on/off | joins riding/always/off | water auto/land/boat/both | shallows on/off | stopwater on/off |
-  goto <deed or x, y> | goto off | warn on/off | bell on/off | where | save
+  goto <deed or x, y> | goto off | warn on/off | bell on/off | stuck warn/stop/off | where | save
 
 Changes
+  1.5.3 : slopes are measured along the line you walk; a steeper tile beside it no longer stops you, and a slope
+        equal to Max slope is allowed.
+  1.5.2 : turning with the mouse while autorun is on is kept as it is, no longer pulled back to a compass point;
+        always stops before thorn bushes and never steers round them (no setting).
+  1.5.1 : the window opens at login only if it was open when you last logged out.
+  1.5 : cave entrances: the slope of the cave's own floor counts, not the hill above it (in caves too); a mount stops
+        running for sharp turns round thorns, turns, and runs on, back onto the old line.
+  1.4 : thorn bushes are seen 10 tiles ahead and gone round when riding and driving too, always back onto the old
+        line; a warning when autorun is on but you stay on one tile. The Trees switch is gone.
   1.3 : stops before deep water on foot and riding; the window shows what the water settings do now.
   1.2 : bridges (open sections and joins), boats and crocodiles, Go to with deeds, wrong-way warning;
         no more false slope stops on bridges.
@@ -53,3 +61,6 @@ Install (with the game client closed)
   WurmLauncher\mods\autorunlock\autorunlock.jar
   WurmLauncher\mods\autorunlock-README.txt
 Mod Profiles adds new mods to every player as they are (on) the first time.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

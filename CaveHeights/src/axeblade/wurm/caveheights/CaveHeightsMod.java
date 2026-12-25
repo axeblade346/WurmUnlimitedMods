@@ -22,20 +22,23 @@ import com.wurmonline.client.renderer.structures.StructureData;
 
 /**
  * Cave Heights: adds corner heights, the height between floor and ceiling and border slopes to the mouse-over text
- * of cave ceilings and cave floors, and as an option to cave walls and surface tiles. Built floors, roofs and
+ * of cave ceilings and cave floors, and as an option to cave walls and surface tiles. Since 1.3.0 it also shows how
+ * deep the water is over tiles below the water line, on the surface and in caves. Built floors, roofs and
  * bridges can be switched on too. The game keeps these heights for drawing but never shows them.
  * Read-only: nothing is sent to the server.
  */
 public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Configurable, ConsoleListener {
 
-	static final String VERSION = "1.2.0";
+	static final String VERSION = "1.3.0";
 	static final String NAME = "Cave Heights ( V#: " + VERSION + " )";
 	private static final Logger logger = Logger.getLogger(CaveHeightsMod.class.getName());
 
 	/** CaveWallPicker wall sides: floor, ceiling, walls (2-5) and mine door (6); 7 and up are corners and borders */
 	private static final int FLOOR = 0, CEILING = 1, FIRST_WALL = 2, LAST_WALL = 6;
-	/** TilePicker section of the tile itself, not its borders or corner */
-	private static final int TILE_MAIN = 0;
+	/** TilePicker sections: the tile itself, its north and west borders and its north-west corner */
+	private static final int TILE_MAIN = 0, NORTH_BORDER = 1, WEST_BORDER = 2, TILE_CORNER = 3;
+	/** the water line in dirt: Wurm Unlimited has no lakes above sea level, so water is everything below 0 */
+	private static final int WATER_LEVEL = 0;
 	/** CaveDataBuffer returns this outside the area it has data for */
 	private static final int NO_DATA = -100;
 	/** the server's floor level is its height offset divided by this (one storey = 3 m = 30 dirt) */
@@ -48,6 +51,7 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	private static String show = "both";
 	private static boolean floors = false;
 	private static boolean bridges = false;
+	private static boolean water = true;
 	/** on/off switch of Livemap's own copy of the ceiling lines; null when Livemap has none */
 	private static java.lang.reflect.Field livemapSwitch;
 	private static boolean livemapChecked = false;
@@ -59,6 +63,7 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		enabled = isOn(p, "enabled", true);
 		floors = isOn(p, "floors", false);
 		bridges = isOn(p, "bridges", false);
+		water = isOn(p, "water", true);
 		String s = p.getProperty("show", "both").trim().toLowerCase();
 		show = isShow(s) ? s : "both";
 		logger.info(NAME + " : " + state());
@@ -118,35 +123,69 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		if (!ceiling && !floor && !wall) return;
 		try {
 			// Livemap has the same ceiling lines built in: leave them to it, or they'd show twice
-			if (ceiling && livemapShowsCeiling()) return;
+			boolean heights = !(ceiling && livemapShowsCeiling());
 			CaveDataBuffer cb = world.getCaveBuffer();
 			if (cb == null) return;
 			// corners: NW = (x,y), NE = (x+1,y), SW = (x,y+1), SE = (x+1,y+1). For a wall (x,y) is the open tile before it
 			int[] f = { cb.getRawFloor(x, y), cb.getRawFloor(x + 1, y), cb.getRawFloor(x, y + 1), cb.getRawFloor(x + 1, y + 1) };
 			int[] c = { cb.getRawCeiling(x, y), cb.getRawCeiling(x + 1, y), cb.getRawCeiling(x, y + 1), cb.getRawCeiling(x + 1, y + 1) };
 			for (int i = 0; i < 4; i++) if (f[i] == NO_DATA || c[i] == NO_DATA) return;
-			int[] gap = { c[0] - f[0], c[1] - f[1], c[2] - f[2], c[3] - f[3] };
-			if (ceiling || wall) corners(pd, "Ceiling corners", c);
-			if (floor || wall) corners(pd, "Floor corners", f);
-			corners(pd, ceiling ? "From floor" : floor ? "To ceiling" : "Floor to ceiling", gap);
-			if (ceiling || wall) pd.addText("Ceiling slopes : " + slopes(c));
-			if (floor || wall) pd.addText("Floor slopes : " + slopes(f));
+			if (heights) {
+				int[] gap = { c[0] - f[0], c[1] - f[1], c[2] - f[2], c[3] - f[3] };
+				if (ceiling || wall) corners(pd, "Ceiling corners", c);
+				if (floor || wall) corners(pd, "Floor corners", f);
+				corners(pd, ceiling ? "From floor" : floor ? "To ceiling" : "Floor to ceiling", gap);
+				if (ceiling || wall) pd.addText("Ceiling slopes : " + slopes(c));
+				if (floor || wall) pd.addText("Floor slopes : " + slopes(f));
+			}
+			// the water over the cave floor
+			if (water) waterTile(pd, f);
 		} catch (Throwable t) {
 			failed(t);
 		}
 	}
 
-	/** called from TilePicker.getHoverDescription (surface tiles) after the game's own text; only with show=all */
+	/**
+	 * called from TilePicker.getHoverDescription (surface tiles, borders and corners) after the game's own text.
+	 * Water depth for any of them; ground corners and slopes of the tile only with show=all.
+	 */
 	public static void describeSurface(PickData pd, World world, int x, int y, int section) {
-		if (!enabled || !"all".equals(show) || section != TILE_MAIN || pd == null || world == null) return;
+		if (!enabled || pd == null || world == null) return;
 		try {
-			int[] g = ground(world, x, y, 0);
-			if (g == null) return;
-			corners(pd, "Ground corners", g);
-			pd.addText("Ground slopes : " + slopes(g));
+			NearTerrainDataBuffer tb = world.getNearTerrainBuffer();
+			if (tb == null) return;
+			int[] g = surface(tb, x, y);
+			boolean nw = g[0] != UNKNOWN, ne = g[1] != UNKNOWN, sw = g[2] != UNKNOWN, tile = nw && ne && sw && g[3] != UNKNOWN;
+			if (section == TILE_MAIN && tile && "all".equals(show)) {
+				corners(pd, "Ground corners", g);
+				pd.addText("Ground slopes : " + slopes(g));
+			}
+			if (!water) return;
+			// a border is the north (NW-NE) or west (NW-SW) edge of tile x,y; a corner is its NW corner
+			if (section == TILE_MAIN && tile) waterTile(pd, g);
+			else if (section == NORTH_BORDER && nw && ne && (g[0] < WATER_LEVEL || g[1] < WATER_LEVEL))
+				pd.addText("Water depth : W " + depth(g[0]) + "   E " + depth(g[1]));
+			else if (section == WEST_BORDER && nw && sw && (g[0] < WATER_LEVEL || g[2] < WATER_LEVEL))
+				pd.addText("Water depth : N " + depth(g[0]) + "   S " + depth(g[2]));
+			else if (section == TILE_CORNER && nw && g[0] < WATER_LEVEL) pd.addText("Water depth : " + depth(g[0]));
 		} catch (Throwable t) {
 			failed(t);
 		}
+	}
+
+	/** water depth over the 4 corners NW, NE, SW, SE of a tile; nothing when the whole tile is dry */
+	private static void waterTile(PickData pd, int[] h) {
+		int deepest = 0;
+		for (int v : h) deepest = Math.max(deepest, WATER_LEVEL - v);
+		if (deepest <= 0) return;
+		pd.addText("Water depth : NW " + depth(h[0]) + "   NE " + depth(h[1]));
+		pd.addText("Water depth : SW " + depth(h[2]) + "   SE " + depth(h[3]));
+		pd.addText("Deepest : " + deepest);
+	}
+
+	/** how deep the water is over a corner, or "dry" */
+	private static String depth(int h) {
+		return h < WATER_LEVEL ? String.valueOf(WATER_LEVEL - h) : "dry";
 	}
 
 	private static void corners(PickData pd, String label, int[] h) {
@@ -224,8 +263,43 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		}
 		NearTerrainDataBuffer tb = world.getNearTerrainBuffer();
 		if (tb == null) return null;
-		return new int[] { dirt(tb.getHeight(x, y)), dirt(tb.getHeight(x + 1, y)), dirt(tb.getHeight(x, y + 1)),
-				dirt(tb.getHeight(x + 1, y + 1)) };
+		// getHeight gives -1 m for corners it has no data for, the same as a real -1 m corner: check the raw value
+		if (!known(tb, x, y) || !known(tb, x + 1, y) || !known(tb, x, y + 1) || !known(tb, x + 1, y + 1)) return null;
+		return surface(tb, x, y);
+	}
+
+	/** surface heights in dirt at the corners NW, NE, SW, SE of a tile, with UNKNOWN where the client has none */
+	private static int[] surface(NearTerrainDataBuffer tb, int x, int y) {
+		return new int[] { corner(tb, x, y), corner(tb, x + 1, y), corner(tb, x, y + 1), corner(tb, x + 1, y + 1) };
+	}
+
+	private static final int UNKNOWN = Integer.MIN_VALUE;
+
+	private static int corner(NearTerrainDataBuffer tb, int x, int y) {
+		return known(tb, x, y) ? dirt(tb.getHeight(x, y)) : UNKNOWN;
+	}
+
+	/** the terrain buffer's own heights (metres) and its mark for "no data yet" */
+	private static java.lang.reflect.Field heightsField;
+	private static boolean heightsChecked = false;
+	private static final float NO_TERRAIN = -3001f;
+
+	/** false when the client has no height for this surface corner yet; true when it can't tell */
+	private static boolean known(NearTerrainDataBuffer tb, int x, int y) {
+		try {
+			if (!heightsChecked) {
+				heightsChecked = true;
+				heightsField = com.wurmonline.client.game.TerrainDataBuffer.class.getDeclaredField("heights");
+				heightsField.setAccessible(true);
+			}
+			if (heightsField == null) return true;
+			float[] h = (float[]) heightsField.get(tb);
+			// the buffer's own index: 512 x 512 tiles around the player
+			return h[(x & 511) | ((y & 511) << 9)] != NO_TERRAIN;
+		} catch (Throwable t) {
+			heightsField = null;
+			return true;
+		}
 	}
 
 	/** metres to dirt (0.1 m) */
@@ -253,7 +327,7 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	}
 
 	private static String state() {
-		return (enabled ? "on" : "off") + ", show " + show + ", built floors " + (floors ? "on" : "off") + ", bridges " + (bridges ? "on" : "off");
+		return (enabled ? "on" : "off") + ", show " + show + ", water " + (water ? "on" : "off") + ", built floors " + (floors ? "on" : "off") + ", bridges " + (bridges ? "on" : "off");
 	}
 
 	@Override
@@ -266,9 +340,10 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		if ("on".equals(cmd)) enabled = true;
 		else if ("off".equals(cmd)) enabled = false;
 		else if ("show".equals(cmd) && isShow(arg)) show = arg;
+		else if ("water".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) water = "on".equals(arg);
 		else if ("floors".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) floors = "on".equals(arg);
 		else if ("bridges".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) bridges = "on".equals(arg);
-		console(state() + ". Commands : caveheights on|off, caveheights show ceiling|floor|both|all, caveheights floors on|off, caveheights bridges on|off");
+		console(state() + ". Commands : caveheights on|off, caveheights show ceiling|floor|both|all, caveheights water on|off, caveheights floors on|off, caveheights bridges on|off");
 		return true;
 	}
 

@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -33,6 +33,7 @@ public final class Places {
         public boolean favourite, beamOn;
         public long used;
         public boolean deed;   // from the web map's deed list, not one of your places
+        int[] box;             // the deed's corners {x0, y0, x1, y1}
         Object effect;   // the beam drawn for it, if any (Waypoints)
 
         public String where() { return Waypoints.number(x) + ", " + Waypoints.number(y) + (server.isEmpty() || deed ? "" : " (" + server + ")"); }

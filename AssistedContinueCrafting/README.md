@@ -1,4 +1,4 @@
-# Assisted Continue Crafting 1.4.0
+# Assisted Continue Crafting 1.4.1
 
 > **Beta, for testing.** This mod is on the `beta` branch so others can try it before it goes to `main`.
 > Bugs and remarks: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
@@ -9,5 +9,15 @@ It comes **turned off**: the settings file is `mods/assistedcrafting.properties_
 
 Full description: [AssistedContinueCraftingREADME.txt](AssistedContinueCraftingREADME.txt).
 
-**Download (beta):** [downloads/AssistedContinueCrafting-1.4.0-beta.zip](../downloads/AssistedContinueCrafting-1.4.0-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download (beta):** [downloads/AssistedContinueCrafting-1.4.1-beta.zip](../downloads/AssistedContinueCrafting-1.4.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

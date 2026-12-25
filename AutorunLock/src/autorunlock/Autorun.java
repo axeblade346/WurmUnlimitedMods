@@ -4,6 +4,7 @@
 package autorunlock;
 
 import com.wurmonline.client.console.ActionClass;
+import com.wurmonline.client.game.CaveDataBuffer;
 import com.wurmonline.client.game.NearTerrainDataBuffer;
 import com.wurmonline.client.game.PlayerObj;
 import com.wurmonline.client.game.World;
@@ -46,6 +47,8 @@ public final class Autorun {
 
     public static final String[] JOINS = {"riding", "always", "off"};
     public static final String[] JOIN_NAMES = {"Riding and driving", "Always", "Off"};
+    public static final String[] STUCKS = {"warn", "stop", "off"};
+    public static final String[] STUCK_NAMES = {"Warn me", "Warn and stop", "Off"};
     public static final String[] WATERS = {"auto", "land", "boat", "both"};
     public static final String[] WATER_NAMES = {"Automatic", "Land", "Boat", "Land and water"};
 
@@ -62,8 +65,9 @@ public final class Autorun {
     private String slopeWay = "both";
     private int highwayRange = 20;
     private boolean compassInfo = true;
-    private boolean avoidThorns = true;
-    private boolean avoidTrees = false;
+    private boolean avoidThorns;
+    private String whenStuck = "warn";
+    private int stuckSeconds = 8;
     private boolean stopAtGaps = true;
     private String slowJoins = "riding";
     private String waterMode = "auto";
@@ -145,8 +149,9 @@ public final class Autorun {
         slopeWay = slopeWayKey(p.getProperty("slopeWay", "both"));
         highwayRange = (int) clamp(num(p, "highwayRange", 20f), 1f, 2000f);
         compassInfo = bool(p, "compassInfo", true);
-        avoidThorns = bool(p, "avoidThorns", true);
-        avoidTrees = bool(p, "avoidTrees", false);
+        avoidThorns = thornAvoidanceEnabled(p);
+        whenStuck = oneOf(STUCKS, p.getProperty("whenStuck"));
+        stuckSeconds = (int) clamp(num(p, "stuckSeconds", 8f), 2f, 600f);
         stopAtGaps = bool(p, "stopAtGaps", true);
         slowJoins = oneOf(JOINS, p.getProperty("slowJoins"));
         waterMode = oneOf(WATERS, p.getProperty("waterMode"));
@@ -189,6 +194,9 @@ public final class Autorun {
         return "both";
     }
 
+    /** The legacy saved property is deliberately ignored; thorn avoidance is no longer user-selectable. */
+    static boolean thornAvoidanceEnabled(Properties settings) { return false; }
+
     /** a setting as text, as it is written in autorunlock.properties */
     public String get(String key) {
         switch (key) {
@@ -202,8 +210,8 @@ public final class Autorun {
             case "slopeWay": return slopeWay;
             case "highwayRange": return String.valueOf(highwayRange);
             case "compassInfo": return String.valueOf(compassInfo);
-            case "avoidThorns": return String.valueOf(avoidThorns);
-            case "avoidTrees": return String.valueOf(avoidTrees);
+            case "whenStuck": return whenStuck;
+            case "stuckSeconds": return String.valueOf(stuckSeconds);
             case "stopAtGaps": return String.valueOf(stopAtGaps);
             case "slowJoins": return slowJoins;
             case "waterMode": return waterMode;
@@ -231,8 +239,14 @@ public final class Autorun {
             case "mouseReaims": mouseReaims = Boolean.parseBoolean(v); return null;
             case "stopAtSlopes": stopAtSlopes = Boolean.parseBoolean(v); stopX = Float.NaN; return null;
             case "compassInfo": compassInfo = Boolean.parseBoolean(v); return null;
-            case "avoidThorns": avoidThorns = Boolean.parseBoolean(v); return null;
-            case "avoidTrees": avoidTrees = Boolean.parseBoolean(v); return null;
+            case "whenStuck": whenStuck = oneOf(STUCKS, v); stuckTicks = 0; return null;
+            case "stuckSeconds":
+                try {
+                    int n = Integer.parseInt(v);
+                    if (n < 2 || n > 600) return "stuckSeconds : " + v + " is out of range (2 to 600)";
+                    stuckSeconds = n;
+                    return null;
+                } catch (NumberFormatException e) { return "stuckSeconds : '" + v + "' is not a whole number (seconds, e.g. 8)"; }
             case "stopAtGaps": stopAtGaps = Boolean.parseBoolean(v); return null;
             case "slowJoins": slowJoins = oneOf(JOINS, v); return null;
             case "waterMode": waterMode = oneOf(WATERS, v); return null;
@@ -278,7 +292,7 @@ public final class Autorun {
     }
 
     private static final String[] KEYS = {"enabled", "lockDirection", "snapToPoints", "keepLine", "mouseReaims",
-            "stopAtSlopes", "maxSlope", "slopeWay", "highwayRange", "compassInfo", "avoidThorns", "avoidTrees",
+            "stopAtSlopes", "maxSlope", "slopeWay", "highwayRange", "compassInfo", "whenStuck", "stuckSeconds",
             "stopAtGaps", "slowJoins", "waterMode", "stopAtShallows", "boatDepth", "stopAtWater", "wadeDepth", "stopOnArrival", "warnWrongWay", "warnBell"};
 
     private static Path file() {
@@ -292,6 +306,7 @@ public final class Autorun {
         Path f = file();
         try {
             List<String> lines = Files.exists(f) ? new ArrayList<>(Files.readAllLines(f, StandardCharsets.UTF_8)) : new ArrayList<>();
+            lines.removeIf(line -> Pattern.compile("\\s*avoidThorns\\s*[=:].*").matcher(line).matches());
             for (String k : KEYS) {
                 Pattern p = Pattern.compile("\\s*" + Pattern.quote(k) + "\\s*[=:].*");
                 boolean found = false;
@@ -336,6 +351,7 @@ public final class Autorun {
         try {
             Autorun a = ensure();
             a.window = AutorunLockWindow.attach((HeadsUpDisplay) hud);
+            Round.warmUp();
         } catch (Throwable t) {
             logger.log(Level.WARNING, "Could not add the Autorun lock window", t);
         }
@@ -345,7 +361,7 @@ public final class Autorun {
     public static void hudTick() {
         Autorun a = instance;
         if (a == null) return;
-        try { a.tick(); } catch (Throwable t) { if (!a.tickWarned) { a.tickWarned = true; logger.log(Level.WARNING, "Autorun lock tick", t); } }
+        try { a.tickAndSteer(); } catch (Throwable t) { if (!a.tickWarned) { a.tickWarned = true; logger.log(Level.WARNING, "Autorun lock tick", t); } }
     }
 
     /** after the compass's own mouse-over text (and bdew's compass mod's, when it is installed) */
@@ -361,6 +377,11 @@ public final class Autorun {
     }
 
     // ============================================================================ the tick
+    private void tickAndSteer() throws Exception {
+        turn = null;
+        try { tick(); } finally { pressTurn(); }
+    }
+
     private void tick() throws Exception {
         World world = org.gotti.wurmunlimited.modsupport.ModClient.getWorld();
         PlayerObj player = world == null ? null : world.getPlayer();
@@ -382,6 +403,13 @@ public final class Autorun {
         boolean arrived = arriving(world, px, py);
 
         boolean auto = autoRunField.getBoolean(player);
+        if (paused) {
+            // let go for a sharp turn on the last tick; the autorun key, or walking by hand, means: no more
+            paused = false;
+            if (auto || jumped || walkingByHand(player)) { autoRunField.setBoolean(player, false); unlock(); lastAutorun = false; return; }
+            autoRunField.setBoolean(player, true);
+            auto = true;
+        }
         boolean onFoot = carrierField == null || carrierField.get(player) == null;
         MovementChecker checker = checkerField == null ? null : (MovementChecker) checkerField.get(player);
         float rot = normalise(xRotField.getFloat(player));
@@ -392,6 +420,7 @@ public final class Autorun {
             // autorun is ours while tapping: anything else that changes it, or walking by hand, ends the tapping
             if (jumped || auto != taps.press() || !enabled || !surface || walkingByHand(player)) { endTaps(player); return; }
             if (arrived) { stop(player, "Autorun stopped : you are at " + goToName); return; }
+            stuckTicks = 0;
             Ahead a = ahead(world, checker, px, py, dir);
             if (a == null) { endTaps(player); return; }
             if (gapNear(a)) { stop(player, GAP); return; }
@@ -403,18 +432,20 @@ public final class Autorun {
             return;
         }
 
-        if (!auto) { if (lastAutorun) unlock(); lastAutorun = false; wrongTicks = 0; return; }
+        if (!auto) { if (lastAutorun) unlock(); lastAutorun = false; wrongTicks = stuckTicks = 0; return; }
         if (!lastAutorun) { stopXIfFar(px, py); warnPause = 0; }
         lastAutorun = true;
         if (!enabled) return;
         if (!onFoot && !player.isCarrierController()) { unlock(); return; }   // a passenger: someone else steers
 
         if (arrived) { stop(player, "Autorun stopped : you are at " + goToName); return; }
-        wrongWay(world, player, px, py);
+        if (stuck(world, player, px, py)) return;
+        if (round.active()) wrongTicks = 0; else wrongWay(world, player, px, py);
 
         // on foot Boat counts as Land: you are not on one
         boolean boat = (waterMode.equals("boat") && !onFoot) || (waterMode.equals("auto") && player.isCommandingBoat());
         boolean swims = waterMode.equals("both") || (waterMode.equals("auto") && !onFoot && isCrocodile(player));
+        boolean offGround = false;
         if (boat) {
             if (stopAtShallows && surface && shallowAhead(world, player, px, py, dir)) return;
         } else {
@@ -430,7 +461,7 @@ public final class Autorun {
                     return;
                 }
             }
-            boolean offGround = (a != null && a.decks) || (checker != null && (checker.getBridgeId() > 0 || checker.getTargetGroundOffset() > 0));
+            offGround = (a != null && a.decks) || (checker != null && (checker.getBridgeId() > 0 || checker.getTargetGroundOffset() > 0));
             if (stopAtWater && !swims && surface && !offGround && deepAhead(world, player, px, py, dir, onFoot)) return;
             if (stopAtSlopes && !offGround && slopeAhead(world, px, py, dir, swims)) {
                 autoRunField.setBoolean(player, false);
@@ -440,8 +471,23 @@ public final class Autorun {
             }
         }
 
-        if (!lockDirection || !onFoot) { unlock(); return; }
-        if (!locked) { lockAt(rot, px, py); }
+        // Stop close before thorns; route-around behavior remains disabled.
+        ThornLand thornLand = surface && !boat && !offGround && !Float.isNaN(dir) && world.getNearTerrainBuffer() != null
+                ? thornLand(world, player, px, py, onFoot, swims) : null;
+        if (thornLand != null && Round.stopAhead(thornLand, px, py, dir, Math.max(1.5f, speed * 6f))) {
+            round.end();
+            stop(player, THORNS);
+            return;
+        }
+        ThornLand thorns = avoidThorns ? thornLand : null;
+        if (!lockDirection || !onFoot) {
+            locked = false;
+            turningByHand = false;
+            lastWritten = Float.NaN;
+            freeSteer(player, thorns, px, py, dir, onFoot);
+            return;
+        }
+        if (!locked) { lockAt(lockHeading(rot, snapToPoints, false), px, py); }
 
         // turned by hand (mouse, turn keys, another mod)? then wait until it rests and lock there
         if (!Float.isNaN(lastWritten) && Math.abs(diff(rot, lastWritten)) > 0.05f) {
@@ -452,87 +498,143 @@ public final class Autorun {
         if (turningByHand) {
             if (Math.abs(diff(rot, lastSeen)) < 0.05f) restTicks++; else restTicks = 0;
             lastSeen = rot;
-            if (restTicks < 3) return;
-            turningByHand = false;
-            lockAt(rot, px, py);
+            if (restTicks < 6) return;   // a quarter of a second
+            lockAt(lockHeading(rot, snapToPoints, true), px, py);
         }
 
         float want = heading;
         @SuppressWarnings("unchecked") Set<ActionClass> keys = keysField == null ? null : (Set<ActionClass>) keysField.get(player);
         boolean strafing = keys != null && (keys.contains(ActionClass.MOVE_LEFT) || keys.contains(ActionClass.MOVE_RIGHT));
-        if (strafing || !keepLine) {
+        if (strafing || (!keepLine && !round.active())) {
             lineX = px; lineY = py;   // the line moves with you
         } else {
             double r = Math.toRadians(heading);
             float off = (float) ((px - lineX) * Math.cos(r) + (py - lineY) * Math.sin(r));   // metres right of the line
-            if (Math.abs(off) > 8f) { lineX = px; lineY = py; off = 0f; }               // pushed far off: a new line here
+            if (Math.abs(off) > 8f && !round.active()) { lineX = px; lineY = py; off = 0f; }               // pushed far off: a new line here
             want = heading - clamp(off * 12f, -25f, 25f);
         }
-        if ((avoidThorns || avoidTrees) && !strafing) {
-            float around = detour(world, px, py, want, rot);
-            if (Float.isNaN(around)) {
-                autoRunField.setBoolean(player, false);
-                unlock();
-                lastAutorun = false;
-                say("Autorun stopped : " + (avoidTrees ? "thorn bushes or trees" : "thorn bushes") + " ahead with no way round");
-                return;
-            }
-            detouring = around != want;
-            want = around;
-        } else detouring = false;
+        if (thorns != null && !strafing) {
+            float around = round.steer(thorns, px, py, rot, lineX, lineY, heading, speed, turnRadius(true), 0f, 0.8f);
+            if (round.stop()) { stop(player, THORNS); return; }
+            if (!Float.isNaN(around)) want = around;
+        } else round.end();
         float step = clamp(diff(want, rot) * 0.5f, -5f, 5f);
         float now = normalise(rot + step);
         if (Math.abs(diff(now, rot)) > 0.001f) xRotField.setFloat(player, now);
         lastWritten = now;
     }
 
-    // ============================================================================ thorn bushes (and trees)
-    private boolean detouring;
-    private static final float LOOK = 8f;   // metres ahead that must be clear (two tiles)
+    // ============================================================================ thorn bushes
+    private static final String THORNS = "Autorun stopped : thorn bushes ahead";
+    private final Round round = new Round();
+    private ThornLand thornLand;
+    private int thornTicks;
+    private float topSpeed;                  // metres a tick, lately
+    // riding, driving, or on foot without the lock: the line is only kept from the first thorns on
+    private boolean following;
+    private float freeHead, freeX, freeY, freeWritten = Float.NaN;
+    private int handsOff;                    // ticks to leave the steering alone after you steered
+    private ActionClass turn, turning;       // the turn key wanted, and the one held down now
+    private int turnTicks;
+    private boolean paused;                  // autorun let go for a sharp turn, only until the next tick looks again
 
-    /** the heading to walk: want if its way is clear, else the nearest clear one (up to 80 degrees off); NaN if none */
-    private float detour(World world, float px, float py, float want, float rot) {
-        NearTerrainDataBuffer buf = world.getNearTerrainBuffer();
-        if (buf == null || world.getPlayerLayer() < 0) return want;
-        if (!blocked(buf, px, py, want)) return want;
-        boolean leftFirst = diff(rot, want) < 0f;   // keep turning the way we already turn
-        for (int a = 10; a <= 80; a += 10) {
-            float first = normalise(want + (leftFirst ? -a : a)), second = normalise(want + (leftFirst ? a : -a));
-            if (!blocked(buf, px, py, first)) return first;
-            if (!blocked(buf, px, py, second)) return second;
+    private ThornLand thornLand(World world, PlayerObj player, float px, float py, boolean onFoot, boolean swims) throws IllegalAccessException {
+        if (thornLand == null || --thornTicks <= 0) {
+            thornLand = new ThornLand(world, (int) Math.floor(px / 4f), (int) Math.floor(py / 4f), 24,
+                    stopAtSlopes ? maxSlope : Float.MAX_VALUE, stopAtWater && !swims ? wades(player, onFoot) : Float.MAX_VALUE);
+            thornTicks = 24;
         }
-        return Float.NaN;
+        return thornLand;
     }
 
-    /** does a strip about a metre wide, LOOK metres along dir, cross a tile to keep off? (the tile you stand on is not counted) */
-    private boolean blocked(NearTerrainDataBuffer buf, float px, float py, float dir) {
-        double r = Math.toRadians(dir);
-        float sx = (float) Math.sin(r), sy = (float) -Math.cos(r);
-        int hereX = (int) Math.floor(px / 4f), hereY = (int) Math.floor(py / 4f);
-        for (float d = 0.5f; d <= LOOK; d += 0.5f) {
-            for (float side = -0.6f; side <= 0.61f; side += 0.6f) {
-                float x = px + sx * d + sy * -side, y = py + sy * d + sx * side;
-                int tx = (int) Math.floor(x / 4f), ty = (int) Math.floor(y / 4f);
-                if (tx == hereX && ty == hereY) continue;
-                if (avoidTile(buf, tx, ty)) return true;
-            }
-        }
-        return false;
+    /** the tightest circle you can walk or ride at this speed, with some to spare */
+    private float turnRadius(boolean onFoot) {
+        if (!round.letGo()) topSpeed = Math.max(speed, topSpeed * 0.98f);   // what you run at, not how slow you turn
+        return Math.max(onFoot ? 1.5f : 4f, topSpeed / (float) Math.toRadians(onFoot ? 5.0 : 2.2) * 1.2f);
     }
 
-    private boolean avoidTile(NearTerrainDataBuffer buf, int tx, int ty) {
-        try {
-            byte type = buf.getRawType(tx, ty);
-            if (avoidThorns && isThorn(type)) return true;
-            return avoidTrees && Tiles.isTree(type);
-        } catch (Throwable t) {
-            return false;
+    /**
+     * Riding, driving, or on foot without the direction lock: you steer, until thorn bushes are ahead. Then this goes
+     * round them and back onto the way you were going, and keeps to it until you steer again. A mount is turned with
+     * the game's own turn keys, as you would: the server works out a mount's turns from those.
+     */
+    private void freeSteer(PlayerObj player, ThornLand thorns, float px, float py, float dir, boolean onFoot) throws IllegalAccessException {
+        Set<ActionClass> keys = keys(player);
+        boolean left = keys != null && keys.contains(ActionClass.MOVE_LEFT), right = keys != null && keys.contains(ActionClass.MOVE_RIGHT);
+        boolean byHand = (left && turning != ActionClass.MOVE_LEFT) || (right && turning != ActionClass.MOVE_RIGHT)
+                || (turning == ActionClass.MOVE_LEFT && !left) || (turning == ActionClass.MOVE_RIGHT && !right)
+                || (keys != null && (keys.contains(ActionClass.TURN_LEFT) || keys.contains(ActionClass.TURN_RIGHT)) && (onFoot || keys.contains(ActionClass.STRAFE)))
+                || (onFoot && !Float.isNaN(freeWritten) && Math.abs(diff(dir, freeWritten)) > 0.05f);
+        if (byHand || keys == null) { following = false; round.end(); freeWritten = Float.NaN; handsOff = 12; return; }
+        if (handsOff > 0) { handsOff--; return; }
+        if (thorns == null) { round.end(); freeWritten = Float.NaN; if (!avoidThorns) following = false; return; }
+        if (!following) { freeHead = dir; freeX = px; freeY = py; }
+        float want = round.steer(thorns, px, py, dir, freeX, freeY, freeHead, speed, turnRadius(onFoot),
+                onFoot ? 0f : Math.max(1.5f, topSpeed * 7.2f), onFoot ? 0.8f : 1.2f);
+        if (round.stop()) { stop(player, THORNS); return; }
+        if (round.active()) following = true;
+        if (round.letGo()) { autoRunField.setBoolean(player, false); paused = true; }   // run on when the turn is done
+        if (!following) { freeWritten = Float.NaN; return; }
+        if (Float.isNaN(want)) {
+            double r = Math.toRadians(freeHead);
+            float off = (float) ((px - freeX) * Math.cos(r) + (py - freeY) * Math.sin(r));
+            if (Math.abs(off) > 8f) { following = false; freeWritten = Float.NaN; return; }   // pushed far off: yours again
+            want = freeHead - clamp(off * (onFoot ? 12f : 4f), -20f, 20f);
         }
+        float d = diff(want, dir);
+        if (onFoot) {
+            freeWritten = normalise(dir + clamp(d * 0.5f, -5f, 5f));
+            xRotField.setFloat(player, freeWritten);
+        } else if (d > 2f) turn = ActionClass.MOVE_RIGHT;
+        else if (d < -2f) turn = ActionClass.MOVE_LEFT;
     }
 
-    private static boolean isThorn(byte type) {
-        Tiles.Tile t = Tiles.getTile(type);
-        return t == Tiles.Tile.TILE_BUSH_THORN || t == Tiles.Tile.TILE_MYCELIUM_BUSH_THORN || t == Tiles.Tile.TILE_ENCHANTED_BUSH_THORN;
+    @SuppressWarnings("unchecked")
+    private static Set<ActionClass> keys(PlayerObj player) throws IllegalAccessException {
+        return keysField == null ? null : (Set<ActionClass>) keysField.get(player);
+    }
+
+    /** holds down or lets go of the turn key for a mount; whatever ends a tick early also lets go */
+    private void pressTurn() throws IllegalAccessException {
+        // the game turns a mount 3 degrees a tick, and less when the key is held for long: let go for a tick now and then
+        if (turn != null && turn == turning && ++turnTicks >= 19) turn = null;
+        if (turn == turning) return;
+        turnTicks = 0;
+        World world = org.gotti.wurmunlimited.modsupport.ModClient.getWorld();
+        PlayerObj player = world == null ? null : world.getPlayer();
+        Set<ActionClass> keys = player == null || keysField == null ? null : keys(player);
+        if (keys != null) {
+            if (turning != null) keys.remove(turning);
+            if (turn != null) keys.add(turn);
+        }
+        turning = keys == null ? null : turn;
+    }
+
+    // ============================================================================ stuck
+    private int stuckTicks, stuckX, stuckY, stuckPause;
+
+    /** autorun is on, but you are still on the same tile: a text and a bell, and stopped if you like */
+    private boolean stuck(World world, PlayerObj player, float px, float py) throws IllegalAccessException {
+        int tx = (int) Math.floor(px / 4f), ty = (int) Math.floor(py / 4f);
+        if (stuckPause > 0) stuckPause--;
+        if (whenStuck.equals("off") || tx != stuckX || ty != stuckY || stuckTicks == 0) { stuckX = tx; stuckY = ty; stuckTicks = 1; stuckPause = 0; return false; }
+        if (++stuckTicks < stuckSeconds * 24 || stuckPause > 0) return false;
+        stuckPause = 240;   // again after 10 seconds
+        String text = "Autorun is on, but you haven't left tile " + tx + ", " + ty + " for " + stuckTicks / 24 + " seconds";
+        warn(world, player, text);
+        if (!whenStuck.equals("stop")) return false;
+        stop(player, "Autorun stopped : stuck");
+        return true;
+    }
+
+    /** a text on the screen and in the console, and the bell */
+    private void warn(World world, PlayerObj player, String text) {
+        HeadsUpDisplay hud = world.getHud();
+        hud.consoleOutput(text);
+        hud.addOnscreenMessage(text, 1f, 0.2f, 0.2f, (byte) 1);
+        if (!warnBell) return;
+        try { world.getSoundEngine().play("sound.bell.handbell", player.getPos(), 1f, 5f, 1f, true, false); }
+        catch (Throwable t) { warnBell = false; logger.log(Level.WARNING, "Warning bell", t); }
     }
 
     // ============================================================================ bridges
@@ -561,6 +663,7 @@ public final class Autorun {
     private void stop(PlayerObj player, String why) throws IllegalAccessException {
         autoRunField.setBoolean(player, false);
         taps.stop();
+        paused = false;
         unlock();
         lastAutorun = false;
         say(why);
@@ -617,8 +720,13 @@ public final class Autorun {
     /** the land as the game has it loaded round you (no web map), without bridges */
     private static Ahead.Land groundOnly(World world) {
         final NearTerrainDataBuffer buf = world.getNearTerrainBuffer();
+        final Underfoot.Floors floors = floors(world);
         return new Ahead.Land() {
-            @Override public float ground(float x, float y) { return Autorun.ground(buf, x, y); }
+            @Override public float ground(float x, float y) {
+                int tx = (int) Math.floor(x / 4f), ty = (int) Math.floor(y / 4f);
+                if (hole(buf, tx, ty) && !floors.solid(tx, ty)) return floors.cave(x, y);
+                return Autorun.ground(buf, x, y);
+            }
             @Override public Ahead.Deck deck(int tx, int ty, float h) { return null; }
             @Override public boolean floor(int tx, int ty, float h) { return false; }
         };
@@ -725,13 +833,7 @@ public final class Autorun {
         if (++wrongTicks < (going ? 72 : 36) || warnPause > 0) return;   // 3 or 1.5 seconds
         warnPause = 240;                                                 // again after 10 seconds
         String text = "Wrong way! You are running " + point(moveDir) + ", " + (going ? goToName + " is " : "the way goes ") + point(way);
-        HeadsUpDisplay hud = world.getHud();
-        hud.consoleOutput(text);
-        hud.addOnscreenMessage(text, 1f, 0.2f, 0.2f, (byte) 1);
-        if (warnBell) {
-            try { world.getSoundEngine().play("sound.bell.handbell", player.getPos(), 1f, 5f, 1f, true, false); }
-            catch (Throwable t) { warnBell = false; logger.log(Level.WARNING, "Warning bell", t); }
-        }
+        warn(world, player, text);
     }
 
     public String goToNote() {
@@ -744,8 +846,12 @@ public final class Autorun {
     public boolean isGoing() { return going; }
     public String deedStatus() { return Deeds.status(); }
 
-    private void lockAt(float rot, float px, float py) {
-        heading = snapToPoints ? normalise(Math.round(rot / 45f) * 45f) : rot;
+    /** the compass points are for switching autorun on only: turned by hand, you keep exactly the way you turned to */
+    static float lockHeading(float rot, boolean snap, boolean byHand) { return snap && !byHand ? normalise(Math.round(rot / 45f) * 45f) : rot; }
+
+    private void lockAt(float way, float px, float py) {
+        round.end();
+        heading = way;
         lineX = px;
         lineY = py;
         locked = true;
@@ -754,6 +860,9 @@ public final class Autorun {
     }
 
     private void unlock() {
+        round.end();
+        following = false;
+        freeWritten = Float.NaN;
         locked = false;
         turningByHand = false;
         lastWritten = Float.NaN;
@@ -768,38 +877,56 @@ public final class Autorun {
 
     /**
      * Is the land ahead steeper than maxSlope? Slope in dirt per tile (a tile is 4 metres, a dirt 0.1 m), from the
-     * ground heights the game keeps around you, half a tile and a whole tile ahead. Surface only (not in caves,
-     * not on water; a swimming mount goes from water to land, with the water's surface as level). After a stop, autorun started again within 2 tiles of that spot is left alone: you meant it.
+     * terrain corners of your tile and the next tile ahead. In caves, and from a
+     * cave entrance on, the cave's own floor counts, not the hill above (not on water; a swimming mount goes from water to land, with the water's surface as level). After a stop, autorun started again within 2 tiles of that spot is left alone: you meant it.
      */
     private boolean slopeAhead(World world, float px, float py, float dir, boolean swims) {
-        if (Float.isNaN(dir) || world.getPlayerLayer() < 0) { slopeNote = ""; return false; }
+        if (Float.isNaN(dir)) { slopeNote = ""; return false; }
         if (!Float.isNaN(stopX)) {
             if (Math.hypot(px - stopX, py - stopY) < 8f) return false;
             stopX = Float.NaN;
         }
-        NearTerrainDataBuffer buf = world.getNearTerrainBuffer();
-        if (buf == null) return false;
-        double r = Math.toRadians(dir);
-        float sx = (float) Math.sin(r), sy = (float) -Math.cos(r);
-        float h0 = ground(buf, px, py);
-        if (swims) h0 = Math.max(0f, h0);
-        if (h0 < 0f) return false;   // in water
-        float worst = 0f;
-        for (float d : new float[]{2f, 4f}) {
-            float h = ground(buf, px + sx * d, py + sy * d);
-            if (swims) h = Math.max(0f, h);
-            if (h < 0f) break;
-            float slope = (h - h0) / d * 4f * 10f;   // dirt per tile, + uphill
-            if ("up".equals(slopeWay) && slope < 0f) continue;
-            if ("down".equals(slopeWay) && slope > 0f) continue;
-            if (Math.abs(slope) > Math.abs(worst)) worst = slope;
-        }
-        if (Math.abs(worst) <= maxSlope) return false;
+        if (world.getNearTerrainBuffer() == null) return false;
+        float[] slopes = Underfoot.lineSlopes(floors(world), px, py, world.getPlayerLayer() < 0, dir, swims);
+        float worst = Underfoot.steepestSlope(slopes, slopeWay);
+        if (Math.abs(worst) <= maxSlope + 0.05f) return false;   // the limit itself is allowed
         stopX = px; stopY = py;
-        slopeNote = "Autorun stopped : " + (worst > 0 ? "uphill" : "downhill") + " slope of " + Math.round(Math.abs(worst))
+        float shownSlope = Math.round(Math.abs(worst) * 10f) / 10f;
+        slopeNote = "Autorun stopped : " + (worst > 0 ? "uphill" : "downhill") + " slope of " + number(shownSlope)
                 + " ahead (stops above " + number(maxSlope) + ")";
         say(slopeNote);
         return true;
+    }
+
+    /** the land and the caves under it, as the game has them loaded round you */
+    private static Underfoot.Floors floors(World world) {
+        final NearTerrainDataBuffer buf = world.getNearTerrainBuffer();
+        final CaveDataBuffer cave = world.getCaveBuffer();
+        return new Underfoot.Floors() {
+            @Override public float surfaceCorner(int tx, int ty) { return buf.getHeight(tx, ty); }
+            @Override public float caveCorner(int tx, int ty) { return cave.getAdjustedFloor(tx, ty); }
+            @Override public boolean hole(int tx, int ty) { return Autorun.hole(buf, tx, ty); }
+            @Override public boolean solid(int tx, int ty) {
+                if (cave == null || Tiles.isSolidCave(cave.getTileType(tx, ty))) return true;
+                for (int i = 0; i < 4; i++) if (cave.getRawFloor(tx + (i & 1), ty + (i >> 1)) == -100) return true;   // not loaded
+                return false;
+            }
+            @Override public int exit(int tx, int ty) { return cave.getCaveEntranceBorder(tx, ty); }
+        };
+    }
+
+    /** a cave entrance on the surface, open or behind a mine door */
+    static boolean hole(NearTerrainDataBuffer buf, int tx, int ty) {
+        byte type = buf.getRawType(tx, ty);
+        return type == Tiles.Tile.TILE_HOLE.id || Tiles.isMineDoor(type);
+    }
+
+    private static float caveFloor(CaveDataBuffer cave, float x, float y) {
+        float tx = x / 4f, ty = y / 4f;
+        int ix = (int) Math.floor(tx), iy = (int) Math.floor(ty);
+        float fx = tx - ix, fy = ty - iy;
+        return (cave.getAdjustedFloor(ix, iy) * (1 - fx) + cave.getAdjustedFloor(ix + 1, iy) * fx) * (1 - fy)
+                + (cave.getAdjustedFloor(ix, iy + 1) * (1 - fx) + cave.getAdjustedFloor(ix + 1, iy + 1) * fx) * fy;
     }
 
     /** ground height (metres) at a point, from the four corners of its tile */
@@ -856,7 +983,7 @@ public final class Autorun {
             PlayerObj p = w == null ? null : w.getPlayer();
             if (p == null) return false;
             if (autoRunField == null) findFields();
-            return taps.active() || autoRunField.getBoolean(p);
+            return taps.active() || paused || autoRunField.getBoolean(p);
         } catch (Throwable t) { return false; }
     }
 
@@ -867,8 +994,9 @@ public final class Autorun {
             PlayerObj p = w == null ? null : w.getPlayer();
             if (p == null) return "autorun : not in the game yet";
             if (autoRunField == null) findFields();
-            if (on && taps.active()) return null;
+            if (on && (taps.active() || paused)) return null;
             taps.stop();
+            paused = false;
             autoRunField.setBoolean(p, on);
             if (!on) unlock();
             return null;
@@ -881,11 +1009,12 @@ public final class Autorun {
         if (!isAutorun()) return "Autorun : off" + (slopeNote.isEmpty() ? "" : " - " + slopeNote.replace("Autorun stopped : ", "stopped by a "));
         if (!enabled) return "Autorun : on (Autorun lock is switched off)";
         if (taps.active()) return "Autorun : on, slowly over the bridge's join";
+        String thorny = round.active() ? ", going round thorn bushes" : "";
+        if (!locked && following) return "Autorun : on, keeping " + point(freeHead) + " (" + Math.round(freeHead) + ")" + thorny;
         if (!lockDirection) return "Autorun : on, direction free";
         if (turningByHand) return "Autorun : on, turning by hand";
         if (!locked) return "Autorun : on (riding or steering: direction free)";
-        return "Autorun : on, locked to " + point(heading) + " (" + Math.round(heading) + ")" + (keepLine ? " on a line" : "")
-                + (detouring ? ", going round " + (avoidTrees ? "thorns / trees" : "thorn bushes") : "");
+        return "Autorun : on, locked to " + point(heading) + " (" + Math.round(heading) + ")" + (keepLine ? " on a line" : "") + thorny;
     }
 
     private static void findFields() throws Exception {
@@ -941,9 +1070,9 @@ public final class Autorun {
                 say(err != null ? err : "autorun : " + (on ? "on" : "off"));
                 return true;
             }
-            case "lock": case "slopes": case "snap": case "line": case "thorns": case "trees": {
+            case "lock": case "slopes": case "snap": case "line": {
                 String key = cmd.equals("lock") ? "lockDirection" : cmd.equals("slopes") ? "stopAtSlopes" : cmd.equals("snap") ? "snapToPoints"
-                        : cmd.equals("thorns") ? "avoidThorns" : cmd.equals("trees") ? "avoidTrees" : "keepLine";
+                        : "keepLine";
                 if (!arg.equals("on") && !arg.equals("off")) { say(key + " : " + (Boolean.parseBoolean(a.get(key)) ? "on" : "off") + " (arl " + cmd + " on / off)"); return true; }
                 a.set(key, String.valueOf(arg.equals("on")));
                 say(key + " : " + arg + " (not saved yet)");
@@ -968,9 +1097,9 @@ public final class Autorun {
                 say(key + " : " + arg + " (not saved yet)");
                 return true;
             }
-            case "joins": case "water": {
-                String key = cmd.equals("joins") ? "slowJoins" : "waterMode";
-                String[] can = cmd.equals("joins") ? JOINS : WATERS;
+            case "joins": case "water": case "stuck": {
+                String key = cmd.equals("joins") ? "slowJoins" : cmd.equals("stuck") ? "whenStuck" : "waterMode";
+                String[] can = cmd.equals("joins") ? JOINS : cmd.equals("stuck") ? STUCKS : WATERS;
                 if (!java.util.Arrays.asList(can).contains(arg)) { say(key + " : " + a.get(key) + " (arl " + cmd + " " + String.join(" / ", can) + ")"); return true; }
                 a.set(key, arg);
                 say(key + " : " + arg + " (not saved yet)");
@@ -988,10 +1117,10 @@ public final class Autorun {
                 say(a.gps);
                 say(a.highwayNote);
                 say(a.autorunNote());
-                if (cmd.isEmpty()) say("arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | thorns on/off | trees on/off | slope <dirt> | range <tiles> | gaps on/off | joins riding/always/off | water auto/land/boat/both | shallows on/off | stopwater on/off | goto <deed or x, y> | goto off | warn on/off | bell on/off | where | save");
+                if (cmd.isEmpty()) say("arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | slope <dirt> | range <tiles> | gaps on/off | joins riding/always/off | water auto/land/boat/both | shallows on/off | stopwater on/off | goto <deed or x, y> | goto off | warn on/off | bell on/off | stuck warn/stop/off | where | save");
                 return true;
             default:
-                say("arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | thorns on/off | trees on/off | slope <dirt> | range <tiles> | gaps on/off | joins riding/always/off | water auto/land/boat/both | shallows on/off | stopwater on/off | goto <deed or x, y> | goto off | warn on/off | bell on/off | where | save");
+                say("arl gui | on | off | toggle | lock on/off | snap on/off | line on/off | slopes on/off | slope <dirt> | range <tiles> | gaps on/off | joins riding/always/off | water auto/land/boat/both | shallows on/off | stopwater on/off | goto <deed or x, y> | goto off | warn on/off | bell on/off | stuck warn/stop/off | where | save");
                 return true;
         }
     }

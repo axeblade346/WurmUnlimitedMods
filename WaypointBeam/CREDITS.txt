@@ -6,7 +6,7 @@ Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis
   Waypoint Beam 1.0: the "waypoint" console command and a beam of light on a tile of your choice.
   Her original files are kept unchanged in the folder original-by-Delulu.
 
-Version 2.0 to 2.3: changes by Axeblade (axeblade346 on the Sklotopolis forums).
+Version 2.0 to 2.5.2: changes by Axeblade (axeblade346 on the Sklotopolis forums).
   2.0: options window, Altar of Three / Bone Altar / custom colour beams, green direction arrow.
   2.1: navigation along highways (red arrows; around steep land, fences, water and deeds),
        the last 100 named places and 10 favourites with their own beams.
@@ -17,5 +17,13 @@ Version 2.0 to 2.3: changes by Axeblade (axeblade346 on the Sklotopolis forums).
        names over nearby beams, a beam colour for each place, around thorn bushes, WurmMapGen web maps
        (roads read off the map picture), ways for boats and crocodiles, deeds as places to go to,
        the window in three columns.
+  2.4: bdew's web maps (picture tiles, config.json deeds, the Road picture with tunnels and bridges told apart),
+       long ways around mountains (steepness read off the map's shading), web map settings in the window,
+       saved copies for when a web map is offline, checked every 6 hours, going to a deed's side or highway.
+  2.5: long ways without a web map go around mountains (the game's own distant land), steep land already seen is
+       remembered, no more turning back and forth between two ways, the easiest way out when steep land is all
+       around, long diagonal ways fixed, wider name boxes.
+  2.5.1: the window no longer opens by itself at login.
+  2.5.2: names over beams are at their beam again (they were shown in another direction).
 
-Building: sh build.sh (needs a JDK and Wurm Unlimited; see the paths at the top of build.sh).
+The MIT licence of the repository does not cover this mod, because it builds on the original maker's work.

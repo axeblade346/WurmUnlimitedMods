@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -77,7 +77,7 @@ final class WebMap {
     static String folder(String server) {
         if (server == null || server.isEmpty()) return null;
         synchronized (folders) { if (own.containsKey(server)) return own.get(server); }
-        if (server.contains("Infinity") && !infinityChecked) { checkInfinity(); return null; }
+        if (server.contains("Infinity") && !infinityChecked) { checkInfinity(); return null; }     // the callers ask again
         synchronized (folders) { return folders.get(server); }
     }
 
@@ -87,7 +87,12 @@ final class WebMap {
         infinityChecking = true;
         Thread t = new Thread(() -> {
             int n = 6;
+            java.nio.file.Path known = WebStore.folder.resolve("infinity.txt");      // for when the web map is offline
+            int last = 0;
+            try { last = Integer.parseInt(new String(java.nio.file.Files.readAllBytes(known), StandardCharsets.UTF_8).trim()); } catch (Exception ignored) { }
             for (int k = 7; k <= 20 && exists(BASE + k + "/deeds.json"); k++) n = k;
+            if (WebStore.offline(BASE)) n = last >= 6 && last <= 20 ? Math.max(n, last) : n;
+            else WebStore.save(known, String.valueOf(n).getBytes(StandardCharsets.UTF_8));
             synchronized (folders) {
                 folders.put("Infinity", BASE + n + "/");
                 folders.put("Old Infinity", BASE + (n - 1) + "/");
@@ -97,6 +102,35 @@ final class WebMap {
         }, "waypointbeam-infinity");
         t.setDaemon(true);
         t.start();
+    }
+
+    private static final Map<String, String> pages = new HashMap<>();
+    private static final java.util.regex.Pattern BASE_URL = java.util.regex.Pattern.compile("baseUrl[\\\\\"']*\\s*[:=]\\s*[\\\\\"']+([^\\\\\"'<>\\s]+)");
+
+    /**
+     * the folder the map's files are in. A map page may keep them elsewhere and say so in its own text
+     * (bdew's https://otherlands.bdew.net/map/walden : "baseUrl":"/map-data/walden/"). Not on the game's thread.
+     */
+    static String resolve(String folder) {
+        if (folder == null || folder.startsWith(BASE) || isFile(folder)) return folder;
+        synchronized (pages) { if (pages.containsKey(folder)) return pages.get(folder); }
+        String f = folder.replaceFirst("(?i)index\\.html?/$", "");
+        try {
+            String page = f.substring(0, f.length() - 1);
+            boolean told = false;       // the saved page said where the files are: a page that does not is a "back soon" page
+            try { told = BASE_URL.matcher(new String(java.nio.file.Files.readAllBytes(WebStore.copy(page)), StandardCharsets.UTF_8)).find(); } catch (java.io.IOException ignored) { }
+            final boolean must = told;
+            String text = download(page, t -> !must || BASE_URL.matcher(t).find());
+            java.util.regex.Matcher m = BASE_URL.matcher(text);
+            if (m.find()) {
+                String b = new URL(new URL(f), m.group(1)).toString();
+                f = b.endsWith("/") ? b : b + "/";
+            }
+        } catch (Exception e) {
+            Waypoints.logger.info("web map page " + f + " : " + e);     // a folder without a page: its files may still be there
+        }
+        synchronized (pages) { pages.put(folder, f); }
+        return f;
     }
 
     // ------------------------------------------------------------------ reading web data or files
@@ -118,19 +152,7 @@ final class WebMap {
     /** the bytes at a web address or in a file */
     static byte[] bytes(String address) throws Exception {
         if (isFile(address)) return java.nio.file.Files.readAllBytes(file(address).toPath());
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(60000);
-        c.setRequestProperty("User-Agent", "WurmUnlimited-WaypointBeam");
-        c.setUseCaches(false);
-        if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-        try (InputStream in = c.getInputStream()) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-            return b.toByteArray();
-        }
+        return WebStore.bytes(address, null);
     }
 
     /** the first of these names in the folder that is there, or null */
@@ -141,35 +163,29 @@ final class WebMap {
 
     static boolean exists(String address) {
         if (isFile(address)) return file(address).isFile();
-        try {
-            HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(15000);
-            c.setRequestProperty("User-Agent", "WurmUnlimited-WaypointBeam");
-            c.setRequestProperty("Range", "bytes=0-0");
-            int code = c.getResponseCode();
-            c.disconnect();
-            return code == 200 || code == 206;
-        } catch (Exception e) {
-            return false;
-        }
+        return WebStore.exists(address);
     }
 
-    static String download(String address) throws Exception {
-        return new String(bytes(address), StandardCharsets.UTF_8);
+    static String download(String address) throws Exception { return download(address, null); }
+
+    /** check: what a usable file must be like, else the last good copy is used */
+    static String download(String address, java.util.function.Predicate<String> check) throws Exception {
+        byte[] b = isFile(address) ? bytes(address) : WebStore.bytes(address, check == null ? null : d -> check.test(new String(d, StandardCharsets.UTF_8)));
+        return new String(b, StandardCharsets.UTF_8);
     }
 
     // file names other web maps use, tried in this order when only a folder is known
-    static final String[] DEED_FILES = {"deeds.json", "deeds.js", "data/deeds.json", "data/villages.json", "villages.json", "deeds.txt"};
+    static final String[] DEED_FILES = {"deeds.json", "deeds.js", "data/deeds.json", "data/villages.json", "villages.json", "config.json", "deeds.txt"};
     static final String[] HIGHWAY_FILES = {"highways.json", "roads.json", "highways.js", "data/highways.json", "highways.geojson"};
     static final String[] MAP_FILES = {"mapdump-flat.png", "mapdump.png", "map-flat.png", "map.png", "mapdump-flat.jpg", "mapdump.jpg", "map.jpg",
+            "sections-flat/{x}.{y}.png",
             "images/map_full.png", "images/{x}-{y}.png",
             "tiles-flat/tile_{z}_{x}_{y}.png", "tiles/{z}/{x}/{y}.png", "tiles/{z}/{x}/{y}.jpg"};
 
     /** where a server's file of this kind is: the setting for it, else the first that is there in the server's web map folder */
     static String locate(String server, String own, String[] names) {
         if (own != null && !own.trim().isEmpty()) return own.trim();
-        String f = folder(server);
+        String f = resolve(folder(server));
         if (f == null) return null;
         for (String n : names) {
             if (n.contains("{")) { if (Tiles.any(f + n)) return f + n; continue; }
@@ -189,6 +205,9 @@ final class WebMap {
             if (img != null) return img;
             String address = locate(server, own, MAP_FILES);
             if (address == null) throw new Exception("no web map known");
+            address = Tiles.template(address, mapTypes.get(server));
+            if ("tiles".equals(mapTypes.get(server)) && !address.contains("{x}")) throw new Exception("mapType is tiles, but the address does not end in the first tile (0.0.png) or have {x} and {y} in it");
+            pictureFrom.put(server, address);
             img = address.contains("{x}") ? Tiles.stitch(address, worldSize)
                     : javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes(address)));
             if (img == null) throw new Exception("not a picture (png, jpg, gif or bmp): " + address);
@@ -197,7 +216,16 @@ final class WebMap {
         }
     }
 
-    static void forgetPictures() { synchronized (pictures) { pictures.clear(); } }
+    static void forgetPictures() { synchronized (pictures) { pictures.clear(); } synchronized (pages) { pages.clear(); } }
+
+    /** mapType.<server>= : full, tiles or auto */
+    private static volatile Map<String, String> mapTypes = new HashMap<>();
+    static void setMapTypes(Map<String, String> m) { mapTypes = m; }
+
+    private static final Map<String, String> pictureFrom = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** the address the server's map picture was read from, once picture() has */
+    static String pictureAddress(String server) { return pictureFrom.get(server); }
 
     private static volatile Map<String, String> ownDeeds = new HashMap<>();
     static void setOwnDeeds(Map<String, String> m) { ownDeeds = m; }
@@ -229,16 +257,17 @@ final class WebMap {
             p.beam = "altar";
             p.colour = "";
             p.deed = true;
+            p.box = d.box;
             out.add(p);
         }
         return out;
     }
 
-    /** each game tick: the deeds of the server you are on (again every 30 minutes: the web map changes) */
+    /** each game tick: the deeds of the server you are on (again after recheck: the web map changes) */
     static void keepDeeds(String server) {
         if (server.isEmpty() || deedsLoading) return;
         boolean other = !server.equals(deedServer);
-        if (!other && System.currentTimeMillis() - deedsAt < 30 * 60000L) return;
+        if (!other && deedsAt > 0) return;
         String f = ownDeeds.containsKey(server) ? "" : folder(server);
         if (f == null) {
             if (other && !server.contains("Infinity")) { deedServer = server; deedsAt = System.currentTimeMillis(); deedMap = new byte[0]; deedSize = 0; deedPlaces = new java.util.ArrayList<>();
@@ -253,7 +282,7 @@ final class WebMap {
         Thread t = new Thread(() -> {
             try {
                 String address = locate(server, ownDeeds.get(server), DEED_FILES);
-                String text = download(address);
+                String text = download(address, s -> !Tolerant.deeds(s).isEmpty());
                 List<int[]> found = Tolerant.deeds(text);
                 List<Places.Place> named = places(server, Tolerant.deedPlaces(text));
                 if (found.isEmpty()) throw new Exception("no deeds found in " + address);
@@ -292,4 +321,7 @@ final class WebMap {
     }
 
     static void reload() { deedsAt = 0; deedServer = ""; forgetPictures(); }
+
+    /** read everything again, keeping what is loaded until the new data is there */
+    static void recheck() { deedsAt = 0; infinityChecked = false; forgetPictures(); }
 }

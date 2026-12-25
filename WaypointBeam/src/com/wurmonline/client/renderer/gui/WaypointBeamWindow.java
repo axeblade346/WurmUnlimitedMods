@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package com.wurmonline.client.renderer.gui;
@@ -57,10 +57,10 @@ public final class WaypointBeamWindow extends WWindow {
         MainMenu mainMenu = (MainMenu) field(h, "mainMenu");
         @SuppressWarnings("unchecked") List<WurmComponent> list = (List<WurmComponent>) field(h, "components");
         SavePosManager savePos = (SavePosManager) field(h, "savePosManager");
-        for (WurmComponent c : list) if (c instanceof WaypointBeamWindow) return (WaypointBeamWindow) c;
+        for (java.util.Map.Entry<WButton, WurmComponent> e : mainMenu.getMenuSet()) if (e.getValue() instanceof WaypointBeamWindow) return (WaypointBeamWindow) e.getValue();
         WaypointBeamWindow w = new WaypointBeamWindow(h);
         mainMenu.registerComponent(TITLE, w);
-        list.add(w);
+        // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
         savePos.registerAndRefresh(w, "waypointbeam");
         w.enforceMinimum();
         return w;
@@ -122,7 +122,7 @@ public final class WaypointBeamWindow extends WWindow {
         g.row().label("Tile X").field("x", 7, "The tile's x (west to east), as on the map or a deed list");
         g.row().label("Tile Y").field("y", 7, "The tile's y (north to south)");
         g.row().label("Height").field("h", 7, "Metres; leave empty for on the ground");
-        g.row().label("Name").field("name", 16, "A name for this place (empty = Tile x, y); Enter renames the waypoint");
+        g.row().label("Name").field("name", 24, "A name for this place (empty = Tile x, y); Enter renames the waypoint");
         g.row().button("Set waypoint", "Put the beam on the tile above, and point the green arrow at it", this::place)
                 .button("Here", "Put the beam on the tile you stand on", () -> {
                     String err = mod().placeHere();
@@ -159,12 +159,22 @@ public final class WaypointBeamWindow extends WWindow {
         onOff("Go around thorns", "avoidThorns", "Never through thorn bushes (they hurt, and a few can kill): the game knows the bushes about 120 tiles around you");
         onOff("Go around water", "avoidWater", "Over land, water costs ten times as much to cross (shallow water under a metre: two and a half). Not used on a boat or a crocodile");
         onOff("Go around deeds", "avoidDeeds", "Deeds cost three times as much to cross, so the way goes around them when that is not much longer");
+        g.row().label("Go to a deed's").dropdown("deedStop", new String[]{"token", "side", "highway"},
+                new String[]{"Token", "Nearest side", "Highway in"}, "Where Go on a deed leads to : its token, the middle of its side nearest to you, or where a highway comes into it (the nearest side if none does)");
         g.row().label("Highway cost %").field("highwayCost", 4, "A highway tile counts as this much of a tile off the road: 75 (default) takes a highway when it is at most a third longer; 100 = only the shortest way; 50 = up to twice as long");
         g.row().label("Max slope").field("maxSlope", 4, "The steepest tile the way may cross, in dirt (20 by default); highways are always fine");
         g.row().label("Plan every").field("replanTiles", 4, "Plan the way again after you walk this many tiles (20 by default)");
         g.row().label("Arrow height (m)").field("arrowHeight", 4, "How high the red arrows float above the ground or water, in metres: 0 to 5 (0.5 by default; you are about 1.8 tall). Enter shows it at once");
         g.row().button("Plan now", "Plan the way again from where you stand", () -> { mod().replanNow(); say("Route : planning again", OK); })
-                .button("Reload web map", "Download the server's deeds, highways and water map again", () -> { mod().reloadHighways(); say("web map : loading again", OK); });
+                .button("Refresh web map", "Download the server's deeds, highways and map picture again now", () -> { mod().refreshWebMap(true); say("web map : downloading again", OK); });
+
+        g.header("Web map of this server");
+        g.row().label("Map page").field("webMap", 18, "The address of the server's web map (empty = found by itself on Sklotopolis). Its deeds, roads and picture are looked for there. Press Enter");
+        g.row().label("Deeds file").field("deeds", 18, "Only when the deeds are not found by themselves: the address of the deeds file (deeds.json, config.json, villages.json ...) or a file on your computer");
+        g.row().label("Map picture").field("mapImage", 18, "Only when the picture is not found by itself: the address of the full flat map, or of its first tile (.../0.0.png). Choose a level with at least 1 pixel for each game tile");
+        g.row().label("Picture is").dropdown("mapType", new String[]{"auto", "full", "tiles"},
+                new String[]{"Automatic", "One full map", "Tiles from 0.0"}, "Automatic : an address that ends in two zeros (0.0.png, 0-0.png, 0/0.png) is the first tile");
+        g.row().label("Check again every").field("webRecheckHours", 4, "Hours between downloads of the web map's files (1 to 168). The last good copies are kept in mods/WaypointBeam/webmaps and used when the web map is offline").label("hours");
 
         g.col(2);
         places(g);
@@ -296,7 +306,7 @@ public final class WaypointBeamWindow extends WWindow {
     }
 
     // =========================================================================== settings
-    private static final String[] KEYS = {"x", "y", "h", "name", "beam", "colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles"};
+    private static final String[] KEYS = {"x", "y", "h", "name", "beam", "colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage", "mapType", "deedStop"};
 
     private void load() {
         for (String k : KEYS) vals.put(k, mod().get(k));
@@ -314,7 +324,8 @@ public final class WaypointBeamWindow extends WWindow {
         if (key.equals("x") || key.equals("y") || key.equals("h")) { place(); return; }
         String err = mod().set(key, s);
         if (err != null) { say(err, BAD); return; }
-        vals.put(key, s);
+        vals.put(key, mod().get(key));
+        s = vals.get(key);
         if (key.equals("colour")) {
             if (!"colour".equals(mod().get("beam"))) { mod().set("beam", "colour"); sync(); }
             mod().applyWaypoint(false);
@@ -347,7 +358,7 @@ public final class WaypointBeamWindow extends WWindow {
 
     /** Apply and Save: the colour and seconds boxes, and the tile boxes if they were changed */
     private boolean applyFields() {
-        for (String key : new String[]{"colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles"}) {
+        for (String key : new String[]{"colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage"}) {
             String t = box(key);
             if (t.equals(mod().get(key))) continue;
             String err = mod().set(key, t);
@@ -378,12 +389,15 @@ public final class WaypointBeamWindow extends WWindow {
         if (err != null) say(err, BAD); else say("Back to what is saved in WaypointBeam.properties", OK);
     }
 
+    private String lastServer = "";
+
     /** console commands and Here change the waypoint too: show it in the boxes */
     private void followConsole() {
         String now = mod().get("x") + "," + mod().get("y") + "," + mod().get("h");
         if (!now.equals(lastPlace) || !mod().get("beam").equals(vals.get("beam")) || !mod().get("colour").equals(vals.get("colour"))
-                || !mod().get("name").equals(vals.get("name"))) {
+                || !mod().get("name").equals(vals.get("name")) || !mod().serverName().equals(lastServer)) {
             lastPlace = now;
+            lastServer = mod().serverName();
             sync();
         }
     }
@@ -405,6 +419,7 @@ public final class WaypointBeamWindow extends WWindow {
 
         private final class Item {
             final FlexComponent c; final int fixed; final int kind;   // kind: 0 plain, 1 text, 2 button
+            boolean grow;   // a box that takes all the room its row has left (fixed = its least width)
             Item(FlexComponent c, int fixed, int kind) { this.c = c; this.fixed = fixed; this.kind = kind; }
         }
 
@@ -469,15 +484,20 @@ public final class WaypointBeamWindow extends WWindow {
                 @Override public void handleInputChanged(WurmInputField f, String s) { }
                 @Override public void handleEscape(WurmInputField f) { hud.stopTyping(); f.setTextMoveToEnd(vals.get(key)); }
             };
-            WurmInputField f = new WurmInputField("WaypointBeam_" + key, l, 1, 32);
+            WurmInputField f = new WurmInputField("WaypointBeam_" + key, l, 1, key.equals("name") ? 60 : 32);
             f.simpleInput = true;
             f.prompt = "";
+            if (key.equals("webMap") || key.equals("deeds") || key.equals("mapImage")) f.setMaxInput(400);
             f.setText(vals.get(key));
             fieldKeys.add(new String[]{key});
             fieldBoxes.add(f);
             syncs.add(() -> { if (!f.hasKbFocus) f.setTextMoveToEnd(vals.get(key)); });
-            return add(f, text.getWidth("0") * chars + 14, 0);
+            add(f, text.getWidth("0") * chars + 14, 0);
+            return key.equals("name") || key.equals("webMap") || key.equals("deeds") || key.equals("mapImage") ? grow() : this;
         }
+
+        /** the box just added takes all the room its row has left */
+        private Grid grow() { List<Item> l = rows.get(rows.size() - 1).items; l.get(l.size() - 1).grow = true; return this; }
 
         /** a drop-down of names; vals[key] holds the matching entry of keys */
         Grid dropdown(String key, String[] keys, String[] names, String hover) {
@@ -541,7 +561,7 @@ public final class WaypointBeamWindow extends WWindow {
                 String t = f.getText() == null ? "" : f.getText().trim();
                 if (!t.equals(find)) { find = t; page = 0; shownAt = 0; }
             });
-            return add(f, text.getWidth("0") * 24 + 14, 0);
+            return add(f, text.getWidth("0") * 24 + 14, 0).grow();
         }
 
         /** the name of the place in a slot of the places list; Enter renames it */
@@ -560,7 +580,7 @@ public final class WaypointBeamWindow extends WWindow {
                 @Override public void handleInputChanged(WurmInputField f, String s) { }
                 @Override public void handleEscape(WurmInputField f) { hud.stopTyping(); f.setTextMoveToEnd(shownName[0]); }
             };
-            WurmInputField f = new WurmInputField("WaypointBeam_place" + n, l, 1, 40);
+            WurmInputField f = new WurmInputField("WaypointBeam_place" + n, l, 1, 60);
             f.simpleInput = true;
             f.prompt = "";
             box[0] = f;
@@ -572,7 +592,7 @@ public final class WaypointBeamWindow extends WWindow {
                 String want = p == null ? "" : p.name;
                 if (!want.equals(shownName[0]) || !want.equals(f.getText())) { shownName[0] = want; f.setTextMoveToEnd(want); }
             });
-            return add(f, text.getWidth("0") * 16 + 14, 0);
+            return add(f, text.getWidth("0") * 24 + 14, 0).grow();
         }
 
         void done() {
@@ -629,15 +649,24 @@ public final class WaypointBeamWindow extends WWindow {
 
         /** places one row; returns its height (taller when a text in it wraps) */
         private int layoutRow(Row r, int left, int w, int yy, boolean move) {
-            int fixed = 0, flex = 0;
-            for (Item i : r.items) { if (i.fixed > 0) fixed += i.fixed; else flex++; }
+            int fixed = 0, flex = 0, growing = 0;
+            boolean grows = false;
+            for (Item i : r.items) grows |= i.grow;
+            for (Item i : r.items) {
+                if (i.grow) growing += i.fixed;
+                else if (i.fixed > 0) fixed += i.fixed;
+                else if (grows && i.c instanceof ColourText) fixed += text.getWidth(((ColourText) i.c).current()) + 8;   // a label beside such a box is only as wide as its text
+                else flex++;
+            }
             int gaps = Math.max(0, r.items.size() - 1) * 5;
+            int left0 = w - fixed - gaps;
+            if (grows) fixed += growing;
             int share = flex == 0 ? 0 : Math.max(20, (w - fixed - gaps) / flex);
             int[] iw = new int[r.items.size()];
             int rh = r.small ? text.getHeight() + 2 : rowHeight;
             for (int k = 0; k < iw.length; k++) {
                 Item i = r.items.get(k);
-                iw[k] = Math.max(1, i.fixed > 0 ? i.fixed : share);
+                iw[k] = Math.max(1, i.grow ? Math.max(40, left0) : i.fixed > 0 ? i.fixed : grows && i.c instanceof ColourText ? text.getWidth(((ColourText) i.c).current()) + 8 : share);
                 if (i.c instanceof ColourText) rh = Math.max(rh, ((ColourText) i.c).lineCount(iw[k]) * text.getHeight() + (r.small ? 2 : 6));
             }
             if (!move) return rh;

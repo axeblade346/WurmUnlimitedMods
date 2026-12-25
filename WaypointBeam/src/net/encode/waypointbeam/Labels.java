@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -22,9 +22,10 @@ final class Labels {
     private Labels() { }
 
     /** screen x, y of a world point (metres; x east, y north-south, h up), or null when behind you or off screen */
-    static float[] toScreen(float wx, float wy, float h, float originX, float originY, int width, int height) {
+    static float[] toScreen(float wx, float wy, float h, int width, int height) {
         float[] mv = Frustum.mainFrustum.modelviewMatrix, p = Frustum.mainFrustum.projectionMatrix;
-        float x = wx - originX, y = h, z = wy - originY;
+        // this camera works in whole world positions; only what is drawn is moved to the render origin
+        float x = wx, y = h, z = wy;
         // OpenGL matrices, column after column
         float ex = mv[0] * x + mv[4] * y + mv[8] * z + mv[12];
         float ey = mv[1] * x + mv[5] * y + mv[9] * z + mv[13];

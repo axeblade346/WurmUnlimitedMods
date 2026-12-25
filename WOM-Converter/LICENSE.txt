@@ -1,0 +1,13 @@
+WOM-Converter by Axeblade: terms of use
+Copyright (c) 2026 Axeblade (axeblade346) for Axeblade's own work.
+
+The MIT licence of this repository does NOT cover this folder. WOM-Converter builds on BDEW's update of the
+original Code Club AB .wom converter (https://github.com/bdew-wurm/WOM-Converter), used with BDEW's permission.
+That code has no licence of its own, so Axeblade cannot pass it on under the MIT licence.
+
+- You may download the release files and use them, unchanged, for your own use with Wurm Unlimited.
+- To copy, change or reuse the code, ask first: axeblade346 on the Sklotopolis forums, axeblade on the Wurm
+  modding Discord, or an issue on this repository.
+- Parts made by others keep their own licences: see THIRD-PARTY.md in the main folder of this repository.
+
+Provided "as is", without warranty of any kind. Keep backups of your files.

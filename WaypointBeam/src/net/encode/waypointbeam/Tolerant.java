@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -59,7 +59,10 @@ final class Tolerant {
         if (depth > 12 || o == null) return;
         if (o instanceof JSONObject) {
             out.add((JSONObject) o);
-            for (Object v : ((JSONObject) o).values()) collect(v, out, depth + 1);
+            for (Object k : ((JSONObject) o).keySet()) {
+                if (norm(String.valueOf(k)).equals("focuszones")) continue;   // a config.json's PvP zones and rift places: not deeds
+                collect(((JSONObject) o).get(k), out, depth + 1);
+            }
         } else if (o instanceof JSONArray) {
             for (Object v : (JSONArray) o) collect(v, out, depth + 1);
         }
@@ -124,7 +127,8 @@ final class Tolerant {
     static final class DeedPlace {
         final String name;
         final int x, y;
-        DeedPlace(String name, int x, int y) { this.name = name; this.x = x; this.y = y; }
+        final int[] box;       // {x0, y0, x1, y1, perimeter}
+        DeedPlace(String name, int x, int y, int[] box) { this.name = name; this.x = x; this.y = y; this.box = box; }
     }
 
     /** the named deeds, each at its token (or, when the file does not say where that is, its middle) */
@@ -138,7 +142,7 @@ final class Tolerant {
             if (d == null || n == null || String.valueOf(n).trim().isEmpty()) continue;
             double x = num(o, X), y = num(o, Y);
             boolean token = !Double.isNaN(x) && !Double.isNaN(y) && x >= d[0] && x < d[2] + 1 && y >= d[1] && y < d[3] + 1;
-            out.add(new DeedPlace(String.valueOf(n).trim(), token ? (int) x : (d[0] + d[2]) / 2, token ? (int) y : (d[1] + d[3]) / 2));
+            out.add(new DeedPlace(String.valueOf(n).trim(), token ? (int) x : (d[0] + d[2]) / 2, token ? (int) y : (d[1] + d[3]) / 2, d));
         }
         return out;
     }

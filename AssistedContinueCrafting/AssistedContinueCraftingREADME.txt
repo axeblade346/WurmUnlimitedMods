@@ -1,4 +1,4 @@
-Assisted Continue Crafting ( V#: 1.4.0 ) by Axeblade
+Assisted Continue Crafting ( V#: 1.4.1 ) by Axeblade
 ===================================================
 
 Fills the crafting window's empty slot with the next component an unfinished item needs, so you only have to
@@ -45,9 +45,29 @@ Console (F1)
 - assist leave all : the last one of every component; assist leave none : clears the list
 
 1.2.0 : works with unfinished items on the ground too (guard towers, forges, ships).
+1.4.1 : the settings window no longer opens by itself at login.
+1.4.1 : the settings window no longer opens by itself at login.
+1.4.1 : the settings window no longer opens by itself at login.
+1.4.1 : the settings window no longer opens by itself at login.
+1.4.1 : the settings window no longer opens by itself at login.
 1.4.0 : a settings window: Options menu > Assisted crafting (all settings, saved; same as the commands).
 1.3.0 : root inventory first, then containers; rarity items (off by default, added last); leave the last one.
 
 Settings window: Options menu (Esc) > "Assisted crafting". Every change there and every command is saved.
 
 Settings in mods\assistedcrafting.properties : enabled, checkSeconds, itemsPerFill, consoleMessages, useRare, leaveOne.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

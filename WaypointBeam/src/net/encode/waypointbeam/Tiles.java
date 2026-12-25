@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -33,6 +33,20 @@ final class Tiles {
                 .replace("{-y}", String.valueOf(n - 1 - y)).replace("{y}", String.valueOf(y));
     }
 
+    private static final java.util.regex.Pattern FIRST = java.util.regex.Pattern.compile("^(.*?)(?<![0-9])0([^0-9A-Za-z{}]+)0(?![0-9])(\\.[A-Za-z]+(?:\\?.*)?)$");
+
+    /**
+     * a map picture's address as it was set: one full picture, tiles with {x} and {y} in the address, or the address
+     * of the first tile (0.0.png, 0-0.png, tile_2048_0_0.png, 0/0.png ...), which becomes {x} and {y}.
+     * type: full, tiles or auto (a name that ends in two zeros is the first tile).
+     */
+    static String template(String address, String type) {
+        if (address.contains("{x}") || "full".equals(type)) return address;
+        java.util.regex.Matcher m = FIRST.matcher(address);
+        if (m.matches()) return m.group(1) + "{x}" + m.group(2) + "{y}" + m.group(3);
+        return address;
+    }
+
     /** whether any tile of the map is there (the top left one, at a few zooms) */
     static boolean any(String template) {
         for (int z : new int[]{1024, 2048, 4096, 0, 1, 2}) if (WebMap.exists(url(template, z, 0, 0, z < 100 ? 1 << z : 1))) return true;
@@ -47,7 +61,7 @@ final class Tiles {
             BufferedImage t = tile(template, 0, 0, 0, 1);
             if (t == null) throw new Exception("no map tiles found at " + template);
             int n = 1;
-            while (n < 64 && WebMap.exists(url(template, 0, n, 0, 1))) n++;
+            while (n < 32 && WebMap.exists(url(template, 0, n, 0, 1))) n++;
             return join(template, 0, n, t.getWidth());
         }
         // {z} as the map's size in pixels
@@ -81,6 +95,7 @@ final class Tiles {
         int got = 0;
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
             BufferedImage t = tile(template, z, x, y, n);
+            if (t == null) t = tile(template, z, x, y, n);      // once more: a busy server
             if (t == null) continue;
             g.drawImage(t, x * tileSize, y * tileSize, tileSize, tileSize, null);
             got++;

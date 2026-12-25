@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -64,6 +64,7 @@ final class RoadMap {
         int ws = worldSize > 0 ? worldSize : img.getWidth();
         float scale = img.getWidth() / (float) ws;
         BitSet out = new BitSet(ws * ws);
+        if (scale < 1f) return out;      // a small (low quality) picture: no pixel of its own for each tile, roads are blurred away
         int[] row = new int[img.getWidth()];
         for (int y = 0; y < ws; y++) {
             int py = Math.min(img.getHeight() - 1, (int) ((y + 0.5f) * scale));

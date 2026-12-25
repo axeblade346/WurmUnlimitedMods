@@ -50,10 +50,10 @@ public final class AutorunLockWindow extends WWindow {
         MainMenu mainMenu = (MainMenu) field(h, "mainMenu");
         @SuppressWarnings("unchecked") List<WurmComponent> list = (List<WurmComponent>) field(h, "components");
         SavePosManager savePos = (SavePosManager) field(h, "savePosManager");
-        for (WurmComponent c : list) if (c instanceof AutorunLockWindow) return (AutorunLockWindow) c;
+        for (java.util.Map.Entry<WButton, WurmComponent> e : mainMenu.getMenuSet()) if (e.getValue() instanceof AutorunLockWindow) return (AutorunLockWindow) e.getValue();
         AutorunLockWindow w = new AutorunLockWindow(h);
         mainMenu.registerComponent(TITLE, w);
-        list.add(w);
+        // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
         savePos.registerAndRefresh(w, "autorunlock");
         w.enforceMinimum();
         return w;
@@ -116,22 +116,24 @@ public final class AutorunLockWindow extends WWindow {
         g.row().liveColour(() -> mod().autorunNote(), () -> mod().isAutorun() ? RUN : GREY);
         onOff("Autorun lock", "enabled", "Off: the mod leaves autorun alone (no lock, no stops at slopes)");
         onOff("Lock direction", "lockDirection", "While autorun is on, keep going the way you faced when it started");
-        onOff("Compass points", "snapToPoints", "The lock turns you onto the nearest of N, NE, E, SE, S, SW, W, NW");
+        onOff("Compass points", "snapToPoints", "Starting autorun turns you onto the nearest of N, NE, E, SE, S, SW, W, NW; turning by hand after that is kept as it is");
         onOff("Keep to the line", "keepLine", "Steer back onto the straight line when a slope, fence or creature pushes you aside");
         onOff("Mouse re-aims", "mouseReaims", "Turn by hand and the lock takes the new way once you stop turning; Off holds the way (the mouse can't turn you)");
-        g.row().live(() -> "On foot only: when riding or steering a cart or boat, autorun runs as usual. "
+        g.row().live(() -> "The lock is for on foot: riding or driving you steer. "
                 + "Your autorun key (X) still starts and stops it.", GREY);
 
         g.header("Slopes");
-        onOff("Stop at slopes", "stopAtSlopes", "While autorun is on, stop before land steeper than Max slope");
+        onOff("Stop at slopes", "stopAtSlopes", "While autorun is on, stop before ground steeper than Max slope; at cave entrances and in caves the cave's own floor counts");
         g.row().label("Max slope").field("maxSlope", 5, "In dirt per tile (20 by default; 20 dirt = 2 metres over one tile)");
         g.row().label("Check").dropdown("slopeWay", Autorun.SLOPE_WAYS, Autorun.SLOPE_WAY_NAMES, "Stop for slopes going up, going down, or both");
         g.row().live(() -> mod().slopeNote().isEmpty() ? "Start autorun again where it stopped and it carries on (you meant it)." : mod().slopeNote(),
                 GREY);
 
-        g.header("Going round");
-        onOff("Thorn bushes", "avoidThorns", "While locked, steer round thorn bush tiles ahead (they hurt you); stops autorun if there is no way round");
-        onOff("Trees", "avoidTrees", "Also steer round tree tiles ahead, not only when one blocks you (Off by default: forests have many)");
+        g.header("Thorns and getting stuck");
+        g.row().live(() -> "Autorun stops before thorn bushes; route-around steering is disabled.", GREY);
+        g.row().label("Still on one tile").dropdown("whenStuck", Autorun.STUCKS, Autorun.STUCK_NAMES,
+                "Autorun is on but you have not left your tile: a text and a bell, and stop if you like");
+        g.row().label("After seconds").field("stuckSeconds", 5, "How long on the same tile before the warning (8 by default)");
         g.col(1).header("Bridges");
         onOff("Stop at gaps", "stopAtGaps", "Stop one tile before a bridge section that is missing or not finished");
         g.row().label("Slow at joins").dropdown("slowJoins", Autorun.JOINS, Autorun.JOIN_NAMES,
@@ -158,7 +160,7 @@ public final class AutorunLockWindow extends WWindow {
         });
         onOff("Stop on arrival", "stopOnArrival", "Autorun stops when you come onto the deed (or the tile)");
         onOff("Wrong-way warning", "warnWrongWay", "A text when autorun takes you the wrong way, for Go to or else Waypoint Beam's way. It never turns you");
-        onOff("Warning bell", "warnBell", "Ring a bell with the wrong-way text");
+        onOff("Warning bell", "warnBell", "Ring a bell with the wrong-way and stuck warnings");
 
         g.col(2).header("Where you are");
         g.row().liveColour(() -> mod().gps(), () -> GOLD);
@@ -195,7 +197,7 @@ public final class AutorunLockWindow extends WWindow {
     }
 
     // =========================================================================== settings
-    private static final String[] KEYS = {"maxSlope", "highwayRange", "slopeWay", "boatDepth", "wadeDepth", "goTo", "slowJoins", "waterMode"};
+    private static final String[] KEYS = {"maxSlope", "highwayRange", "slopeWay", "boatDepth", "wadeDepth", "goTo", "slowJoins", "waterMode", "whenStuck", "stuckSeconds"};
 
     private void load() {
         for (String k : KEYS) vals.put(k, mod().get(k));
@@ -226,7 +228,7 @@ public final class AutorunLockWindow extends WWindow {
     }
 
     private boolean applyFields() {
-        for (String key : new String[]{"maxSlope", "highwayRange", "boatDepth", "wadeDepth"}) {
+        for (String key : new String[]{"maxSlope", "highwayRange", "boatDepth", "wadeDepth", "stuckSeconds"}) {
             String t = box(key);
             if (t.equals(mod().get(key))) continue;
             String err = mod().set(key, t);

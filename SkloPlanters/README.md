@@ -1,4 +1,6 @@
-# Sklo Planters 0.1 (userpack)
+# Sklo Planters 0.1 (userpack): old beta copy
+
+> **Newer version on `main`: [Sklo Planters 0.2](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/SkloPlanters)**, with its own model for all 9 plants. Use that one.
 
 > **Beta, for testing.** This mod is on the `beta` branch so others can try it before it goes to `main`.
 > Bugs and remarks: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.

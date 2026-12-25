@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -152,24 +152,77 @@ public class Waypoints {
         Nav.waterCost = avoidWater ? 10f : 1f;
         Nav.avoidThorns = Boolean.parseBoolean(properties.getProperty("avoidThorns", "true").trim());
         bridgeWarnings = Boolean.parseBoolean(properties.getProperty("bridgeWarnings", "true").trim());
-        Map<String, String> folders = new java.util.HashMap<>();
-        for (String k : properties.stringPropertyNames()) {
-            if (k.startsWith("webMap.")) folders.put(k.substring(7).replace('_', ' '), properties.getProperty(k).trim());
-        }
-        WebMap.setOwnFolders(folders);
+        Nav.farSlopes = Boolean.parseBoolean(properties.getProperty("farSlopes", "true").trim());
+        String stop = properties.getProperty("deedStop", "token").trim().toLowerCase(Locale.ROOT);
+        deedStop = stop.equals("side") || stop.equals("highway") ? stop : "token";
+        WebStore.hours = Math.max(1f, Math.min(168f, parseFloat(properties, "webRecheckHours", 6f)));
+        folderUrls.clear();
+        folderUrls.putAll(perServer(properties, "webMap."));
         waterUrls.clear();
-        for (String k : properties.stringPropertyNames()) {
-            if (k.startsWith("waterMap.")) waterUrls.put(k.substring(9).replace('_', ' '), properties.getProperty(k).trim());
-        }
+        waterUrls.putAll(perServer(properties, "waterMap."));       // the name before mapImage
+        waterUrls.putAll(perServer(properties, "mapImage."));
         highwayUrls.clear();
-        for (String k : properties.stringPropertyNames()) {
-            if (k.startsWith("highways.")) highwayUrls.put(k.substring(9).replace('_', ' '), properties.getProperty(k).trim());
+        highwayUrls.putAll(perServer(properties, "highways."));
+        deedUrls.clear();
+        deedUrls.putAll(perServer(properties, "deeds."));
+        mapTypes.clear();
+        mapTypes.putAll(perServer(properties, "mapType."));
+        changedServers.clear();
+        tellWebMap();
+    }
+
+    // ---------------------------------------------------------------- each server's web map
+    private final Map<String, String> folderUrls = new java.util.HashMap<>(), deedUrls = new java.util.HashMap<>(), mapTypes = new java.util.HashMap<>();
+    private final java.util.Set<String> changedServers = new java.util.LinkedHashSet<>();     // servers whose map settings were changed: written by Save
+
+    /** the settings <start><Server_name>=value that are not empty, by server name */
+    private static Map<String, String> perServer(Properties p, String start) {
+        Map<String, String> m = new java.util.HashMap<>();
+        for (String k : p.stringPropertyNames())
+            if (k.startsWith(start) && !p.getProperty(k).trim().isEmpty()) m.put(k.substring(start.length()).replace('_', ' '), p.getProperty(k).trim());
+        return m;
+    }
+
+    private void tellWebMap() {
+        WebMap.setOwnFolders(folderUrls);
+        WebMap.setOwnDeeds(new java.util.HashMap<>(deedUrls));
+        Map<String, String> t = new java.util.HashMap<>();
+        for (Map.Entry<String, String> e : mapTypes.entrySet()) t.put(e.getKey(), e.getValue().toLowerCase(Locale.ROOT));
+        WebMap.setMapTypes(t);
+    }
+
+    private Map<String, String> serverSetting(String key) {
+        switch (key) {
+            case "webMap": return folderUrls;
+            case "deeds": return deedUrls;
+            case "mapImage": return waterUrls;
+            case "highways": return highwayUrls;
+            case "mapType": return mapTypes;
+            default: return null;
         }
-        Map<String, String> deeds = new java.util.HashMap<>();
-        for (String k : properties.stringPropertyNames()) {
-            if (k.startsWith("deeds.") && !properties.getProperty(k).trim().isEmpty()) deeds.put(k.substring(6).replace('_', ' '), properties.getProperty(k).trim());
-        }
-        WebMap.setOwnDeeds(deeds);
+    }
+
+    public String serverName() { return WebMap.server(); }
+
+    static final String[] SERVER_KEYS = {"webMap", "deeds", "mapImage", "mapType", "highways"};
+
+    /** a web map setting of the server you are on (webMap, deeds, mapImage, mapType or highways) */
+    private String setForServer(String key, String v) {
+        String server = WebMap.server();
+        if (server.isEmpty()) return key + " : not in a server yet";
+        v = v.replace('\\', '/');                                   // a properties file eats single backslashes
+        if (key.equals("mapType")) {
+            v = v.toLowerCase(Locale.ROOT);
+            if (v.equals("auto")) v = "";
+            if (!v.isEmpty() && !v.equals("full") && !v.equals("tiles")) return "mapType : not known (auto, full or tiles)";
+        } else if (!v.isEmpty() && v.matches(".*\\s.*") && !v.matches("[A-Za-z]:/.*|file:.*")) return key + " : no spaces in a web address";
+        Map<String, String> m = serverSetting(key);
+        if (v.equals(m.getOrDefault(server, ""))) return null;
+        if (v.isEmpty()) m.remove(server); else m.put(server, v);
+        changedServers.add(server);
+        tellWebMap();
+        reloadHighways();
+        return null;
     }
 
     private static float parseFloat(Properties properties, String key, float defaultValue) {
@@ -230,8 +283,7 @@ public class Waypoints {
             World world = ModClient.getWorld();
             if (world == null || world.getPlayer() == null || world.getPlayerLayer() < 0) return;
             float pxT = world.getPlayerPosX() / TILE_SIZE, pyT = world.getPlayerPosY() / TILE_SIZE;
-            float ox = world.getRenderOriginX(), oy = world.getRenderOriginY();
-            if (m.enabled && m.placed) m.label(queue, big, small, width, height, world, pxT, pyT, ox, oy, m.tileX, m.tileY, m.height, m.name, m.beam, m.colour);
+            if (m.enabled && m.placed) m.label(queue, big, small, width, height, world, pxT, pyT, m.tileX, m.tileY, m.height, m.name, m.beam, m.colour);
             String server = WebMap.server();
             java.util.List<Places.Place> all;
             synchronized (Places.class) { all = new ArrayList<>(Places.all); }
@@ -239,7 +291,7 @@ public class Waypoints {
                 if (!(p.favourite && p.beamOn) || p.effect == null) continue;
                 if (!p.server.isEmpty() && !server.isEmpty() && !p.server.equalsIgnoreCase(server)) continue;
                 if (m.enabled && m.placed && p.x == m.tileX && p.y == m.tileY) continue;   // the waypoint already has its name
-                m.label(queue, big, small, width, height, world, pxT, pyT, ox, oy, p.x, p.y, p.h, p.name, p.beam, p.colour);
+                m.label(queue, big, small, width, height, world, pxT, pyT, p.x, p.y, p.h, p.name, p.beam, p.colour);
             }
         } catch (Throwable t) {
             labelTiles = 0;
@@ -248,13 +300,13 @@ public class Waypoints {
     }
 
     private void label(Queue queue, com.wurmonline.client.renderer.gui.text.TextFont big, com.wurmonline.client.renderer.gui.text.TextFont small,
-                       int width, int height, World world, float pxT, float pyT, float ox, float oy,
+                       int width, int height, World world, float pxT, float pyT,
                        float tx, float ty, float h, String nm, String bm, String col) {
         float d = (float) Math.hypot(tx + 0.5f - pxT, ty + 0.5f - pyT);
         if (d > labelTiles || d < 1.5f) return;
         float gh = h < -999999f ? groundHeight(world, tx, ty) : h;
         if (gh < -299f) return;
-        float[] s = Labels.toScreen((tx + 0.5f) * TILE_SIZE, (ty + 0.5f) * TILE_SIZE, gh + 3f + d * 0.05f, ox, oy, width, height);
+        float[] s = Labels.toScreen((tx + 0.5f) * TILE_SIZE, (ty + 0.5f) * TILE_SIZE, gh + 3f + d * 0.05f, width, height);
         if (s == null) return;
         String title = nm == null || nm.isEmpty() ? "Tile " + (int) tx + ", " + (int) ty : nm;
         Labels.draw(queue, big, small, s[0], s[1], title, Math.round(d) + " tiles", colourOf(bm, col));
@@ -369,6 +421,23 @@ public class Waypoints {
                 writeToConsole(e == null ? status() + " (not saved yet)" + (l.size() > 1 ? "; " + (l.size() - 1) + " more deeds match" : "") : e);
                 return true;
             }
+            case "map": {
+                // waypoint map (what is used here) | waypoint map <webMap|deeds|mapImage|mapType|highways> [address]
+                String[] w = input.trim().split("\\s+", 4);
+                String at = WebMap.server();
+                String key = null;
+                if (w.length > 2) for (String k : SERVER_KEYS) if (k.equalsIgnoreCase(w[2])) key = k;
+                if (w.length > 2 && key == null) { writeToConsole("map : not known (webMap, deeds, mapImage, mapType or highways)"); return true; }
+                if (key != null) {
+                    String e = set(key, w.length > 3 ? w[3] : "");
+                    writeToConsole(e != null ? e : key + " for " + at + " : " + (get(key).isEmpty() ? "empty (found by itself)" : get(key)) + " (not saved yet)");
+                    return true;
+                }
+                StringBuilder b = new StringBuilder("map for " + at);
+                for (String k : SERVER_KEYS) b.append(" | ").append(k).append(" : ").append(get(k).isEmpty() ? "by itself" : get(k));
+                writeToConsole(b + " | " + highwayStatus());
+                return true;
+            }
             case "arrow":
                 if (placed) showArrow(); else writeToConsole("directionArrow : no waypoint yet");
                 return true;
@@ -429,6 +498,11 @@ public class Waypoints {
             case "replanTiles": return String.valueOf(replanTiles);
             case "arrowsAhead": return String.valueOf(arrowsAhead);
             case "arrowHeight": return number(DirectionArrow.routeHeight);
+            case "farSlopes": return String.valueOf(Nav.farSlopes);
+            case "deedStop": return deedStop;
+            case "webRecheckHours": return number(WebStore.hours);
+            case "webMap": case "deeds": case "mapImage": case "highways": return serverSetting(key).getOrDefault(WebMap.server(), "");
+            case "mapType": return serverSetting(key).getOrDefault(WebMap.server(), "auto");
             default: return "";
         }
     }
@@ -456,6 +530,19 @@ public class Waypoints {
                 return null;
             }
             case "avoidThorns": Nav.avoidThorns = Boolean.parseBoolean(v); route = null; return null;
+            case "farSlopes": Nav.farSlopes = Boolean.parseBoolean(v); route = null; return null;
+            case "deedStop":
+                if (!v.equals("token") && !v.equals("side") && !v.equals("highway")) return "deedStop : not known (token, side or highway)";
+                deedStop = v;
+                return null;
+            case "webRecheckHours": {
+                float f;
+                try { f = Float.parseFloat(v.replace(',', '.')); } catch (NumberFormatException e) { return "webRecheckHours : not a number of hours"; }
+                if (!(f >= 1f && f <= 168f)) return "webRecheckHours : 1 to 168 hours";
+                WebStore.hours = f;
+                return null;
+            }
+            case "webMap": case "deeds": case "mapImage": case "highways": case "mapType": return setForServer(key, v);
             case "bridgeWarnings": bridgeWarnings = Boolean.parseBoolean(v); return null;
             case "name": {
                 name = v;
@@ -536,6 +623,38 @@ public class Waypoints {
         movedSincePlan = 0;
     }
 
+    // where Go on a deed leads to: its token, the middle of its side nearest to you, or where a highway comes into it
+    static volatile String deedStop = "token";
+    static final String[] SIDES = {"north side", "east side", "south side", "west side"};
+
+    private static Places.Place stopAt(Places.Place deed) {
+        World world = ModClient.getWorld();
+        float px = deed.x, py = deed.y;
+        if (world != null && world.getPlayer() != null) { px = world.getPlayerPosX() / TILE_SIZE; py = world.getPlayerPosY() / TILE_SIZE; }
+        Highways h = "highway".equals(deedStop) ? Highways.loaded(WebMap.server()) : null;
+        int[] t = h == null ? null : h.into(deed.box, px, py);
+        String where = "highway";
+        if (t == null) { t = side(deed.box, px, py); where = SIDES[t[2]]; }
+        Places.Place p = new Places.Place();
+        p.name = deed.name + " (" + where + ")";
+        p.server = deed.server;
+        p.x = t[0];
+        p.y = t[1];
+        p.h = GROUND;
+        p.beam = deed.beam;
+        p.colour = deed.colour;
+        return p;
+    }
+
+    /** the middle of the side of {x0, y0, x1, y1} nearest to (x, y): {tile x, tile y, side} */
+    static int[] side(int[] b, float x, float y) {
+        int mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+        int[][] s = {{mx, b[1], 0}, {b[2], my, 1}, {mx, b[3], 2}, {b[0], my, 3}};
+        int[] best = s[0];
+        for (int[] k : s) if (Math.hypot(k[0] - x, k[1] - y) < Math.hypot(best[0] - x, best[1] - y)) best = k;
+        return best;
+    }
+
     /** Go on a remembered place: it becomes the waypoint (and the navigation's goal) */
     public String goTo(Places.Place p) {
         String server = WebMap.server();
@@ -543,7 +662,8 @@ public class Waypoints {
             return "place : " + p.name + " is on " + p.server + ", you are on " + server;
         if (p.deed) {   // a deed from the web map: your own name for that tile, if you gave it one, stays
             Places.Place mine = Places.find(p.server, p.x, p.y);
-            if (mine != null) p = mine;
+            if (!"token".equals(deedStop) && p.box != null) p = stopAt(p);
+            else if (mine != null) p = mine;
         }
         tileX = p.x;
         tileY = p.y;
@@ -823,6 +943,7 @@ public class Waypoints {
         }
         String server = WebMap.server();
         if (!server.equals(lastServer)) { lastServer = server; placeBeamsDirty = true; route = null; }
+        if (WebStore.due()) refreshWebMap(false);
         if ((navigate && avoidDeeds) || wantDeeds) WebMap.keepDeeds(server);
         if (placeBeamsDirty) refreshPlaceBeams(world);
         if (++groundTicks % 40 == 0) {
@@ -889,7 +1010,7 @@ public class Waypoints {
         travel = now;
         boolean boat = now.kind == Travel.BOAT;
         Highways hw = useHighways ? Highways.forServer(server, highwayUrls.get(server), waterUrls.get(server), world.getWorldSize()) : null;
-        WaterMap wm = avoidWater || boat ? WaterMap.forServer(server, waterUrls.get(server), world.getWorldSize()) : null;
+        WaterMap wm = avoidWater || boat || Nav.farSlopes ? WaterMap.forServer(server, waterUrls.get(server), world.getWorldSize()) : null;
         Nav.Route r = route;
         if (r != null) {
             // the route tile nearest you, looked for a little behind and ahead of the last one
@@ -903,12 +1024,13 @@ public class Waypoints {
             if (bd > 12f * 12f) movedSincePlan = replanTiles;   // well off the route: plan again
             bridgeAhead(r, best);
         }
-        boolean hwArrived = (hw != null && !plannedWithHighways && useHighways) || (wm != null && !plannedWithWater);
+        boolean hwArrived = (hw != null && !plannedWithHighways && useHighways) || (wm != null && !plannedWithWater)
+                || (Nav.farSlopes && !boat && !plannedWithSlopes && SlopeMap.forServer(server) != null);
         boolean due = r == null || movedSincePlan >= replanTiles || hwArrived;
         if (due && !planning && System.currentTimeMillis() - lastPlanAt > 1500) startPlan(world, hw, wm, (int) px, (int) py);
     }
 
-    private boolean plannedWithWater;
+    private boolean plannedWithWater, plannedWithSlopes;
 
     // ---------------------------------------------------------------- bridge warnings
     private volatile Bridges lastBridges;
@@ -982,12 +1104,14 @@ public class Waypoints {
         final boolean withHw = useHighways;
         final Travel by = travel;
         final Nav.Route old = landRoute;
+        final SlopeMap slopes = SlopeMap.forServer(WebMap.server());
+        plannedWithSlopes = slopes != null;
         Thread t = new Thread(() -> {
             try {
                 long t0 = System.currentTimeMillis();
                 Nav.Fences fences = st == null ? null : Nav.Fences.of(st);
                 if (fences != null) fenceNote = "fences : " + fences.fences + " near you, " + fences.gates + " gates";
-                Nav.Route r = Nav.plan(world, sx, sy, tx, ty, hw, withHw, fences, wm, br, by, old);
+                Nav.Route r = Nav.plan(world, sx, sy, tx, ty, hw, withHw, fences, wm, br, by, old, slopes);
                 if (!by.same(travel)) return;   // got on or off meanwhile: the next plan is for that
                 if (br != null) bridgeNote = "bridges : " + br.finishedCount() + " of " + br.count() + " near you finished"
                         + (Nav.lastBroken > 0 ? ", " + Nav.lastBroken + " highway bridge piece" + (Nav.lastBroken == 1 ? "" : "s") + " broken or unbuilt (gone around)" : "");
@@ -1008,6 +1132,15 @@ public class Waypoints {
 
     public void replanNow() { route = null; movedSincePlan = replanTiles; lastPlanAt = 0; }
 
+    /** the web map again: every webRecheckHours by itself (only what is older), or all of it (force: the Refresh button) */
+    public void refreshWebMap(boolean force) {
+        WebStore.again(force);
+        Highways.recheck();
+        WaterMap.recheck();
+        WebMap.recheck();
+        wantDeeds = wantDeeds || force;
+    }
+
     public void reloadHighways() { Highways.reload(); WaterMap.reload(); WebMap.reload(); route = null; plannedWithHighways = false; plannedWithWater = false; }
 
     /** "Route : 340 tiles, 280 on highways; next plan in 12 tiles" */
@@ -1023,7 +1156,9 @@ public class Waypoints {
     }
 
     public String highwayStatus() {
-        return (avoidDeeds ? WebMap.deedStatus() + ". " : "") + Highways.status() + ". " + (avoidWater || travel.kind == Travel.BOAT ? WaterMap.status() : "water : not avoided") + ". "
+        return (WebStore.status().isEmpty() ? "" : WebStore.status() + ". ") + (avoidDeeds ? WebMap.deedStatus() + ". " : "") + Highways.status() + ". " + (avoidWater || travel.kind == Travel.BOAT ? WaterMap.status() : "water : not avoided") + ". "
+                + (Nav.farSlopes && !SlopeMap.status().isEmpty() ? SlopeMap.status() + ". " : "")
+                + (Nav.farSlopes && SlopeMap.status().isEmpty() && GameLand.points() > 0 ? "land far away : the game's own distant view (" + GameLand.points() + " heights). " : "")
                 + (avoidFences ? (fenceNote.isEmpty() ? "fences : read when the way is planned" : fenceNote) : "fences : not avoided")
                 + (bridgeNote.isEmpty() ? "" : "; " + bridgeNote);
     }
@@ -1054,7 +1189,7 @@ public class Waypoints {
 
     // ============================================================================ the file
     private static final String[] KEYS = {"enabled", "showByDefault", "beam", "colour", "x", "y", "h", "name", "directionArrow", "arrowSeconds",
-            "navigate", "travelBy", "useHighways", "avoidDeeds", "avoidFences", "avoidWater", "avoidThorns", "bridgeWarnings", "maxSlope", "highwayCost", "replanTiles", "arrowsAhead", "arrowHeight", "labelTiles"};
+            "navigate", "travelBy", "useHighways", "avoidDeeds", "avoidFences", "avoidWater", "avoidThorns", "bridgeWarnings", "maxSlope", "highwayCost", "replanTiles", "arrowsAhead", "arrowHeight", "labelTiles", "farSlopes", "deedStop", "webRecheckHours"};
 
     private static Path file() {
         Path p = Paths.get("mods", "WaypointBeam.properties");
@@ -1081,9 +1216,22 @@ public class Waypoints {
                 }
                 if (!found) lines.add(e.getKey() + "=" + e.getValue());
             }
+            for (String server : changedServers) {
+                String end = "." + server.replace(' ', '_');
+                lines.removeIf(l -> l.matches("\\s*waterMap" + Pattern.quote(end) + "\\s*[=:].*"));     // mapImage since 2.4
+                for (String k : SERVER_KEYS) {
+                    String v = serverSetting(k).getOrDefault(server, "");
+                    int at = -1;
+                    for (int i = 0; i < lines.size(); i++) if (lines.get(i).matches("\\s*" + k + Pattern.quote(end) + "\\s*[=:].*")) { if (at < 0) at = i; else lines.remove(i--); }
+                    if (v.isEmpty()) { if (at >= 0) lines.remove(at); }
+                    else if (at >= 0) lines.set(at, k + end + "=" + v);
+                    else lines.add(k + end + "=" + v);
+                }
+            }
             Path tmp = Paths.get(f + ".part");
             Files.write(tmp, String.join("\r\n", lines).concat("\r\n").getBytes(StandardCharsets.UTF_8));
             Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            changedServers.clear();
             return "Saved in mods/" + f.getFileName();
         } catch (Exception e) {
             return "Could not save mods/" + f.getFileName() + " : " + e.getMessage();

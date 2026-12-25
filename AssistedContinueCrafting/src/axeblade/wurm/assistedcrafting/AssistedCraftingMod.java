@@ -35,7 +35,7 @@ import com.wurmonline.client.renderer.gui.HeadsUpDisplay;
  */
 public class AssistedCraftingMod implements WurmClientMod, Initable, Configurable, ConsoleListener {
 
-	static final String VERSION = "1.4.0";
+	static final String VERSION = "1.4.1";
 	static final String NAME = "Assisted Continue Crafting ( V#: " + VERSION + " )";
 	private static final Logger logger = Logger.getLogger(AssistedCraftingMod.class.getName());
 

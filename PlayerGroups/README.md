@@ -1,0 +1,15 @@
+# Player Groups 1.4
+
+> **Beta, for testing.** This mod is on the `beta` branch so others can try it before it goes to `main`.
+> Bugs and remarks: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
+
+Client mod for Wurm Unlimited: shows players' mains and alts in matching colours in chat, player lists and server windows, with rank tags for staff and [TP] tags for trusted players. Your lists stay on your own computer.
+
+Full description: [playergroups-README.txt](playergroups-README.txt). Settings: [mods/playergroups.properties](mods/playergroups.properties).
+Example list: [mods/playergroups/groups-example.txt](mods/playergroups/groups-example.txt). Credits: [CREDITS.txt](CREDITS.txt).
+
+**Download (beta):** [downloads/PlayerGroups-1.4-beta.zip](../downloads/PlayerGroups-1.4-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+All in one zip: [downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip](../downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) (BML Style, Sermon Style and Player Groups).
+Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher). Needs [BML Style](../BmlStyle) as well.
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

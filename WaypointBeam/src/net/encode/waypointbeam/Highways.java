@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -41,6 +41,7 @@ final class Highways {
 
     private static final Map<String, Highways> cache = new HashMap<>();
     private static final Set<String> loading = new HashSet<>();
+    private static final Set<String> old = new HashSet<>();       // loaded, to be read again: used until the new ones are there
     private static volatile String status = "no highways loaded yet";
 
     static String status() { return status; }
@@ -145,14 +146,13 @@ final class Highways {
     static Highways forServer(String server, String overrideUrl, String mapUrl, int worldSize) {
         if (server == null || server.isEmpty()) { status = "highways : server not known yet "; return null; }
         synchronized (cache) {
-            if (cache.containsKey(server)) return cache.get(server);
-            if (loading.contains(server)) return null;
+            if (loading.contains(server)) return cache.get(server);
+            if (cache.containsKey(server) && !old.contains(server)) return cache.get(server);
             loading.add(server);
         }
         String url = overrideUrl;
         if ((url == null || url.isEmpty()) && WebMap.folder(server) == null && server.contains("Infinity")) {
-            synchronized (cache) { loading.remove(server); }   // still finding Infinity's folder
-            return null;
+            synchronized (cache) { loading.remove(server); return cache.get(server); }   // still finding Infinity's folder
         }
         if ((url == null || url.isEmpty()) && WebMap.folder(server) == null && (mapUrl == null || mapUrl.isEmpty())) {
             status = "highways : no highways.json known for " + server + " (add webMap." + server.replace(' ', '_') + "=https://.../unlimited/<n>/ to WaypointBeam.properties)";
@@ -167,7 +167,8 @@ final class Highways {
             String why = null;
             if (!"map".equalsIgnoreCase(own)) {
                 try {
-                    address = WebMap.locate(server, own, WebMap.HIGHWAY_FILES);
+                    address = own != null && (own.contains("{x}") || own.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(png|jpe?g|gif|bmp)$")) ? null : WebMap.locate(server, own, WebMap.HIGHWAY_FILES);
+                    if (address == null && own != null && !own.isEmpty()) throw new Exception("a picture");
                     if (address == null) throw new Exception("no web map known");
                     List<int[]> segs = parse(download(address));
                     if (segs.isEmpty()) throw new Exception("no highways in " + address);
@@ -178,6 +179,26 @@ final class Highways {
                 } catch (Throwable e) {
                     why = e.getMessage();
                     Waypoints.logger.info("highways " + address + " : " + e + " (roads are read from the map picture instead)");
+                }
+            }
+            if (h == null && !"map".equalsIgnoreCase(own)) {
+                // the highways drawn in red on a second picture of the map (bdew's map viewer)
+                try {
+                    java.awt.image.BufferedImage flat = WebMap.picture(server, mapUrl, worldSize);
+                    String at = "a picture".equals(why) ? Tiles.template(own, "auto") : String.valueOf(WebMap.pictureAddress(server)).replace("sections-flat", "sections-roads");
+                    if ("a picture".equals(why) || at.contains("sections-roads")) {
+                        status = "highways : reading the Road picture of the map for " + server;
+                        java.awt.image.BufferedImage red = at.contains("{x}") ? net.encode.waypointbeam.Tiles.stitch(at, worldSize) : javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(WebMap.bytes(at)));
+                        List<int[]> segs = MarkedRoads.pieces(flat, red, worldSize);
+                        if (!segs.isEmpty()) {
+                            h = new Highways(server, segs);
+                            int tn = 0, br = 0;
+                            for (int[] s : segs) if (s[4] == Tolerant.TUNNEL) tn++; else if (s[4] == Tolerant.BRIDGE) br++;
+                            status = "highways : " + segs.size() + " pieces read off the Road picture for " + server + " (" + tn + " in tunnels, " + br + " on bridges)";
+                        }
+                    }
+                } catch (Throwable e) {
+                    Waypoints.logger.info("highways from the Road picture for " + server + " : " + e);
                 }
             }
             if (h == null) {
@@ -195,15 +216,39 @@ final class Highways {
                     Waypoints.logger.warning("highways for " + server + " : " + e);
                 }
             }
-            synchronized (cache) { cache.put(server, h); loading.remove(server); }
+            synchronized (cache) { if (h != null || !old.contains(server)) cache.put(server, h); old.remove(server); loading.remove(server); }
         }, "waypointbeam-highways");
         t.setDaemon(true);
         t.start();
-        return null;
+        synchronized (cache) { return cache.get(server); }
+    }
+
+    static Highways loaded(String server) { synchronized (cache) { return cache.get(server); } }
+
+    /**
+     * where a highway comes into a deed {x0, y0, x1, y1}: of the road, canal and bridge tiles on its border the one
+     * nearest to (x, y); if none crosses it, the nearest one to the deed within 10 tiles of it; or null
+     */
+    int[] into(int[] box, float x, float y) {
+        int[] best = null;
+        double least = Double.MAX_VALUE;
+        for (int out = 0; out <= 10 && best == null; out++) {
+            int x0 = box[0] - out, y0 = box[1] - out, x1 = box[2] + out, y1 = box[3] + out;
+            for (int ty = y0; ty <= y1; ty++) for (int tx = x0; tx <= x1; tx += ty == y0 || ty == y1 || x1 == x0 ? 1 : x1 - x0) {
+                long k = key(tx, ty);
+                if (!tiles.contains(k) && !bridgeTiles.contains(k)) continue;
+                double d = Math.hypot(tx - x, ty - y);
+                if (d < least) { least = d; best = new int[]{tx, ty}; }
+            }
+        }
+        return best;
     }
 
     /** forget the loaded highways (Reload in the window) */
-    static void reload() { synchronized (cache) { cache.clear(); } status = "highways : reloading"; }
+    static void reload() { synchronized (cache) { cache.clear(); old.clear(); } status = "highways : reloading"; }
+
+    /** read them again, keeping the loaded ones until then */
+    static void recheck() { synchronized (cache) { cache.values().removeIf(java.util.Objects::isNull); old.addAll(cache.keySet()); } }
 
     /** road pieces from a highways file, whatever its maker's style (see Tolerant) */
     static List<int[]> parse(String text) { return Tolerant.highways(text); }

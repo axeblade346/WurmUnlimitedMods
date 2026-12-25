@@ -1,0 +1,4 @@
+BML Style 1.6.1
+Made by Axeblade (axeblade346 on the Sklotopolis forums), 19 to 25 December 2026.
+Grew out of Sermon Style 0.1 to 0.3. The button look comes from Axeblade's Live map options window 1.1.1.
+Works with SkloGraphics' emoji pictures; no SkloGraphics code is included.

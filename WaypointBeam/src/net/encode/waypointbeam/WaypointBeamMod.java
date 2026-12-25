@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -26,7 +26,7 @@ import java.util.logging.Logger;
 
 /**
  * Waypoint Beam: a pillar of light on a tile of your choice, seen from far away.
- * Original mod by Meredit (Locath on Discord, Delulu on Sklotopolis Infinity 6). 2.0 to 2.3 by Axeblade.
+ * Original mod by Meredit (Locath on Discord, Delulu on Sklotopolis Infinity 6). 2.0 to 2.4 by Axeblade.
  *
  * This class is what the mod loader makes at start-up. It must not touch any of the game's own classes
  * (not even as a field type): a game class loaded this early is frozen, so no mod can change it in preInit
@@ -126,6 +126,6 @@ public class WaypointBeamMod implements WurmClientMod, Configurable, PreInitable
 
     @Override
     public String getVersion() {
-        return "2.3";
+        return "2.5.2";
     }
 }

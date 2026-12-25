@@ -3,7 +3,7 @@
  *
  * Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis Infinity 6.
  * Meredit wrote the original Waypoint Beam 1.0 (the waypoint console command and the beam on a tile).
- * Version 2.0 to 2.3 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
+ * Version 2.0 to 2.4 changes by Axeblade (axeblade346 on the Sklotopolis forums): the options window,
  * the Altar of Three / Bone Altar / custom colour beams, the direction arrow, navigation and saved places.
  */
 package net.encode.waypointbeam;
@@ -37,6 +37,7 @@ final class Nav {
     static volatile boolean avoidFences = true;    // fences and walls block; gates you may open and open ones do not
     static volatile float waterCost = 10f;         // a deep or unknown water tile costs this many land tiles (1 = ignore water)
     static volatile float shallowCost = 2.5f;      // a tile under less than a metre of water
+    static volatile boolean farSlopes = true;      // steep land far away, read off the web map's shading, costs more
     static volatile boolean avoidThorns = true;    // thorn bushes hurt: the way goes around them (near you)
 
     /**
@@ -112,12 +113,20 @@ final class Nav {
     private Nav() { }
 
     /** plans a route; called on a background thread */
-    static Route plan(World world, int sx, int sy, int tx, int ty, Highways hw, boolean useHighways, Fences fences, WaterMap water, Bridges bridges, Travel travel, Route old) {
+    static Route plan(World world, int sx, int sy, int tx, int ty, Highways hw, boolean useHighways, Fences fences, WaterMap water, Bridges bridges, Travel travel, Route old, SlopeMap slopes) {
         int playerX = (int) (world.getPlayerPosX() / 4f), playerY = (int) (world.getPlayerPosY() / 4f);
         if (travel.kind == Travel.BOAT)
             return BoatNav.plan(world.getNearTerrainBuffer(), world.getWorldSize(), playerX, playerY, sx, sy, tx, ty, water, hw, travel.maxGround, old);
         Land land = new Land(world.getNearTerrainBuffer(), hw, playerX, playerY, fences, water);
         land.swims = travel.kind == Travel.BOTH;
+        if (farSlopes) land.slopes = slopes;
+        land.worldSize = world.getWorldSize();
+        if (farSlopes) {
+            final com.wurmonline.client.game.NearTerrainDataBuffer nb = world.getNearTerrainBuffer();
+            final com.wurmonline.client.game.DistantTerrainDataBuffer db = world.getDistantTerrainBuffer();
+            land.game = GameLand.of(WebMap.server(), land.worldSize, nb == null ? null : nb::getHeight, db == null ? null : db::getHeight, playerX, playerY, heightRadius);
+        }
+        if (old != null && !old.boat && !old.cave && old.length() > 1 && old.x[old.length() - 1] == tx && old.y[old.length() - 1] == ty) land.keep(old.x, old.y);
         land.bridges = bridges;
         land.playerH = world.getPlayerPosH();
         List<int[]> legs = new ArrayList<>();   // {x0, y0, x1, y1, highway 1/0}
@@ -133,8 +142,21 @@ final class Nav {
                 Highways.line(leg[0], leg[1], leg[2], leg[3], (x, y) -> { rx.add(x); ry.add(y); rl.add(lay); rh.add(1); });
             } else {
                 int[][] p = land.walk(leg[0], leg[1], leg[2], leg[3]);
+                if (p == null) p = land.longWalk(leg[0], leg[1], leg[2], leg[3]);   // a wider way round
                 if (p == null) {
-                    note = "no way found under the slope limit near you; showing the straight way";
+                    // shut in by steep land (a river bank, a terrace): the least steep way out, still around fences and thorns
+                    land.steepOk = true;
+                    p = land.walk(leg[0], leg[1], leg[2], leg[3]);
+                    land.steepOk = false;
+                    if (p != null) {
+                        int steep = 0;
+                        float worst = 0f;
+                        for (int[] t : p) { float s = t[2] == 1 ? 0f : land.slope(t[0], t[1]); if (s > maxSlope && land.waterDepth(t[0], t[1]) <= 1f) { steep++; worst = Math.max(worst, s); } }
+                        note = "no way under the slope limit near you; taking the easiest one" + (steep > 0 ? " (" + steep + " steep tiles, the steepest " + Math.round(worst) + ")" : "");
+                    }
+                }
+                if (p == null) {
+                    note = "no way found near you (fences, thorns or walls all around); showing the straight way";
                     Highways.line(leg[0], leg[1], leg[2], leg[3], (x, y) -> { rx.add(x); ry.add(y); rl.add(0); rh.add(hw != null && hw.isHighway(x, y) ? 1 : 0); });
                 } else {
                     for (int[] t : p) { rx.add(t[0]); ry.add(t[1]); rl.add(t[2] == 1 ? 2 : 0); rh.add(hw != null && (t[2] == 1 ? hw.bridgeTiles.contains(Highways.key(t[0], t[1])) : hw.isHighway(t[0], t[1])) ? 1 : 0); }
@@ -297,12 +319,14 @@ final class Nav {
     private static double walkCost(int x0, int y0, int x1, int y1, Land land) {
         double d = Math.hypot(x1 - x0, y1 - y0);
         final boolean wet = waterCost > 1f && land.water != null && !land.swims;
-        if ((deedCost > 1f || wet) && d < 1500) {
+        final boolean hills = land.slopes != null || land.game != null;
+        if ((deedCost > 1f || wet || hills) && (d < 1500 || hills)) {
             double[] extra = {0};
             final boolean deedsToo = d < 400;
             Highways.line(x0, y0, x1, y1, (x, y) -> {
                 if (deedCost > 1f && deedsToo && WebMap.deed(x, y) == 1) extra[0] += deedCost - 1f;
                 if (wet && land.water.isWater(x, y)) extra[0] += waterCost - 1f;
+                else if (hills) extra[0] += land.steep(x, y) - 1f;
             });
             d += extra[0] * 0.5;   // half: the walk can usually go around
         }
@@ -411,6 +435,10 @@ final class Nav {
         final WaterMap water;
         Bridges bridges;          // finished bridges near you (null = none known)
         float playerH = Float.NaN;
+        GameLand game;            // the distant land the game draws, and the tiles you came past (null = none)
+        SlopeMap slopes;          // the whole map's slopes read off its shading (null = none)
+        int worldSize;
+        boolean steepOk;          // no way under the slope limit: steep tiles near you are allowed, the steeper the dearer
         boolean swims;            // on a crocodile: water is as good as land, and what is under water is no slope
 
         Land(NearTerrainDataBuffer buf, Highways hw, int px, int py, Fences fences, WaterMap water) {
@@ -429,7 +457,9 @@ final class Nav {
                 float avg = (a + b + c + d) / 4f;
                 return avg < 0f ? -avg : 0f;
             }
-            return water != null && water.isWater(x, y) ? -1f : 0f;
+            if (game != null && game.wasSeen(x, y)) return game.seenWater(x, y);
+            if (water != null) return water.isWater(x, y) ? -1f : 0f;
+            return game != null && game.farHeight(x, y) < -1.5f ? -1f : 0f;
         }
 
         boolean known(int x, int y) { return Math.abs(x - px) < heightRadius && Math.abs(y - py) < heightRadius; }
@@ -443,14 +473,31 @@ final class Nav {
             return m * 10f;
         }
 
+        /** how many tiles a tile far away counts as because it is steep, from the web map: no wall, as the map is an estimate */
+        float steep(int x, int y) {
+            if (buf != null && known(x, y)) return 1f;
+            if (game != null && game.wasSeen(x, y)) {              // seen on the way: no guess
+                float s = swims && game.seenWater(x, y) > 0f ? 0f : game.seenSlope(x, y);
+                return s <= maxSlope ? 1f : WALL;
+            }
+            // the distant land is an average over 16 tiles: where that is half the limit there are steeper tiles in it
+            float s = slopes != null ? slopes.slope(x, y) : game != null ? game.farSlope(x, y) * FAR_STEEPER : 0f;
+            float over = s / maxSlope - 0.8f;
+            return over <= 0f ? 1f : Math.min(12f, 1f + over * 9f);
+        }
+
         double cost(int x, int y) {
             if (hw != null && hw.isHighway(x, y)) return highwayCost;
-            double c = 1.0;
+            double c = steep(x, y);
             if (waterCost > 1f && !swims) {
                 float w = waterDepth(x, y);
-                if (w < 0f || w > 1f) c = waterCost; else if (w > 0.05f) c = shallowCost;
+                if (w < 0f || w > 1f) c = waterCost; else if (w > 0.05f) c = Math.max(c, shallowCost);
             }
             if (deedCost > 1f && WebMap.deed(x, y) == 1) c = Math.max(c, deedCost);
+            if (steepOk) {
+                float s = slope(x, y);
+                if (s > maxSlope && waterDepth(x, y) <= 1f) { float over = s / maxSlope - 1f; c += Math.min(800f, 15f + over * 20f + over * over * 15f); }   // in deep water you swim over it
+            }
             return c;
         }
 
@@ -463,25 +510,43 @@ final class Nav {
          */
         int[][] walk(int x0, int y0, int x1, int y1) {
             if (x0 == x1 && y0 == y1) return new int[][]{{x0, y0, 0}};
-            int margin = 40;
+            double far = Math.hypot(x1 - x0, y1 - y0);
+            return far > 400 ? longWalk(x0, y0, x1, y1) : tiles(x0, y0, x1, y1);
+        }
+
+        /** tile by tile, for a way of a few hundred tiles (longWalk uses it for its parts) */
+        private int[][] tiles(int x0, int y0, int x1, int y1) {
+            if (x0 == x1 && y0 == y1) return new int[][]{{x0, y0, 0}};
+            double far = Math.hypot(x1 - x0, y1 - y0);
+            int margin = slopes == null && water == null && game == null ? 40 : Math.max(40, (int) (far / 3));
             int minX = Math.min(x0, x1) - margin, minY = Math.min(y0, y1) - margin;
             int w = Math.abs(x1 - x0) + 2 * margin + 1, h = Math.abs(y1 - y0) + 2 * margin + 1;
-            if ((long) w * h > 900_000L) {
-                // too far for a full search: search the part near you, then go straight
-                double len = Math.hypot(x1 - x0, y1 - y0);
-                int mx = (int) Math.round(x0 + (x1 - x0) * 300 / len), my = (int) Math.round(y0 + (y1 - y0) * 300 / len);
-                int[][] near = walk(x0, y0, mx, my);
-                if (near == null) return null;
-                List<int[]> out = new ArrayList<>(Arrays.asList(near));
-                Highways.line(mx, my, x1, y1, (x, y) -> { int[] last = out.get(out.size() - 1); if (last[0] != x || last[1] != y) out.add(new int[]{x, y, 0}); });
+            Search s = search(minX, minY, w, h, x0, y0, x1, y1, true);
+            return s == null || s.reached < 0 ? null : s.way(s.reached);
+        }
+
+        private static final class Search {
+            final int minX, minY, w, h;
+            final float[] g;            // cost to each state (MAX_VALUE = not reached)
+            final int[] from;
+            int reached = -1;
+            Search(int minX, int minY, int w, int h, float[] g, int[] from) { this.minX = minX; this.minY = minY; this.w = w; this.h = h; this.g = g; this.from = from; }
+            int[][] way(int state) {
+                List<int[]> out = new ArrayList<>();
+                for (int v = state; v != -1; v = from[v]) { int c = v >> 1; out.add(new int[]{c % w + minX, c / w + minY, v & 1}); }
+                java.util.Collections.reverse(out);
                 return out.toArray(new int[0][]);
             }
+        }
+
+        /** A* to (x1, y1), or with toGoal false the cost to everything in the box */
+        private Search search(int minX, int minY, int w, int h, int x0, int y0, int x1, int y1, boolean toGoal) {
             int cells = w * h, size = cells * 2;            // state = cell * 2 + (on a deck 1 / ground 0)
             float[] g = new float[size];
             Arrays.fill(g, Float.MAX_VALUE);
             int[] from = new int[size];
             byte[] state = new byte[size];   // 0 new, 1 open, 2 done, 3 blocked (checked)
-            int startCell = (x0 - minX) + (y0 - minY) * w, goalCell = (x1 - minX) + (y1 - minY) * w;
+            int startCell = (x0 - minX) + (y0 - minY) * w, goalCell = toGoal ? (x1 - minX) + (y1 - minY) * w : -1;
             int start = startCell * 2;
             Bridges.Part here = bridges == null ? null : bridges.deck(x0, y0);
             if (here != null && !Float.isNaN(playerH) && !Float.isNaN(here.height) && Math.abs(playerH - here.height) < 1.5f
@@ -489,7 +554,7 @@ final class Nav {
             PriorityQueue<float[]> open = new PriorityQueue<>((a, b) -> Float.compare(a[0], b[0]));
             g[start] = 0;
             from[start] = -1;
-            open.add(new float[]{heur(x0, y0, x1, y1), start});
+            open.add(new float[]{toGoal ? heur(x0, y0, x1, y1) : 0f, start});
             int[] dx = {1, -1, 0, 0, 1, 1, -1, -1}, dy = {0, 0, 1, -1, 1, -1, 1, -1};
             int steps = 0, reached = -1;
             while (!open.isEmpty()) {
@@ -544,15 +609,161 @@ final class Nav {
                             g[v] = ng;
                             from[v] = u;
                             state[v] = 1;
-                            open.add(new float[]{ng + heur(wx, wy, x1, y1), v});
+                            open.add(new float[]{toGoal ? ng + heur(wx, wy, x1, y1) : ng, v});
                         }
                     }
                 }
             }
-            if (reached < 0) return null;
+            Search r = new Search(minX, minY, w, h, g, from);
+            r.reached = reached;
+            return r;
+        }
+
+        static float FAR_STEEPER = 2f;
+        private static final int CELL = 4;
+        private static final float KEEP = 0.86f;
+        private static final float WALL = 300f;    // what a tile that is known to be too steep counts as in the rough plan
+
+        /**
+         * a long way over the land: first looked for over the whole map in squares of 4 x 4 tiles (around water, mountains
+         * and deeds as the web map shows them), then tile by tile from one point of that way to the next
+         */
+        int[][] longWalk(int x0, int y0, int x1, int y1) {
+            int size = worldSize > 0 ? worldSize : Math.max(Math.max(x0, x1), Math.max(y0, y1)) + 400;
+            int n = size / CELL + 1;
+            float[] g = new float[n * n], own = new float[n * n];
+            int[] from = new int[n * n];
+            boolean[] shut = new boolean[n * n];
+            Arrays.fill(g, Float.MAX_VALUE);
+            int s = y0 / CELL * n + x0 / CELL, t = y1 / CELL * n + x1 / CELL;
+            int tx = x1 / CELL, ty = y1 / CELL;
+            float least = (hw != null ? Math.min(1f, highwayCost) : 1f) * (kept != null ? KEEP : 1f);
+            PriorityQueue<float[]> open = new PriorityQueue<>((a, b) -> Float.compare(a[0], b[0]));
+            // the land near you is known tile by tile: the exact cost from you to its edge, and the rough plan goes on from there
+            Search near = null;
+            int[] edge = null;                                      // square -> the state on the edge it is entered from
+            final int rim = heightRadius - 2;
+            if (buf != null && rim > 30 && Math.abs(x0 - px) < rim - 10 && Math.abs(y0 - py) < rim - 10) {
+                int bx0 = Math.max(0, px - rim), by0 = Math.max(0, py - rim), bx1 = Math.min(size - 1, px + rim), by1 = Math.min(size - 1, py + rim);
+                near = search(bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1, x0, y0, 0, 0, false);
+                if (near == null) return null;
+                if (x1 >= bx0 && x1 <= bx1 && y1 >= by0 && y1 <= by1) {
+                    int st = ((y1 - by0) * near.w + x1 - bx0) * 2;
+                    if (near.g[st] < Float.MAX_VALUE) return near.way(st);
+                    // close by, and steep land all around it: no use walking off to look for a way in from further out
+                    if (Math.abs(x1 - px) <= rim / 2 && Math.abs(y1 - py) <= rim / 2) return null;
+                }
+                edge = new int[n * n];
+                Arrays.fill(edge, -1);
+                for (int st = 0; st < near.g.length; st += 2) {
+                    if (near.g[st] == Float.MAX_VALUE) continue;
+                    int x = st / 2 % near.w + bx0, y = st / 2 / near.w + by0, c = y / CELL * n + x / CELL;
+                    if (Math.max(Math.abs(x - px), Math.abs(y - py)) < rim - CELL) { shut[c] = true; continue; }   // inside: done
+                    if (x / CELL * CELL + CELL / 2 - px < rim - CELL && px - x / CELL * CELL < rim - CELL && y / CELL * CELL + CELL / 2 - py < rim - CELL && py - y / CELL * CELL < rim - CELL) continue;
+                    float ng = near.g[st] / CELL;
+                    if (ng < g[c]) { g[c] = ng; edge[c] = st; }
+                }
+                boolean any = false;
+                for (int c = 0; c < edge.length; c++) if (edge[c] >= 0) {
+                    shut[c] = false;
+                    from[c] = -1;
+                    any = true;
+                    open.add(new float[]{g[c] + least * (float) Math.hypot(tx - c % n, ty - c / n), c});
+                }
+                if (!any) return null;                              // shut in
+            } else {
+                g[s] = 0;
+                from[s] = -1;
+                open.add(new float[]{0, s});
+            }
+            int[] dx = {1, -1, 0, 0, 1, 1, -1, -1}, dy = {0, 0, 1, -1, 1, -1, 1, -1};
+            while (!open.isEmpty()) {
+                int u = (int) open.poll()[1];
+                if (shut[u]) continue;
+                shut[u] = true;
+                if (u == t) break;
+                int ux = u % n, uy = u / n;
+                for (int k = 0; k < 8; k++) {
+                    int vx = ux + dx[k], vy = uy + dy[k];
+                    if (vx < 0 || vy < 0 || vx >= n || vy >= n) continue;
+                    int v = vy * n + vx;
+                    if (shut[v]) continue;
+                    if (own[v] == 0f) own[v] = square(vx * CELL, vy * CELL);
+                    float ng = g[u] + (own[u] == 0f ? own[v] : (own[u] + own[v]) / 2f) * (k >= 4 ? 1.4142f : 1f);
+                    if (ng < g[v]) { g[v] = ng; from[v] = u; open.add(new float[]{ng + least * (float) Math.hypot(tx - vx, ty - vy), v}); }
+                }
+            }
+            if (!shut[t]) return null;
+            IntList way = new IntList();
+            for (int v = t; v != -1; v = from[v]) way.add(v);      // from the goal back to the start
+            int step = 160 / CELL;                                  // the first point lies beyond the land the game knows
             List<int[]> out = new ArrayList<>();
-            for (int v = reached; v != -1; v = from[v]) { int c = v >> 1; out.add(0, new int[]{c % w + minX, c / w + minY, v & 1}); }
+            int ax = x0, ay = y0;
+            if (edge != null) {                                     // tile by tile to the edge of the land you know
+                int[][] part = near.way(edge[way.get(way.size - 1)]);
+                out.addAll(Arrays.asList(part));
+                ax = part[part.length - 1][0];
+                ay = part[part.length - 1][1];
+            }
+            for (int i = way.size - 1; i > 0; ) {
+                int j = Math.max(0, i - step);
+                if (j < step / 2) j = 0;
+                int bx = x1, by = y1;
+                if (j > 0) { int[] b = easiest(way.get(j) % n * CELL, way.get(j) / n * CELL); bx = b[0]; by = b[1]; }
+                int[][] part = tiles(ax, ay, bx, by);
+                if (part == null) {
+                    if (out.isEmpty() && j > 0) { step *= 2; if (step > 400 / CELL) return null; continue; }   // that point cannot be reached: one further on
+                    if (out.isEmpty()) return null;
+                    final List<int[]> line = new ArrayList<>();
+                    Highways.line(ax, ay, bx, by, (x, y) -> line.add(new int[]{x, y, 0}));
+                    part = line.toArray(new int[0][]);
+                }
+                for (int q = out.isEmpty() ? 0 : 1; q < part.length; q++) out.add(part[q]);
+                ax = bx;
+                ay = by;
+                i = j;
+            }
             return out.toArray(new int[0][]);
+        }
+
+        private java.util.Set<Integer> kept;      // the squares of the way you are on
+
+        /**
+         * the way you are on: another one is only taken when it is clearly better (a seventh or so), or two ways that are
+         * about as good could take turns at every new plan and send you back and forth
+         */
+        void keep(int[] x, int[] y) {
+            kept = new java.util.HashSet<>();
+            int n = (worldSize > 0 ? worldSize : 8192) / CELL + 1;
+            for (int i = 0; i < x.length; i++) for (int k = 0; k < 9; k++) kept.add((y[i] / CELL + k / 3 - 1) * n + x[i] / CELL + k % 3 - 1);
+        }
+
+        /** the cost of a square of tiles: between its average and its easiest row or column, as the way picks its tiles */
+        private float square(int x, int y) {
+            float sum = 0, bestRow = Float.MAX_VALUE, bestCol = Float.MAX_VALUE;
+            for (int j = 0; j < CELL; j++) {
+                float row = 0, col = 0;
+                for (int i = 0; i < CELL; i++) { row += rough(x + i, y + j); col += rough(x + j, y + i); }
+                sum += row;
+                bestRow = Math.min(bestRow, row);
+                bestCol = Math.min(bestCol, col);
+            }
+            float best = Math.max(bestRow, bestCol);      // across it the harder way: a cliff one tile thick still shuts the square
+            float c = (sum / (CELL * CELL) + best / CELL) / 2f;
+            return kept != null && kept.contains(y / CELL * ((worldSize > 0 ? worldSize : 8192) / CELL + 1) + x / CELL) ? c * KEEP : c;
+        }
+
+        /** the cost of a tile in the rough plan: the way has to see the steep land near you too, or it would lead straight at it */
+        private float rough(int x, int y) { return (float) cost(x, y) + (buf != null && known(x, y) && blocked(x, y) ? WALL : 0f); }
+
+        private int[] easiest(int x, int y) {
+            int[] b = {x, y};
+            double bc = Double.MAX_VALUE;
+            for (int j = 0; j < CELL; j++) for (int i = 0; i < CELL; i++) {
+                double c = cost(x + i, y + j) + (blocked(x + i, y + j) ? 100 : 0);
+                if (c < bc) { bc = c; b = new int[]{x + i, y + j}; }
+            }
+            return b;
         }
 
         /** a thorn bush (it hurts, and a few of them can kill): never walked through, also not on a highway */
@@ -570,7 +781,7 @@ final class Nav {
         private boolean blocked(int x, int y) {
             if (thorn(x, y)) return true;
             if (hw != null && hw.isHighway(x, y)) return false;   // highways are always fine
-            return slope(x, y) > maxSlope;
+            return !steepOk && slope(x, y) > maxSlope;
         }
 
         private static float heur(int x, int y, int tx, int ty) { return (float) Math.hypot(tx - x, ty - y); }

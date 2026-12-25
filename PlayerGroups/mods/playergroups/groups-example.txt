@@ -1,0 +1,7 @@
+# Example for Player Groups. To use it, copy it to groups.txt in this folder and put in your own names,
+# or leave it and make the groups in game (main menu > Player groups).
+# One line per person:  Main1, Main2 = MAIN COLOUR, ALT COLOUR : Alt1, Alt2
+# Colours are HEX (FFC83C) or R,G,B in the window.
+#
+# Examplemain = 40D2BE, 96EBDE : Examplealt, Secondalt
+# Friendone, Friendtwo = FF9632, FFC88C : Friendalt

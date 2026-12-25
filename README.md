@@ -20,14 +20,19 @@ has its own zip with everything needed to run it. This repository holds the sour
 **This is the `beta` branch.** These mods are here so others can test them before they go to `main`.
 Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade, or an issue on this repository.
 
-| Mod | Version | What it is |
-|---|---|---|
-| [Cave Heights](CaveHeights) | 1.2.0 | Corner heights and slopes of cave ceilings and cave floors in the mouse-over text; optional floors, roofs and bridges |
-| [Autorun Lock](AutorunLock) | 1.3 | Autorun that keeps a straight line, stops at slopes, gaps and deep water, follows highways and bridges, rides and sails |
-| [Waypoint Beam](WaypointBeam) | 2.3 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) |
-| [Sermon Style](SermonStyle) | 0.2 | Easier-to-read Sklotopolis sermon tracker windows and Sermon chat tab |
-| [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.0 | Fills the crafting window with the next component an unfinished item needs (turned off by default) |
-| [Sklo Planters](SkloPlanters) | 0.1 | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show a planter instead of a sack |
+| Mod | Version | What it is | Download |
+|---|---|---|---|
+| [BML Style](BmlStyle) | 1.6.1 | A better look for server windows and chat; needed by the next two | [zip](downloads/BmlStyle-1.6.1-beta.zip) |
+| [Sermon Style](SermonStyle) | 0.7 | Easier-to-read Sklotopolis sermon tracker windows, Sermon and Event tab. Needs BML Style | [zip](downloads/SermonStyle-0.7-beta.zip) |
+| [Player Groups](PlayerGroups) | 1.4 | Mains and alts in matching colours, staff rank tags. Needs BML Style | [zip](downloads/PlayerGroups-1.4-beta.zip) |
+| [Autorun Lock](AutorunLock) | 1.5.3 | Autorun that keeps a straight line, stops at slopes, gaps, deep water and thorn bushes, follows highways and bridges, rides and sails | [zip](downloads/AutorunLock-1.5.3-beta.zip) |
+| [Waypoint Beam](WaypointBeam) | 2.5.2 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) | [zip](downloads/WaypointBeam-2.5.2-beta.zip) |
+| [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](downloads/RemasterFix-1.0.1-beta.zip) |
+| [Cave Heights](CaveHeights) | 1.3.0 | Corner heights and slopes of cave ceilings and floors, and water depth, in the mouse-over text | [zip](downloads/CaveHeights-1.3.0-beta.zip) |
+| [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](downloads/AssistedContinueCrafting-1.4.1-beta.zip) |
+| [Sklo Planters](SkloPlanters) | 0.1 | Old beta copy. The new version 0.2 is on [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/SkloPlanters) | [zip](downloads/SkloPlanters-0.1-beta.zip) |
+
+**Bundles:** [BML Style + Sermon Style + Player Groups](downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](downloads/AutorunLock-WaypointBeam-bundle-beta.zip).
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
 Rename it to `.properties` (game closed) to turn the mod on.
@@ -56,13 +61,17 @@ Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` 
 
 ## Licence
 
-**All rights reserved.** You may use the release files for your own Wurm Unlimited play. Copying,
-changing, reusing or redistributing the code needs my written permission first. See [LICENSE](LICENSE),
-which also lists the parts made by others (Real-ESRGAN model weights, three.js) and their licences.
+**[MIT](LICENSE): please use the code to make your own mods better.** All that is needed is:
+
+1. credit to **all** the makers of the mod you use code from (they are named in its readme or credits file), and
+2. a note that their code is under the MIT licence (keep the [LICENSE](LICENSE) text with it).
+
+The MIT licence covers Axeblade's own code. WOM-Converter, WOM-Viewer and Waypoint Beam are not under MIT, because they contain other people's work, and a few
+files elsewhere belong to others too: see [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Contact
 
-Bugs, questions and permission requests: **Axeblade**, axeblade346 on the Sklotopolis forums,
+Bugs and questions: **Axeblade**, axeblade346 on the Sklotopolis forums,
 axeblade on the Wurm modding Discord, or an issue on this repository.
 
 ## Credits
@@ -71,6 +80,8 @@ axeblade on the Wurm modding Discord, or an issue on this repository.
   which the WOM tools build on.
 - Warlander, for the WOM Model Viewer and DeedPlanner 3 that the viewer is modelled on.
 - Xintao Wang and contributors, for Real-ESRGAN.
+- Meredit (Locath on Discord, Delulu on Sklotopolis), for the original Waypoint Beam 1.0.
+- Dominikk (SkloGraphics) and chamomilo (Wurm HUD Remastered), whose mods the compatibility fix works with.
 - Ago, for the Wurm Unlimited client mod loader.
 - For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, and bdew's compass mod
   (https://github.com/bdew-wurm/compass) for the position shown on the compass. No code was taken from them.
