@@ -1,0 +1,229 @@
+{
+ "_help": "One entry per planter. source = game model (womdata.json from wom2obj) placed in the soil of the basil planter pot. upright = turn a model that lies on the ground so its -Z end points up. copies = [scale, turn around Y in degrees, x offset, z offset]. sink = how far below the soil top the model's lowest point goes.",
+ "soil_y": 0.433,
+ "pot": "cooking/Planters/basilPlanter.womdata.json",
+ "planters": {
+  "blackMushroom": {
+   "key": "blackmushroom",
+   "source": "commodities/mushrooms/blackMushroom.womdata.json",
+   "copies": [
+    [
+     1.0,
+     0,
+     0,
+     0
+    ],
+    [
+     0.72,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.6,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "redMushroom": {
+   "key": "redmushroom",
+   "source": "commodities/mushrooms/redMushroom1.womdata.json",
+   "copies": [
+    [
+     1.0,
+     0,
+     0,
+     0
+    ],
+    [
+     0.72,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.6,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "yellowMushroom": {
+   "key": "yellowmushroom",
+   "source": "commodities/mushrooms/yellowMushroom1.womdata.json",
+   "copies": [
+    [
+     0.85,
+     0,
+     0,
+     0
+    ],
+    [
+     0.62,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.5,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "brownMushroom": {
+   "key": "brownmushroom",
+   "source": "commodities/mushrooms/brownMushroom1.womdata.json",
+   "copies": [
+    [
+     0.95,
+     0,
+     0,
+     0
+    ],
+    [
+     0.68,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.55,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "blueMushroom": {
+   "key": "bluemushroom",
+   "source": "commodities/mushrooms/blueMushroom1.womdata.json",
+   "copies": [
+    [
+     1.0,
+     0,
+     0,
+     0
+    ],
+    [
+     0.8,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.7,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "greenMushroom": {
+   "key": "greenmushroom",
+   "source": "commodities/mushrooms/greenMushroom.womdata.json",
+   "copies": [
+    [
+     1.0,
+     0,
+     0,
+     0
+    ],
+    [
+     0.72,
+     130,
+     0.12,
+     0.06
+    ],
+    [
+     0.6,
+     250,
+     -0.08,
+     -0.11
+    ]
+   ],
+   "keep_y": true
+  },
+  "woad": {
+   "key": "woad",
+   "source": "resources/woad.womdata.json",
+   "upright": true,
+   "copies": [
+    [
+     0.5,
+     0,
+     0,
+     0
+    ],
+    [
+     0.44,
+     120,
+     0.06,
+     0.04
+    ],
+    [
+     0.4,
+     240,
+     -0.05,
+     0.05
+    ]
+   ],
+   "sink": 0.02
+  },
+  "nettles": {
+   "key": "nettles",
+   "source": "resources/parsley.womdata.json",
+   "upright": true,
+   "copies": [
+    [
+     0.95,
+     0,
+     0,
+     0
+    ],
+    [
+     0.95,
+     60,
+     0,
+     0
+    ],
+    [
+     0.95,
+     120,
+     0,
+     0
+    ]
+   ],
+   "sink": 0.03
+  },
+  "cocoabean": {
+   "key": "cocoabean",
+   "source": "resources/sprout.womdata.json",
+   "upright": true,
+   "copies": [
+    [
+     1.25,
+     0,
+     0.03,
+     0
+    ],
+    [
+     1.0,
+     150,
+     -0.09,
+     0.06
+    ]
+   ],
+   "sink": 0.13
+  }
+ }
+}

@@ -1,0 +1,18 @@
+# Sklo Planters 0.2 - models for pottery planters with plants that Wurm Unlimited has no planter model for
+# (woad, cocoa bean, and Sklotopolis-added nettles and mushrooms).
+# The server sends model.planter.<plant name without spaces>.<age 0-6>; the client falls back to
+# model.planter.<plant>, so one entry per plant covers every age.
+# Textures are read from the game's own graphics.jar, so the pack holds only the models.
+
+model.planter.blackmushroom    = models/blackMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&shroomMat1.texture=~graphics.jar/commodities/mushrooms/black_mushroom.dds
+model.planter.redmushroom      = models/redMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&mushroomMat.texture=~graphics.jar/commodities/mushrooms/red_mushroom.dds
+model.planter.yellowmushroom   = models/yellowMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&mushroomMat.texture=~graphics.jar/commodities/mushrooms/yellow_mushroom.dds
+model.planter.brownmushroom    = models/brownMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&phong1.texture=~graphics.jar/commodities/mushrooms/brown_mushroom.dds
+model.planter.bluemushroom     = models/blueMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&bluemushroomMat.texture=~graphics.jar/commodities/mushrooms/blue_mushroom.dds
+model.planter.greenmushroom    = models/greenMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&shroomMat.texture=~graphics.jar/commodities/mushrooms/green_mushroom.dds
+model.planter.woad             = models/woadPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&woad.texture=~graphics.jar/resources/woad.dds
+model.planter.nettles          = models/nettlesPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&parsley.texture=~graphics.jar/resources/parsley.dds
+model.planter.cocoabean        = models/cocoabeanPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&sprout.texture=~graphics.jar/resources/sprout.dds
+
+# "mushroom" (1223) is a cooking item and probably cannot be planted; covered just in case
+model.planter.mushroom         = models/brownMushroomPlanter.wom?planterMat.texture=~graphics.jar/cooking/Planters/planters.dds&phong1.texture=~graphics.jar/commodities/mushrooms/brown_mushroom.dds

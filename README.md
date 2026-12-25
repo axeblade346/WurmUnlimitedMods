@@ -2,7 +2,7 @@
 
 Tools and client mods for **Wurm Unlimited** by Axeblade.
 
-**Downloads:** see [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases). Each project
+**Downloads:** see [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) and [downloads](downloads). Each project
 has its own zip with everything needed to run it. This repository holds the source code.
 
 | Project | What it is | Needs |
@@ -14,13 +14,18 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
+| [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](downloads/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
+| [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
+
+More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing.
 
 ## Installing
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
-  Copy the zip's `mods` folder into `WurmLauncher`.
+- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights, ModProfiles): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+  Copy the zip's `mods` folder into `WurmLauncher`. ModProfiles also needs [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager); install that first.
+- **Userpacks** (SkloPlanters): copy the zip's `userpacks` folder into `WurmLauncher`.
 
 ## Building the mods from source
 
@@ -39,13 +44,17 @@ Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` 
 
 ## Licence
 
-**All rights reserved.** You may use the release files for your own Wurm Unlimited play. Copying,
-changing, reusing or redistributing the code needs my written permission first. See [LICENSE](LICENSE),
-which also lists the parts made by others (Real-ESRGAN model weights, three.js) and their licences.
+**[MIT](LICENSE): please use the code to make your own mods better.** All that is needed is:
+
+1. credit to **all** the makers of the mod you use code from (they are named in its readme or credits file), and
+2. a note that their code is under the MIT licence (keep the [LICENSE](LICENSE) text with it).
+
+The MIT licence covers Axeblade's own code. WOM-Converter and WOM-Viewer are not under MIT, because they contain other people's work, and a few
+files elsewhere belong to others too: see [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Contact
 
-Bugs, questions and permission requests: **Axeblade**, axeblade346 on the Sklotopolis forums,
+Bugs and questions: **Axeblade**, axeblade346 on the Sklotopolis forums,
 axeblade on the Wurm modding Discord, or an issue on this repository.
 
 ## Credits
@@ -55,6 +64,7 @@ axeblade on the Wurm modding Discord, or an issue on this repository.
 - Warlander, for the WOM Model Viewer and DeedPlanner 3 that the viewer is modelled on.
 - Xintao Wang and contributors, for Real-ESRGAN.
 - Ago, for the Wurm Unlimited client mod loader.
+- Spike, for [Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager), which ModProfiles is an add-on to, made with Spike's permission.
 - For WaterDivining: the Wurmpedia "Water divining" page for the pendulum messages, and bdew's compass mod
   (https://github.com/bdew-wurm/compass) for the position shown on the compass. No code was taken from them.
 
