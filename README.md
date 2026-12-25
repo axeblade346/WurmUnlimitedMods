@@ -24,8 +24,8 @@ proofs of concept, or made for one person's own setup. Use them at your own risk
 |---|---|---|
 | [Guard Gear](GuardGear) | 0.6 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) |
 | [GM exec](GMExec) | 1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets |
-| [Texture Swap](TextureSwap) | 1.0 | Swap any texture or model for another one |
-| [Animal Colour](AnimalColour) | 0.1.1 | Colours animals on your screen by name or creature id (turned off by default) |
+| [Texture Swap](TextureSwap) | 1.1.2 | Swap any texture or model for another one, also from the right-click menu of a creature |
+| [Animal Colour](AnimalColour) | 0.1.3 | Colours animals on your screen by name or creature id (turned off by default) |
 | [Road Planner](RoadPlanner) | 2.0 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) |
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
@@ -55,13 +55,17 @@ Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` 
 
 ## Licence
 
-**All rights reserved.** You may use the release files for your own Wurm Unlimited play. Copying,
-changing, reusing or redistributing the code needs my written permission first. See [LICENSE](LICENSE),
-which also lists the parts made by others (Real-ESRGAN model weights, three.js) and their licences.
+**[MIT](LICENSE): please use the code to make your own mods better.** All that is needed is:
+
+1. credit to **all** the makers of the mod you use code from (they are named in its readme or credits file), and
+2. a note that their code is under the MIT licence (keep the [LICENSE](LICENSE) text with it).
+
+The MIT licence covers Axeblade's own code. WOM-Converter and WOM-Viewer are not under MIT, because they contain other people's work, and a few
+files elsewhere belong to others too: see [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Contact
 
-Bugs, questions and permission requests: **Axeblade**, axeblade346 on the Sklotopolis forums,
+Bugs and questions: **Axeblade**, axeblade346 on the Sklotopolis forums,
 axeblade on the Wurm modding Discord, or an issue on this repository.
 
 ## Credits

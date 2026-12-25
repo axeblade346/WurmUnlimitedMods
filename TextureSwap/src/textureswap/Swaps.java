@@ -199,7 +199,9 @@ public class Swaps {
 
     /** PackResourceUrl.derive / changeFilePath: a model asks for a texture (or other file) by its file name */
     public static ResourceUrl derived(ResourceUrl self, String name, boolean change) {
-        if (!enabled || name == null || (paths.isEmpty() && bareNames.isEmpty())) return null;
+        if (name == null) return null;
+        if (isAbsolute(name)) return resolve(decodePath(name));   // a picture given with its full path in a ?Mat.texture=
+        if (!enabled || (paths.isEmpty() && bareNames.isEmpty())) return null;
         try {
             String full;
             if (change) {
@@ -224,6 +226,7 @@ public class Swaps {
     /** FakeResourceUrl.derive / changeFilePath: a loose model asks for a texture by name */
     public static ResourceUrl derivedLoose(URL base, String name, boolean change) {
         if (name == null || base == null) return null;
+        if (isAbsolute(name)) return resolve(decodePath(name));
         try {
             if (enabled) {
                 String v = fileSwap(norm(name));
@@ -234,8 +237,9 @@ public class Swaps {
             }
             URL u = new URL(base, name);
             if (!"file".equalsIgnoreCase(u.getProtocol())) return null;
-            if (converted.containsKey(u.toExternalForm())) return null;
+            if (converted.containsKey(key(u))) return null;
             File f = new File(u.toURI());
+            if (f.isFile()) return new FakeResourceUrl(new URL(u.toExternalForm() + "#" + f.lastModified()));
             if (f.exists()) return null;
             // not next to the loose model: use the game's own file of that name
             ResourceUrl r = inPacks(norm(name));
@@ -250,12 +254,12 @@ public class Swaps {
 
     /** FakeResourceUrl.openStream: a converted .obj */
     public static InputStream open(URL url) {
-        byte[] b = url == null ? null : converted.get(url.toExternalForm());
+        byte[] b = url == null ? null : converted.get(key(url));
         return b == null ? null : new ByteArrayInputStream(b);
     }
 
     public static long size(URL url) {
-        byte[] b = url == null ? null : converted.get(url.toExternalForm());
+        byte[] b = url == null ? null : converted.get(key(url));
         return b == null ? -1L : b.length;
     }
 
@@ -279,6 +283,9 @@ public class Swaps {
             return false;
         }
     }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, String> castMap(Object m) { return (Map<String, String>) m; }
 
     static String query(Map<String, String> o) {
         if (o == null || o.isEmpty()) return null;
@@ -313,6 +320,7 @@ public class Swaps {
         String path = value, q = null;
         int qi = value.indexOf('?');
         if (qi >= 0) { path = value.substring(0, qi).trim(); q = value.substring(qi + 1).trim(); }
+        if (q != null && !q.isEmpty()) q = stamped(q);
         path = norm(path);
         if (path.startsWith("\"") && path.endsWith("\"") && path.length() > 1) path = path.substring(1, path.length() - 1);
 
@@ -332,6 +340,53 @@ public class Swaps {
         return null;
     }
 
+    /** D:/folder/x.png, or /folder/x.dds for a file in the game's jars */
+    static boolean isAbsolute(String s) {
+        return s.startsWith("/") || s.startsWith("\\") || s.matches("^[A-Za-z]:[/\\\\].*");
+    }
+
+    /** url without the #... that loose() adds */
+    static String key(URL u) {
+        String s = u.toExternalForm();
+        int i = s.indexOf('#');
+        return i < 0 ? s : s.substring(0, i);
+    }
+
+    /** the file behind a loose url (the .obj for a converted one); null for a file in the game's jars */
+    static File looseFile(ResourceUrl r) {
+        if (!(r instanceof FakeResourceUrl)) return null;
+        try {
+            String k = key(new URL(r.toString().substring("null:".length())));
+            File f = new File(new java.net.URI(k));
+            return converted.containsKey(k) ? new File(f.getPath().substring(0, f.getPath().length() - 4)) : f;
+        } catch (Exception e) { return null; }
+    }
+
+    /** the game splits overrides on & and =, and makes the bump map's name by changing .png to _n.png (with another
+     *  ending it would use the picture itself as its bump map) */
+    static String encodePath(String p) {
+        String s = p.replace("%", "%25").replace("&", "%26").replace("=", "%3D");
+        return s.endsWith(".dds") || s.endsWith(".png") || s.endsWith(".jpg") ? s : s + "|.png";
+    }
+
+    static String decodePath(String p) {
+        String s = p.endsWith("|.png") ? p.substring(0, p.length() - 5) : p;
+        if (s.indexOf('%') < 0 || new File(s).isFile()) return s;   // (a path written by hand)
+        return s.replace("%26", "&").replace("%3D", "=").replace("%25", "%");
+    }
+
+    static final String STAMP = "ts.stamp";
+
+    /** changes when a loose picture named in the overrides was changed, so the game loads the model again */
+    private static String stamped(String q) {
+        long n = 0;
+        for (Map.Entry<String, String> e : parseQuery(q).entrySet()) {
+            if (!e.getKey().endsWith(".texture") || !isAbsolute(e.getValue())) continue;
+            n = n * 31 + new File(decodePath(e.getValue())).lastModified();
+        }
+        return n == 0 ? q : q + "&" + STAMP + "=" + Long.toHexString(n);
+    }
+
     private static ResourceUrl loose(File f, String q, String value) throws Exception {
         if (!f.isFile()) { once("loose file missing : " + f.getPath()); return null; }
         f = f.getAbsoluteFile();
@@ -349,8 +404,10 @@ public class Swaps {
         } else {
             url = f.toURI().toURL();
         }
-        if (q != null && !q.isEmpty()) looseOverrides.put(url.toExternalForm(), parseQuery(q));
-        else looseOverrides.remove(url.toExternalForm());
+        // the #... changes with the file and its overrides: the game keeps what it loaded by url
+        boolean over = q != null && !q.isEmpty();
+        url = new URL(url.toExternalForm() + "#" + f.lastModified() + (over ? "-" + Integer.toHexString(q.hashCode()) : ""));
+        if (over) looseOverrides.put(url.toExternalForm(), parseQuery(q));
         return new FakeResourceUrl(url);
     }
 
@@ -515,14 +572,16 @@ public class Swaps {
         switch (cmd) {
             case "reload": {
                 int n = load();
+                int seen = Retexture.refresh();
                 say("textureswap : " + n + " swap lines read (mods/textureswap/textureswap-mappings.txt). "
-                        + "Things loaded from now on use them; log out and in to see them on everything.");
+                        + seen + " creatures in view changed. Other things loaded from now on use them; log out and in to see them on everything.");
                 return true;
             }
             case "on":
             case "off": {
                 enabled = cmd.equals("on");
                 clearCaches();
+                Retexture.refresh();
                 boolean saved = saveEnabled();
                 say("enabled : " + enabled + (saved ? " (saved in mods/textureswap.properties)" : " (not saved yet)")
                         + ". Log out and in to see it on everything already loaded.");
@@ -573,6 +632,29 @@ public class Swaps {
             log("saving enabled FAILED : " + e);
             return false;
         }
+    }
+
+    /**
+     * Writes "name = value" into the list, keeping every other line and all comments; an older line for the same
+     * name is replaced. value null = the line becomes a comment. Then reads the list again.
+     */
+    static synchronized void saveLine(String name, String value) throws java.io.IOException {
+        List<String> in = LIST.isFile() ? new ArrayList<>(Files.readAllLines(LIST.toPath(), StandardCharsets.UTF_8)) : new ArrayList<>();
+        boolean done = value == null;
+        for (int i = in.size() - 1; i >= 0; i--) {
+            String t = in.get(i).trim();
+            if (t.startsWith("\uFEFF")) t = t.substring(1).trim();
+            int eq = t.indexOf('=');
+            if (t.startsWith("#") || t.startsWith("//") || eq <= 0 || !t.substring(0, eq).trim().equals(name)) continue;
+            in.set(i, done ? "# " + t : name + " = " + value);
+            done = true;
+        }
+        if (!done) in.add(name + " = " + value);
+        MOD_DIR.mkdirs();
+        File tmp = new File(MOD_DIR, LIST.getName() + ".part");
+        Files.write(tmp.toPath(), String.join("\r\n", in).concat("\r\n").getBytes(StandardCharsets.UTF_8));
+        Files.move(tmp.toPath(), LIST.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        load();
     }
 
     static void say(String s) {

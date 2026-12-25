@@ -8,6 +8,8 @@ import com.wurmonline.client.renderer.cell.CreatureCellRenderable;
 import com.wurmonline.client.renderer.cell.MobileModelRenderable;
 import com.wurmonline.client.renderer.cell.PlayerCellRenderable;
 import com.wurmonline.client.renderer.model.collada.importer.TriangleMesh;
+import com.wurmonline.client.resources.textures.BuiltinTexture;
+import com.wurmonline.client.resources.textures.Texture;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -35,6 +37,8 @@ public final class Tint {
     private static final Set<Long> FOREIGN = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static final Set<Long> PREVIEW = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static final Map<Long, float[]> SESSION = new ConcurrentHashMap<>();
+    /** what the animal was called when it got its session colour: a new name with a colour in it wins again */
+    private static final Map<Long, String> SESSION_NAME = new ConcurrentHashMap<>();
     private static final Map<Long, Color> SECOND = new ConcurrentHashMap<>();
     private static final Map<TriangleMesh, Integer> MESH_KIND = Collections.synchronizedMap(new WeakHashMap<>());
     private static boolean painting;
@@ -47,12 +51,25 @@ public final class Tint {
     public static void added(Object l, long id) {
         listener = l;
         CreatureCellRenderable r = find(id);
-        if (r != null) { apply(r); preview(r); }
+        if (r != null) { newName(id, r); apply(r); preview(r); }
     }
 
     public static void renamed(long id) {
         CreatureCellRenderable r = find(id);
-        if (r != null) apply(r);
+        if (r != null) { newName(id, r); apply(r); }
+    }
+
+    private static String nameOf(CreatureCellRenderable r) {
+        CreatureData d = r == null ? null : r.getCreatureData();
+        String pet = d == null ? null : AC.petName(d.getName());
+        return pet == null ? "" : pet;
+    }
+
+    private static void newName(long id, CreatureCellRenderable r) { if (SESSION.containsKey(id)) newName(id, nameOf(r)); }
+
+    static void newName(long id, String pet) {
+        String[] p = AC.parsePet(pet);
+        if (p != null && p[1] != null && !pet.equals(SESSION_NAME.get(id))) { SESSION.remove(id); SESSION_NAME.remove(id); }
     }
 
     public static void deleted(long id) {
@@ -101,6 +118,30 @@ public final class Tint {
         if (k == 1) return Color.ONE;
         if (k == 2) { Color s = SECOND.get(currentId); return s == null ? c : s; }
         return c;
+    }
+
+    /**
+     * Some models (trolls, bears, wolves, spiders, unicorns ...) have a colour mask that keeps paint off them. The game
+     * swaps it for a "paint everything" mask when a creature is painted, but another mod can stop that, so the mod
+     * puts that mask in while the part is drawn and puts the model's own one back straight after.
+     */
+    private static TriangleMesh maskedMesh;
+    private static Texture ownMask;
+
+    public static void maskOn(TriangleMesh mesh) {
+        if (current == null || mesh == null || !mesh.isMasked()) return;
+        Texture own = mesh.getMaskTexture(), full = BuiltinTexture.getFullColorMask();
+        if (own == null || full == null || own == full) return;
+        ownMask = own;
+        maskedMesh = mesh;
+        mesh.setMaskTexture(full);
+    }
+
+    public static void maskOff() {
+        if (maskedMesh == null) return;
+        maskedMesh.setMaskTexture(ownMask);
+        maskedMesh = null;
+        ownMask = null;
     }
 
     private static int kind(String name) {
@@ -205,8 +246,10 @@ public final class Tint {
 
     /** this session only (until you log out): used when the server would not take the new name */
     public static void sessionColour(long id, float[] c) {
-        if (c == null) SESSION.remove(id); else SESSION.put(id, c);
-        renamed(id);
+        CreatureCellRenderable r = find(id);
+        if (c == null) { SESSION.remove(id); SESSION_NAME.remove(id); }
+        else { SESSION.put(id, c); SESSION_NAME.put(id, nameOf(r)); }
+        if (r != null) apply(r);
     }
 
     /** settings changed: everything again */

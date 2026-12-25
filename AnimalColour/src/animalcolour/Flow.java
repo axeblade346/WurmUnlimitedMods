@@ -6,7 +6,11 @@ import com.wurmonline.client.renderer.gui.HeadsUpDisplay;
 import com.wurmonline.shared.constants.PlayerAction;
 import com.wurmonline.shared.util.MulticolorLineSegment;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Right-click menu "Animal Colour MOD" (Modify, Options) and what happens after Accept in the Modify window:
@@ -14,6 +18,7 @@ import java.util.List;
  *     into the trait number (how many traits show depends on your Animal Husbandry, as with a normal examine);
  *  2. it opens the game's own Manage Animal window, puts "Name HEX_Colour traitNumber" in the name box and presses
  *     Apply Changes for you (nothing else in that window changes), then closes it.
+ * A GM gets a small name form instead for an animal that isn't branded; the mod fills that in too.
  * If Manage Animal doesn't open (you may not manage that animal), the colour shows only for you until you log out.
  */
 public final class Flow {
@@ -132,8 +137,8 @@ public final class Flow {
                     hud.sendAction(item("Manage Animal", MANAGE_ANIMAL), target);
                 } catch (RuntimeException e) { failed("could not ask for Manage Animal : " + e.getMessage()); }
             } else if (stage == Stage.RENAME) {
-                failed("Manage Animal did not open. You can only rename an animal you may manage (branded to your deed, "
-                        + "or with manage permission)");
+                failed("Manage Animal did not open. The animal must be branded to your deed, and the mayor (or a GM) must do "
+                        + "the rename");
             } else if (stage == Stage.APPLIED) {
                 event("Animal Colour : name sent as '" + petName + "' (if it didn't change, the server refused it)", false);
                 stage = Stage.IDLE;
@@ -148,11 +153,57 @@ public final class Flow {
         stage = Stage.IDLE;
     }
 
-    /** PermissionManagementWindow.setup, after: true = fill in our name and press Apply Changes */
-    public static synchronized boolean takeRename(String objectType, String objectName) {
-        if (stage != Stage.RENAME) return false;
+    /** the server opens the window once more after a change; that one is kept shut too (once, for a few seconds) */
+    private static long echoUntil;
+    private static boolean hideNow;
+
+    private static boolean takeEcho() {
+        boolean echo = System.currentTimeMillis() < echoUntil;
+        echoUntil = 0;
+        return echo;
+    }
+
+    private static void applied() {
         stage = Stage.APPLIED;
         deadline = System.currentTimeMillis() + 6000;
+        echoUntil = System.currentTimeMillis() + 4000;
+    }
+
+    /**
+     * ServerConnectionListenerClass.showBMLForm, before. An animal that isn't branded has no permissions, so a GM gets a
+     * small form with only the name in it instead of the Manage Animal window.
+     * null = not ours, show it; empty = keep it shut; else the answers to send back with the "save" button.
+     */
+    public static synchronized Map<String, String> bmlForm(String title, String bml) {
+        if (title == null || bml == null || !title.endsWith("Manage Permissions")) return null;
+        Matcher id = FORM_ID.matcher(bml);
+        if (stage != Stage.RENAME) return takeEcho() ? new HashMap<>() : null;
+        if (!id.find()) return null;
+        if (!bml.contains("input{id=\"object\"")) {
+            failed("the server doesn't let you change this animal's name");
+            return new HashMap<>();
+        }
+        Map<String, String> answers = new HashMap<>();
+        answers.put("id", id.group(1));
+        answers.put("object", petName);
+        if (bml.contains("input{id=\"owner\"")) answers.put("owner", "");
+        applied();
+        AC.log("rename form '" + title + "' : applying '" + petName + "'");
+        return answers;
+    }
+
+    private static final Pattern FORM_ID = Pattern.compile("passthrough\\{id=\"id\";text=\"(-?\\d+)\"");
+
+    /** PermissionManagementWindow.setup, after: true = fill in our name and press Apply Changes */
+    public static synchronized boolean takeRename(String objectType, String objectName, boolean mayRename) {
+        hideNow = false;
+        if (stage != Stage.RENAME) { hideNow = takeEcho(); return false; }
+        hideNow = true;
+        if (!mayRename) {
+            failed("you may manage this animal, but only the mayor of the deed it is branded to can change its name");
+            return false;
+        }
+        applied();
         AC.log("Manage Animal window for '" + objectName + "' (" + objectType + ") : applying '" + petName + "'");
         return true;
     }
@@ -160,7 +211,7 @@ public final class Flow {
     public static String renameTo() { return petName; }
 
     /** ServerConnectionListenerClass.setupPermissionsManagement, after: close the window the mod used */
-    public static boolean hideWindow() { return stage == Stage.APPLIED; }
+    public static boolean hideWindow() { return hideNow; }
 
     /** the server said no */
     public static synchronized void applyFailed(String message) {

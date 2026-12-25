@@ -1,4 +1,4 @@
-Animal Colour 0.1.1 - client mod for Wurm Unlimited, by Axeblade
+Animal Colour 0.1.3 - client mod for Wurm Unlimited, by Axeblade
 =================================================================
 
 What it does
@@ -16,8 +16,8 @@ What it does
   * Then it opens the game's Manage Animal window, puts  Name HEX_Colour traitNumber  in the name box, presses
     Apply Changes (nothing else in that window changes) and closes it. The Event tab says how it went.
   * The server keeps 19 characters of an animal's name, so a long name is shortened to fit.
-  * You can only rename animals you may manage (branded to your deed, or with manage permission). If the rename
-    doesn't work, the colour shows only for you until you log out.
+  * The game only lets the mayor of the deed rename an animal, and only once it is branded to that deed. A GM can
+    rename any animal. If the rename doesn't work, the colour shows only for you until you log out.
 - Mouse-over an animal with a trait number in its name: its traits are listed (+ good, - bad).
 - Only the body is coloured: saddle, bridle, bags, barding, shoes, a hell horse's lava and helmets stay as they are.
   A troll's club gets a 2nd colour (the opposite colour, or one you pick).

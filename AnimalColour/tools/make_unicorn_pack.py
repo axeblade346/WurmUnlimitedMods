@@ -15,10 +15,10 @@ import re
 import sys
 import zipfile
 
-WOMLIB = r"D:/WORKSPACE/Wom to OBJ PYTHON/WOM-Converter"
-GRAPHICS = r"I:/SteamLibrary/steamapps/common/Wurm Unlimited/WurmLauncher/packs/graphics.jar"
+WOMLIB = r"C:/path/to/WOM-Converter"
+GRAPHICS = r"C:/Program Files (x86)/Steam/steamapps/common/Wurm Unlimited/WurmLauncher/packs/graphics.jar"
 if not os.path.isfile(GRAPHICS):
-    GRAPHICS = r"D:/WORKSPACE/WurmJars/graphics.jar"
+    GRAPHICS = r"C:/path/to/graphics.jar"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, "mods", "animalcolour", "unicorn-barding.jar")
 

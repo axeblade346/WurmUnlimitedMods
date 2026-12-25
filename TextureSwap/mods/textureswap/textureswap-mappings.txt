@@ -1,14 +1,15 @@
 # Texture Swap : swaps textures and models, one line per swap, written like a line of the game's mappings.txt.
 # After changing this file: console (F1)  textureswap reload  , then log out and in (or walk away and back)
 # to see it on things that are already loaded. Lines starting with # are comments.
+# Creatures : right-click one > Change texture writes the line for you and shows it straight away.
 #
 # ---------------------------------------------------------------- 1. a resource name points to another file
 #   <resource name> = <file>[?<material>.texture=<file>&...]
-# The resource name is the left part of a line in the game's mappings.txt (D:\WORKSPACE\WurmJars\mappings.txt,
+# The resource name is the left part of a line in the game's mappings.txt (in graphics.jar,
 # or hover over a thing with the Code Names mod). Overrides after ? work as in mappings.txt.
 #
 # model.creature.quadraped.horse.hell.ash = creatures/horse/hellHorse.wom?horseMat.texture=HellHorse_blood.dds
-# model.creature.quadraped.unicorn       = D:\WORKSPACE\WurmJars\graphics_obj\creatures\horse\Unicorn.obj
+# model.creature.quadraped.unicorn       = D:\My models\Unicorn.obj
 # img.texture.terrain.grass               = my_grass.png
 #
 # ---------------------------------------------------------------- 2. a file is swapped wherever it is used

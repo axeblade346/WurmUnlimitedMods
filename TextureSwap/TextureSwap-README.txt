@@ -1,4 +1,4 @@
-Texture Swap 1.0 - swap any texture or model in Wurm Unlimited for another one (client mod)
+Texture Swap 1.1.2 - swap any texture or model in Wurm Unlimited for another one (client mod)
 =========================================================================================
 
 By Axeblade. Bugs and questions: axeblade346 on the Sklotopolis forums, axeblade on the Wurm modding Discord.
@@ -28,14 +28,25 @@ What it does
   .obj models have no skeleton, so animated creatures stand still in them; use a .wom made with the
   WOM-Converter (it keeps the skeleton) for those.
 
+Change a creature's texture in game
+  Right-click the creature > Change texture. Type or paste (Ctrl+V) where the new picture is and press Enter or
+  Apply. Every creature with that model in view changes, and the line is saved in textureswap-mappings.txt.
+    * File : a full path (D:\My textures\cow.png), a file in mods\textureswap\files, or one of the game's own
+      files (HellHorse_gold.dds). Quotes around it are fine. A .dds must be saved as DXT1, DXT3 or DXT5.
+    * Next part : for models with more than one picture (body, saddle, bags ...).
+    * Original look : the game's own look again (the line in the list becomes a comment).
+    * Edited the picture? Save it and press Apply again; the same file name is fine.
+  A file the game can't read is refused with a red message, and nothing changes.
+
 Console (F1)
   textureswap                       on/off and how many swaps are set
   textureswap reload                read textureswap-mappings.txt again
   textureswap on / textureswap off  switch all swaps on or off (saved in mods\textureswap.properties)
   textureswap list                  show the swap lines
   textureswap find <part of a name> list the game's files with that in their name (e.g. textureswap find hellhorse)
-  Models and textures already shown keep their look until they are loaded again: after a change, log out and
-  in (or walk away and come back) to see it everywhere.
+  textureswap reload changes the creatures in view whose own line changed. Other things already shown (items,
+  buildings, and file = file swaps) keep their look until they are loaded again: log out and in to see it
+  everywhere.
 
 Log
   mods\textureswap\textureswap.log : each swap used, and each file that was not found, written once.
@@ -51,15 +62,18 @@ Install
   With Mod Profiles: switch it on per player in the launcher's Mods window.
 
 Source
-  source\textureswap\*.java. Build against the game's own jars (Java 8):
-    set WL=I:\SteamLibrary\steamapps\common\Wurm Unlimited\WurmLauncher
-    set CP=%WL%\client.jar;%WL%\common.jar;%WL%\lib\javassist-3.23.1.jar;%WL%\lib\client-modlauncher-parent-0.10.1.jar
-    javac --release 8 -d build -cp "%CP%" source\textureswap\*.java
-    jar cf textureswap.jar -C build textureswap
+  https://github.com/axeblade346/WurmUnlimitedMods (branch personal-testing, folder TextureSwap).
 
 How it works
-  Hooks the game's resource lookup only: Resources.getResource (resource names), PackResourceUrl.derive /
+  Hooks the game's resource lookup: Resources.getResource (resource names), PackResourceUrl.derive /
   changeFilePath (files a model asks for) and FakeResourceUrl (loose files, .obj models served as .wom).
+  The window also hooks the right-click menu (HeadsUpDisplay) and the list of creatures in view
+  (ServerConnectionListenerClass.addTheCreature).
 
 Changes
+  1.1.2 (19 Dec 2026) the window no longer opens by itself at login.
+  1.1.1 (18 Dec 2026) fixed: the game crashed when you right-clicked a creature.
+  1.1 (18 Dec 2026) right-click a creature > Change texture : a window to type the next picture file in, shown
+      straight away. Fixed : .obj models, ?overrides on loose models and the game's textures on loose models did
+      not work in the game. A full path works in ?material.texture=. An edited picture is loaded again.
   1.0 (16 Dec 2026) first version.

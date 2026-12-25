@@ -56,12 +56,15 @@ public class AnimalColourMod implements WurmClientMod, Configurable, PreInitable
             }
             scl.getDeclaredMethod("setupPermissionsManagement").insertAfter(
                     "if (animalcolour.Flow.hideWindow()) this.world.getHud().getPermissionManagementWindow().hide();");
+            scl.getDeclaredMethod("showBMLForm").insertBefore(
+                    "{ java.util.Map a = animalcolour.Flow.bmlForm($2, $12); if (a != null) {"
+                            + " if (!a.isEmpty()) this.world.getServerConnection().sendBmlResponse(a, \"save\"); return; } }");
             scl.getDeclaredMethod("permissionsApplyChangeFail").insertBefore("animalcolour.Flow.applyFailed($2);");
         }));
         hook("PermissionManagementWindow.setup", r(() -> {
             CtClass w = pool.get("com.wurmonline.client.renderer.gui.PermissionManagementWindow");
             w.getDeclaredMethod("setup").insertAfter(
-                    "if (animalcolour.Flow.takeRename($2, $3)) { this.inputName.setText(animalcolour.Flow.renameTo()); this.buttonPressed(this.buttonApply); }");
+                    "if (animalcolour.Flow.takeRename($2, $3, $6)) { this.inputName.setText(animalcolour.Flow.renameTo()); this.buttonPressed(this.buttonApply); }");
         }));
         hook("MobileModelRenderable", r(() -> {
             CtClass mm = pool.get("com.wurmonline.client.renderer.cell.MobileModelRenderable");
@@ -74,8 +77,10 @@ public class AnimalColourMod implements WurmClientMod, Configurable, PreInitable
         }));
         hook("ColladaModelRender.renderTriangleList", r(() -> {
             CtClass cr = pool.get("com.wurmonline.client.renderer.model.collada.ColladaModelRender");
-            cr.getDeclaredMethod("renderTriangleList").insertBefore(
-                    "if (animalcolour.Tint.current != null) $3 = animalcolour.Tint.meshColour($3, $9);");
+            CtMethod list = cr.getDeclaredMethod("renderTriangleList");
+            list.insertBefore("if (animalcolour.Tint.current != null) {"
+                    + " $3 = animalcolour.Tint.meshColour($3, $9); animalcolour.Tint.maskOn($9); }");
+            list.insertAfter("animalcolour.Tint.maskOff();", true);
         }));
         hook("CreatureCellRenderable.getHoverDescription", r(() -> {
             CtClass cc = pool.get("com.wurmonline.client.renderer.cell.CreatureCellRenderable");

@@ -31,10 +31,10 @@ public final class RoadPlannerWindow extends WWindow {
         MainMenu mainMenu = (MainMenu) field(h, "mainMenu");
         @SuppressWarnings("unchecked") List<WurmComponent> list = (List<WurmComponent>) field(h, "components");
         SavePosManager savePos = (SavePosManager) field(h, "savePosManager");
-        for (WurmComponent c : list) if (c instanceof RoadPlannerWindow) return;
+        for (java.util.Map.Entry<WButton, WurmComponent> e : mainMenu.getMenuSet()) if (e.getValue() instanceof RoadPlannerWindow) return;
         RoadPlannerWindow w = new RoadPlannerWindow(h);
         mainMenu.registerComponent(TITLE, w);
-        list.add(w);
+        // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
         savePos.registerAndRefresh(w, "roadplannerwindow");
         w.enforceMinimum();
     }

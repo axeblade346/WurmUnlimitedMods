@@ -1,5 +1,15 @@
 Animal Colour - change list
 
+0.1.3 (19 Dec 2026)
+- Fixed: trolls, bears, wolves, spiders, unicorns and other creatures whose model has a colour mask didn't show a colour.
+- A new name with a colour in it now wins over a colour left from a rename that didn't work.
+- The mod's windows no longer open by themselves at login.
+
+0.1.2 (18 Dec 2026)
+- Fixed: a GM renaming an animal that isn't branded got an empty name form and the name didn't change.
+- The window the server opens again after a rename is closed too.
+- Clearer messages when the server doesn't let you rename an animal.
+
 0.1.1 (18 Dec 2026)
 - Fixed: the game crashed when you right-clicked an animal (the mod's menu entries had no name).
 

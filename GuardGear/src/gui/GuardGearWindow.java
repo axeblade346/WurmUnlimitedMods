@@ -55,10 +55,10 @@ public final class GuardGearWindow extends WWindow {
         MainMenu mainMenu = (MainMenu) field(h, "mainMenu");
         @SuppressWarnings("unchecked") List<WurmComponent> list = (List<WurmComponent>) field(h, "components");
         SavePosManager savePos = (SavePosManager) field(h, "savePosManager");
-        for (WurmComponent c : list) if (c instanceof GuardGearWindow) return (GuardGearWindow) c;
+        for (java.util.Map.Entry<WButton, WurmComponent> e : mainMenu.getMenuSet()) if (e.getValue() instanceof GuardGearWindow) return (GuardGearWindow) e.getValue();
         GuardGearWindow w = new GuardGearWindow(h);
         mainMenu.registerComponent(TITLE, w);
-        list.add(w);
+        // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
         savePos.registerAndRefresh(w, "guardgearoptions");
         w.enforceMinimum();
         return w;

@@ -35,15 +35,14 @@ public final class AnimalColourWindows {
             SavePosManager savePos = (SavePosManager) field(h, "savePosManager");
             OptionsWindow o = new OptionsWindow(h);
             mainMenu.registerComponent(OptionsWindow.TITLE, o);
-            list.add(o);
+            // not opened here: the game opens it at login only if it was open when you last logged out (saved with its position)
             savePos.registerAndRefresh(o, "animalcolouroptions");
             o.enforceMinimum();
             options = o;
             ModifyWindow m = new ModifyWindow(h);
-            list.add(m);
             savePos.registerAndRefresh(m, "animalcolourmodify");
             m.enforceMinimum();
-            h.toggleComponent(m, false);
+            h.toggleComponent(m, false);   // the Modify window only opens from a creature's menu
             modify = m;
         } catch (Throwable e) {
             animalcolour.Flow.event("Animal Colour : could not add its windows : " + e, true);

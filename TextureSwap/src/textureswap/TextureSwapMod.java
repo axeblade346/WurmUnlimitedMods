@@ -24,11 +24,13 @@ import org.gotti.wurmunlimited.modsupport.console.ModConsole;
  *   file = file             every model or resource that uses the first file gets the second one instead
  * Loose files can be .dds/.png/.jpg textures, .wom/.dae models or .obj models (turned into a .wom in memory).
  *
- * Hooks only the game's resource lookup (Resources, PackResourceUrl, FakeResourceUrl); nothing is written to the
- * game's files.
+ * Right-click a creature > Change texture : a window to type the next picture file in (writes such a line).
+ *
+ * Hooks the game's resource lookup (Resources, PackResourceUrl, FakeResourceUrl) and its right-click menu; nothing is
+ * written to the game's files.
  */
 public class TextureSwapMod implements WurmClientMod, Configurable, PreInitable, Initable, Versioned {
-    static final String VERSION = "1.0";
+    static final String VERSION = "1.1.2";
 
     private static Properties settings = new Properties();
     private static final java.util.List<String> notes = new java.util.ArrayList<>();
@@ -90,11 +92,24 @@ public class TextureSwapMod implements WurmClientMod, Configurable, PreInitable,
             note("hook FakeResourceUrl : ok");
         } catch (Throwable e) { note("hook FakeResourceUrl FAILED : " + e); }
 
-        // the console, for answers to textureswap commands
+        // the window, and the console for answers to textureswap commands
         try {
             CtClass hud = pool.get("com.wurmonline.client.renderer.gui.HeadsUpDisplay");
-            hud.getDeclaredMethod("init").insertAfter("textureswap.Swaps.hud = this;");
-        } catch (Throwable e) { note("hook HeadsUpDisplay.init FAILED : " + e); }
+            hud.getDeclaredMethod("init").insertAfter(
+                    "{ textureswap.Swaps.hud = this; com.wurmonline.client.renderer.gui.TextureSwapWindow.attach(this); }");
+            hud.getDeclaredMethod("popupReceived").insertBefore(
+                    "if ($1 == this.popupRequestId) textureswap.Retexture.addMenu($2, this.popupTargets);");
+            hud.getDeclaredMethod("sendPopupAction").insertBefore(
+                    "if (textureswap.Retexture.menuClicked($1, this.popupTargets)) return;");
+            note("hook HeadsUpDisplay : ok");
+        } catch (Throwable e) { note("hook HeadsUpDisplay FAILED : " + e); }
+
+        // the creatures in view
+        try {
+            CtClass scl = pool.get("com.wurmonline.client.comm.ServerConnectionListenerClass");
+            for (CtMethod m : scl.getDeclaredMethods("addTheCreature")) m.insertAfter("textureswap.Retexture.listener = this;");
+            note("hook addTheCreature : ok");
+        } catch (Throwable e) { note("hook addTheCreature FAILED : " + e); }
     }
 
     @Override

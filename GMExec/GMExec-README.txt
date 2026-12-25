@@ -6,7 +6,7 @@ What it does
   The game's own "exec" sends every line at once, and the server then only takes the first # command.
 
 Safety
-  - Only enable it for AxeModTester (Mod Profiles).
+  - Only enable it for your own GM test character (Mod Profiles).
   - Locked until the Event tab shows the home server's welcome message:
       "This is a Test server for Axeblade mods"
     It locks again on every new login or reconnect, so it can't be used on Sklotopolis or any other server.
