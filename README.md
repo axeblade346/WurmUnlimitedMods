@@ -7,7 +7,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 
 | Project | What it is | Needs |
 |---|---|---|
-| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](downloads/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
+| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
 | [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](downloads/UserPacks-1.0.1.zip) | Ago's client mod loader |
@@ -17,6 +17,8 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](downloads/AreaMarker-1.0.1.zip) | Ago's client mod loader |
 | [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](downloads/SelfHelp-1.0.7.zip) | Ago's client mod loader |
 | [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
+
+WU-Upscaler 1.6.2: [Download](downloads/WU-Upscaler-1.6.2.zip).
 
 More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing. Code Names moved to the
 [personal-testing branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/personal-testing/CodeNames).
