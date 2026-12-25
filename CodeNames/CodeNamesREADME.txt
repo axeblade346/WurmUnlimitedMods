@@ -1,4 +1,4 @@
-Code Names 1.3 - client mod for Wurm Unlimited (Ago's client mod loader)
+Code Names 1.3.1 - client mod for Wurm Unlimited (Ago's client mod loader)
 =========================================================================
 
 Shows the game's code name of whatever is under the mouse in the hover tooltip
@@ -40,6 +40,8 @@ while having no model of that name. The client then drops the last part and trie
 Bugs: contact Axeblade - axeblade346 on the Sklotopolis forums, axeblade on the Wurm modding discord.
 
 Source code: https://github.com/axeblade346/WurmUnlimitedMods (CodeNames folder)
+
+1.3.1: same mod as 1.3. The only change is the licence: it now comes with the MIT licence.
 
 Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
 licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

@@ -1,4 +1,4 @@
-# Water Divining
+# Water Divining 1.3.4
 
 Client mod for Wurm Unlimited (Ago's client mod loader). Finds the water source for a well from your
 pendulum readings.
@@ -62,4 +62,7 @@ The Wurmpedia "Water divining" page for the pendulum messages, and bdew's
 [compass](https://github.com/bdew-wurm/compass) mod for the coordinates. No code was taken from them; the
 distances come from the game's own server code.
 
-**Download:** the `WaterDivining` zip on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page.
+**Download:** [downloads/WaterDivining-1.3.4.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WaterDivining-1.3.4.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

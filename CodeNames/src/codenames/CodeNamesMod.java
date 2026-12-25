@@ -19,7 +19,7 @@ import org.gotti.wurmunlimited.modsupport.console.ModConsole;
  */
 public class CodeNamesMod implements WurmClientMod, PreInitable, Initable, Configurable, Versioned {
 
-    @Override public String getVersion() { return "1.3"; }
+    @Override public String getVersion() { return "1.3.1"; }
 
     @Override
     public void configure(Properties p) {

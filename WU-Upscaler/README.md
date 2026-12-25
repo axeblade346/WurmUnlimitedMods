@@ -1,4 +1,4 @@
-# WU Upscaler
+# WU Upscaler 1.6.2
 
 Upscales Wurm Unlimited's textures 2× with AI (Real-ESRGAN) into small resource packs, one per
 section of the game's mappings.txt, for `WurmLauncher\userpacks`. You run it from a page in your
@@ -28,5 +28,7 @@ The upscaler's page, with progress, CPU, RAM, GPU and video memory use, and the 
 that loads userpacks. That's either the beta branch, or the normal branch with the
 [UserPacks](../UserPacks) mod. On the normal branch the page warns you; choose to upscale anyway.
 
-**Download:** the `WU-Upscaler` zip on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page.
+**Download:** [downloads/WU-Upscaler-1.6.2.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WU-Upscaler-1.6.2.zip).
 Full instructions and change history: [README.txt](README.txt).
+
+**Licence:** MIT for Axeblade's own code; `womlib.py` and the AI models belong to others. See [LICENSE.txt](LICENSE.txt).

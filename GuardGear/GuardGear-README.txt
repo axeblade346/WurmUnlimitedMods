@@ -1,4 +1,4 @@
-Guard Gear 0.6 (proof of concept) - by Axeblade
+Guard Gear 0.6.1 (proof of concept) - by Axeblade
 
 What it does
   Tower and kingdom guards that wear or hold gear are drawn with the game's own player body and dressed in that
@@ -40,3 +40,8 @@ Install (client closed)
 
 Remove (client closed)
   Delete mods\guardgear, mods\guardgear.properties and this readme.
+
+0.6.1: its window stays open or closed as you left it at the next login, and it now comes with the MIT licence.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

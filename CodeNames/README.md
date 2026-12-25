@@ -1,4 +1,4 @@
-# Code Names 1.3
+# Code Names 1.3.1
 
 > **For personal use or testing only.** Not for general use: this mod is on the `personal-testing` branch,
 > unfinished or made for one person's own setup. Use it at your own risk.
@@ -23,7 +23,7 @@ Console (F1): `codenames on|off`, `codenames files on|off`, `codenames all on|of
 
 It only shows names the client already has; nothing is sent to the server.
 
-**Download:** [downloads/CodeNames-1.3-personal.zip](../downloads/CodeNames-1.3-personal.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [downloads/CodeNames-1.3.1-personal.zip](../downloads/CodeNames-1.3.1-personal.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

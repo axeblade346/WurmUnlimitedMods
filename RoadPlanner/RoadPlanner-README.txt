@@ -1,4 +1,4 @@
-Road Planner 2.0 - client mod (formerly Survey Recorder) for Wurm Unlimited (Ago's client mod loader)
+Road Planner 2.0.1 - client mod (formerly Survey Recorder) for Wurm Unlimited (Ago's client mod loader)
 
 What it does
   * Saves every reading you take yourself (the "Your current coordinates are", "Dirt above rock"
@@ -126,3 +126,8 @@ Tile list in Excel (tools folder, needs Python 3, no extra packages)
 tiles) and readings, the track name, Export area (radius and name) / Export all / Status / Clear memory
 (asks first), and a line showing what is remembered. Every control runs the same rp command, so the
 window and the console always agree; settings are saved in RoadPlanner\settings.properties as before.
+
+2.0.1: its window stays open or closed as you left it at the next login, and it now comes with the MIT licence.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

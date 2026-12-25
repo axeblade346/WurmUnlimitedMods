@@ -1,4 +1,4 @@
-# GM exec 1.1
+# GM exec 1.1.1
 
 > **For personal use or testing only.** Not for general use: this mod is on the `personal-testing` branch,
 > unfinished or made for one person's own setup. Use it at your own risk.
@@ -9,6 +9,6 @@ The [exec](exec) folder has the Guard Gear test item sets (gg-*.txt); copy them 
 
 Details: [GMExec-README.txt](GMExec-README.txt).
 
-**Download:** [downloads/GMExec-1.1-personal.zip](../downloads/GMExec-1.1-personal.zip) (mod and exec files, laid out for the WurmLauncher folder).
+**Download:** [downloads/GMExec-1.1.1-personal.zip](../downloads/GMExec-1.1.1-personal.zip) (mod and exec files, laid out for the WurmLauncher folder).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

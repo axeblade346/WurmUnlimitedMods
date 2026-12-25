@@ -1,4 +1,4 @@
-GM exec 1.1 - by Axeblade
+GM exec 1.1.1 - by Axeblade
 
 What it does
   Runs the GM "#" lines of a console exec file one at a time, with a pause between them.
@@ -24,3 +24,8 @@ Settings (mods\gmexec.properties)
 
 Log
   mods\gmexec\gmexec.log
+
+1.1.1: two lines in the texts reworded, and it now comes with the MIT licence. The mod itself is the same as 1.1.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

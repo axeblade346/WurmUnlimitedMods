@@ -1,4 +1,4 @@
-User Packs 1.0 - the WurmLauncher\userpacks folder for the normal (default branch) game client
+User Packs 1.0.1 - the WurmLauncher\userpacks folder for the normal (default branch) game client
 ==============================================================================================
 
 Please contact Axeblade for any bugs:
@@ -31,3 +31,9 @@ Server packs
 Files
   mods\userpacks.properties, mods\userpacks\userpacks.jar   the mod
   Source code: https://github.com/axeblade346/WurmUnlimitedMods (UserPacks folder)
+
+Changes
+  1.0.1: same mod as 1.0. The only change is the licence: it now comes with the MIT licence.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

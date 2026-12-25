@@ -1,4 +1,4 @@
-Water divining ( V#: 1.3.3 ) by Axeblade
+Water divining ( V#: 1.3.4 ) by Axeblade
 =========================================
 
 Finds the water source for a well from your pendulum readings.
@@ -57,3 +57,9 @@ before any rounding.
 
 The mod only reads messages and your position. It sends nothing to the server and does not move
 your character. Right-clicking a marker asks the server about an item it does not have, which does nothing.
+
+Changes
+- 1.3.4 : same mod as 1.3.3. The only change is the licence: it now comes with the MIT licence.
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
