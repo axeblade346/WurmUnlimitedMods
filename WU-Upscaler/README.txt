@@ -1,4 +1,4 @@
-WU Upscaler 1.6.1 - upscales Wurm Unlimited's textures 2x into packs for WurmLauncher\userpacks
+WU Upscaler 1.6.2 - upscales Wurm Unlimited's textures 2x into packs for WurmLauncher\userpacks
 ==========================================================================================
 
 What it does
@@ -111,3 +111,7 @@ Files
     the folder they are in. For sharper faces use the game's own face texture resolution setting.
     The next run puts the original face parts back and repacks only the UP_player_* packs that
     hold them - copy those packs to userpacks again.
+
+1.6.2
+  * Same tool as 1.6.1. The only change is the licence: Axeblade's own code in it is now under the
+    MIT licence, see LICENSE.txt for the parts that belong to others.

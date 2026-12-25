@@ -88,6 +88,6 @@ public class UserPacksMod implements WurmClientMod, Initable, Versioned {
 
     @Override
     public String getVersion() {
-        return "1.0";
+        return "1.0.1";
     }
 }

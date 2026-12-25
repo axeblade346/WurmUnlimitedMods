@@ -1,4 +1,4 @@
-# User Packs 1.0
+# User Packs 1.0.1
 
 Client mod for Wurm Unlimited (Ago's client mod loader). The beta branch of Wurm Unlimited loads
 every `.jar` in `WurmLauncher\userpacks` as a resource pack; the normal branch doesn't. This mod
@@ -11,6 +11,6 @@ adds the same loading to the normal client:
 Useful for the [WU-Upscaler](../WU-Upscaler) packs, texture packs and model replacements when you
 don't want the beta branch. See [UserPacksREADME.txt](UserPacksREADME.txt).
 
-**Download:** [downloads/UserPacks-1.0.zip](../downloads/UserPacks-1.0.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [downloads/UserPacks-1.0.1.zip](../downloads/UserPacks-1.0.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
