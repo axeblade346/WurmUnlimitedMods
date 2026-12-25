@@ -40,3 +40,6 @@ while having no model of that name. The client then drops the last part and trie
 Bugs: contact Axeblade - axeblade346 on the Sklotopolis forums, axeblade on the Wurm modding discord.
 
 Source code: https://github.com/axeblade346/WurmUnlimitedMods (CodeNames folder)
+
+Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
+licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

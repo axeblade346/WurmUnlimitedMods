@@ -1,4 +1,7 @@
-# Code Names
+# Code Names 1.3
+
+> **For personal use or testing only.** Not for general use: this mod is on the `personal-testing` branch,
+> unfinished or made for one person's own setup. Use it at your own risk.
 
 Client mod for Wurm Unlimited (Ago's client mod loader). Adds the game's code name of whatever is
 under the mouse to the hover tooltip. Works with the normal tooltip and with SkloGraphics' hover card.
@@ -20,4 +23,7 @@ Console (F1): `codenames on|off`, `codenames files on|off`, `codenames all on|of
 
 It only shows names the client already has; nothing is sent to the server.
 
-**Download:** the `CodeNames` zip on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page.
+**Download:** [downloads/CodeNames-1.3-personal.zip](../downloads/CodeNames-1.3-personal.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+
+**Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
