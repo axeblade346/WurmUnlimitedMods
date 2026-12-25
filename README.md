@@ -15,6 +15,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
 | [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](downloads/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
+| [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](downloads/SelfHelp-1.0.7.zip) | Ago's client mod loader |
 | [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
 
 More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing.
@@ -23,7 +24,7 @@ More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedM
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights, ModProfiles): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`. ModProfiles also needs [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager); install that first.
 - **Userpacks** (SkloPlanters): copy the zip's `userpacks` folder into `WurmLauncher`.
 
