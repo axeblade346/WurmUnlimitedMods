@@ -8,7 +8,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 | Project | What it is | Needs |
 |---|---|---|
 | [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
-| [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
+| [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling, and turns `.png` / `.jpg` pictures into `.dds` textures. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
 | [CodeNames](CodeNames) | Client mod: the hover tooltip shows the code name of what is under the mouse (`img.texture.cave.marble`, `model.rune.magranon.rift crystal.cherrywood.`) and the file it was loaded from. | Ago's client mod loader |
 | [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |

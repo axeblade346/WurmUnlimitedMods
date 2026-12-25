@@ -1151,6 +1151,14 @@ def main():
     xs = sub.add_parser('xsi2obj', help='old Softimage dotXSI models (.xsi, a file or a whole folder) -> .obj/.mtl with textures, for Blender')
     xs.add_argument('path', help='an .xsi file or a folder (all .xsi in it and its subfolders)')
     xs.add_argument('-o', '--out', help='output: .obj base path for a file, folder for a folder (default: next to the file / <folder>_obj)')
+    td = sub.add_parser('todds', help='.png/.jpg (also .tga/.bmp) pictures -> .dds textures with mipmaps, a file or a whole folder')
+    td.add_argument('path', help='a picture file or a folder (all pictures in it and its subfolders)')
+    td.add_argument('-o', '--out', help='output: .dds path for a file, folder for a folder (default: next to each picture)')
+    td.add_argument('--format', default='auto', choices=['auto', 'dxt1', 'dxt5', 'rgba'],
+                    help='auto (default) = DXT5 when the picture has transparency or is a normal map (_n), else DXT1')
+    td.add_argument('--no-mipmaps', action='store_true', help="don't write mipmaps (the game's textures all have them)")
+    td.add_argument('--resize', action='store_true', help='resize to the nearest power of two (256, 512, 1024, 2048 ...) when it is not one')
+    td.add_argument('--redo', action='store_true', help='convert again even if the .dds is newer than the picture')
     mp = sub.add_parser('mappings', help="find the mappings.txt lines that use files in a folder; export texture variants")
     mp.add_argument('folder')
     mp.add_argument('--file', help='mappings.txt to use (default: mappings.txt next to wom_tool.py)')
@@ -1185,6 +1193,9 @@ def main():
             print('%s: %d object%s, %d faces -> %s.obj%s' % (os.path.basename(args.path), objs, '' if objs == 1 else 's', faces,
                   out or os.path.splitext(args.path)[0], ('  (texture not found: %s)' % ', '.join(missing)) if missing else ''))
         return
+    if args.cmd == 'todds':
+        import womdds
+        sys.exit(1 if womdds.to_dds_path(args.path, args.out, args.format, not args.no_mipmaps, args.resize, args.redo) else 0)
     if args.cmd == 'mappings':
         fo = os.path.abspath(args.folder)
         mt = find_mappings(args.file)
