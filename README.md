@@ -10,8 +10,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [CodeNames](CodeNames) | Client mod: the hover tooltip shows the code name of what is under the mouse (`img.texture.cave.marble`, `model.rune.magranon.rift crystal.cherrywood.`) and the file it was loaded from. | Ago's client mod loader |
-| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
+| [UserPacks 1.0](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. | Ago's client mod loader |
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: adds the corner heights, the height above the floor and the slopes of a cave ceiling to its mouse-over text, which the game never shows. | Ago's client mod loader |
 
@@ -30,7 +29,6 @@ Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade,
 | [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](downloads/RemasterFix-1.0.1-beta.zip) |
 | [Cave Heights](CaveHeights) | 1.3.0 | Corner heights and slopes of cave ceilings and floors, and water depth, in the mouse-over text | [zip](downloads/CaveHeights-1.3.0-beta.zip) |
 | [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](downloads/AssistedContinueCrafting-1.4.1-beta.zip) |
-| [Sklo Planters](SkloPlanters) | 0.1 | Old beta copy. The new version 0.2 is on [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/SkloPlanters) | [zip](downloads/SkloPlanters-0.1-beta.zip) |
 
 **Bundles:** [BML Style + Sermon Style + Player Groups](downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](downloads/AutorunLock-WaypointBeam-bundle-beta.zip).
 
@@ -41,7 +39,7 @@ Rename it to `.properties` (game closed) to turn the mod on.
 
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (CodeNames, UserPacks, WaterDivining, CaveHeights): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (UserPacks, WaterDivining, CaveHeights): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`.
 
 ## Building the mods from source
@@ -51,12 +49,11 @@ Compile against the jars of your own game (Java 8):
 ```
 set WL=C:\Program Files (x86)\Steam\steamapps\common\Wurm Unlimited\WurmLauncher
 set CP=%WL%\client.jar;%WL%\common.jar;%WL%\javassist.jar;%WL%\lib\client-modlauncher-parent-0.10.1.jar
-javac -source 8 -target 8 -d build -cp "%CP%" CodeNames\src\codenames\*.java
-jar cf codenames.jar -C build codenames
+javac -source 8 -target 8 -d build -cp "%CP%" UserPacks\src\userpacks\*.java
+jar cf userpacks.jar -C build userpacks
 ```
 
-Use `UserPacks\src\userpacks\*.java` and `userpacks.jar` / `-C build userpacks` the same way, and
-`WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade`, and
+Use `WaterDivining\src\axeblade\wurm\divining\*.java` with `divining.jar` / `-C build axeblade` the same way, and
 `CaveHeights\src\axeblade\wurm\caveheights\*.java` with `caveheights.jar` / `-C build axeblade`.
 
 ## Licence
