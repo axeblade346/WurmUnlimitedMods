@@ -14,6 +14,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](downloads/WaterDivining-1.3.4.zip) | Ago's client mod loader |
 | [CaveHeights](CaveHeights) | Client mod: corner heights and slopes of cave ceilings, floors and side walls, and how deep the water is, in the mouse-over text and drawn on the tile itself. [Download](downloads/CaveHeights-1.5.1.zip) | Ago's client mod loader |
 | [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](downloads/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
+| [PlayerLauncher](PlayerLauncher) | Windows tool: starts several of your characters one after the other, each with its own mods, and logs them in. [Download](downloads/PlayerLauncher-1.0.0.zip) | [ModProfiles](ModProfiles) and what that needs |
 | [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](downloads/AreaMarker-1.0.1.zip) | Ago's client mod loader |
 | [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](downloads/SelfHelp-1.0.7.zip) | Ago's client mod loader |
 | [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
@@ -29,6 +30,7 @@ More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedM
   follow the README in the zip.
 - **Mods** (UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp, AreaMarker): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`. ModProfiles also needs [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager); install that first.
+- **PlayerLauncher**: install ModProfiles first, then unzip everything into `WurmLauncher` and run `Launch_Players_Setup.bat`.
 - **Userpacks** (SkloPlanters): copy the zip's `userpacks` folder into `WurmLauncher`.
 
 ## Building the mods from source
