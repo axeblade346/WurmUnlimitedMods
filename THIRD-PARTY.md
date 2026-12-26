@@ -19,7 +19,7 @@ they belong to their makers and keep their own licences or terms. If you reuse s
   [Real-ESRGAN releases](https://github.com/xinntao/Real-ESRGAN) only when you ask them to. It keeps its own licence.
 - **three.js** and OrbitControls, built into the WOM Viewer page: Copyright (c) 2010-2026 three.js authors, MIT licence,
   see THREEJS_LICENSE.txt.
-- **Sklo Planters**: the models are made from the game's own pot and plant models, which belong to Code Club AB. The MIT
+- **Sklo Planters**: the models are made from the game's own pot and plant models and, since 0.3, include their textures. They belong to Code Club AB. The MIT
   licence covers only the scripts, the settings and the mappings file.
 
 ## Needed, but not included
