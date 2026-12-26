@@ -34,7 +34,7 @@ the code that works with Spike's mod is in `SpikeAddon.java`, marked `[Spike]`.
 
 Full description: [ModProfiles-README.txt](ModProfiles-README.txt).
 
-**Download:** [ModProfiles-2.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/ModProfiles-2.1.zip). Close the game, then copy everything in the zip into `WurmLauncher`.
+**Download:** [ModProfiles-2.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/ModProfiles-2.1/ModProfiles-2.1.zip). Close the game, then copy everything in the zip into `WurmLauncher`.
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) and [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
