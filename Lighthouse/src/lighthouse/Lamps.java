@@ -56,7 +56,10 @@ public final class Lamps {
     private static long nextLook, nextSave;
     private static String server = "";
     private static int near;
-    private static List<String> lampsNear = new ArrayList<>();
+    /** the lighthouses the game shows now, lit or not, with how it knows they are lit, and the other street lamps */
+    private static Map<Lamp, String> namedNear = new LinkedHashMap<>();
+    private static List<String> othersNear = new ArrayList<>();
+    private static final int LISTED = 20;
 
     private Lamps() {
     }
@@ -95,8 +98,7 @@ public final class Lamps {
             stopGlows();
             return;
         }
-        String name = world.getServerName();
-        name = name == null ? "" : name.replaceAll("[\\t\\r\\n]", " ").trim();
+        String name = clean(world.getServerName());
         if (!name.equals(server)) {
             server = name;
             missingSince.clear();
@@ -109,8 +111,10 @@ public final class Lamps {
         int layer = world.getPlayerLayer();
 
         Set<Long> there = new HashSet<>();                               // lamps the game knows about, lit or not
-        Set<Long> resting = new HashSet<>();                             // named, but out by day as street lamps are : still remembered
-        List<String> seen = new ArrayList<>();
+        long clock = world.getWurmTime();
+        int hour = clock < 86400 ? 18 : (int) (clock % 86400 / 3600);     // no time from the server yet : 18 says nothing about a lamp
+        Map<Lamp, String> lampsNow = new LinkedHashMap<>();
+        List<String> others = new ArrayList<>();
         List<Lamp> list = new ArrayList<>();
         for (GroundItemCellRenderable item : items(world).values()) {
             GroundItemData data = (GroundItemData) itemData.get(item);
@@ -121,28 +125,29 @@ public final class Lamps {
             Name named = name(data);
             String sign = litSign(item, data.getName(), model);
             boolean lit = sign != null;
-            seen.add(data.getName() + " (" + data.getDescription() + ") : " + (lit ? "lit (" + sign + ")" : "not lit") + ", "
-                    + (named == null ? "not named as a lighthouse" : (lit ? "a lighthouse" : "a lighthouse when it is lit") + " with "
-                    + (named.beams == 0 ? Config.beams : named.beams) + " beam(s)" + (named.pulse ? " and pulse" : "")));
-            if (named == null) continue;
-            if (lit) list.add(lamp(item, data, named));
-            else if (night < 0.9f) resting.add(data.getId());
+            if (named == null) {
+                others.add(data.getName() + " (" + data.getDescription() + ") : " + (lit ? "lit (" + sign + ")" : "not lit"));
+                continue;
+            }
+            Lamp l = lamp(item, data, named).seen(memory.get(server, data.getId()), lit, hour);
+            lampsNow.put(l, lit ? sign : "");
+            if (lit) list.add(l);
         }
-        near = list.size();
-        lampsNear = seen;
+        near = lampsNow.size();
+        namedNear = lampsNow;
+        othersNear = others;
         if (Config.remember && !server.isEmpty()) {
-            Set<Long> lit = new HashSet<>();
-            for (Lamp l : list) {
-                lit.add(l.id);
-                if (l.layer >= 0) memory.put(l);
+            Set<Long> named = new HashSet<>();
+            for (Lamp l : lampsNow.keySet()) {
+                named.add(l.id);
+                if (l.layer >= 0) memory.put(l);                          // lit or not : the name counts
             }
             for (Lamp l : memory.on(server)) {
-                if (lit.contains(l.id)) {
+                if (named.contains(l.id)) {
                     missingSince.remove(l.id);
                     continue;
                 }
-                if (resting.contains(l.id)) continue;
-                if (there.contains(l.id)) {                               // out at night, or renamed
+                if (there.contains(l.id)) {                               // renamed to something else
                     memory.forget(server, l.id);
                     continue;
                 }
@@ -156,7 +161,7 @@ public final class Lamps {
                         continue;
                     }
                 } else missingSince.remove(l.id);
-                if (d <= Config.rememberedMetres) list.add(l);
+                if (d <= Config.rememberedMetres && !l.out) list.add(l);
             }
             if (memory.changed() && now >= nextSave) {
                 nextSave = now + SAVE_MS;
@@ -202,6 +207,16 @@ public final class Lamps {
 
     private static boolean street(String model) {
         return model != null && model.contains("light.lamp.street");
+    }
+
+    /** the name of the server the game is on now, "" when not known */
+    static String serverNow() {
+        World world = org.gotti.wurmunlimited.modsupport.ModClient.getWorld();
+        return world == null ? "" : clean(world.getServerName());
+    }
+
+    private static String clean(String name) {
+        return name == null ? "" : name.replaceAll("[\\t\\r\\n]", " ").trim();
     }
 
     static void lookNow() {
@@ -260,6 +275,14 @@ public final class Lamps {
                 g = c.g / most;
                 b = c.b / most;
             }
+        } else if (data.getColor() != null) {                             // off : the dye, when the server sent it
+            Color c = data.getColor();
+            float most = Math.max(c.r, Math.max(c.g, c.b));
+            if (most > 0.02f) {
+                r = c.r / most;
+                g = c.g / most;
+                b = c.b / most;
+            }
         }
         float up = LIGHT_HEIGHT * Math.max(0.2f, data.getScale());
         if (light != null) {
@@ -267,7 +290,8 @@ public final class Lamps {
             if (flame > 0.3f && flame < 12f) up = Math.round(flame * 10f) / 10f;
         }
         float h = item.getHPos() + up + Config.raise;
-        return new Lamp(server, data.getId(), item.getXPos(), item.getYPos(), h, item.getLayer(), r, g, b, name.beams, name.pulse, true);
+        return new Lamp(server, data.getId(), item.getXPos(), item.getYPos(), h, item.getLayer(), r, g, b, name.beams, name.pulse, true,
+                Name.of(data.getDescription(), data.getName()).replaceAll("[\\s\"]+", " ").trim(), item.getHPos());
     }
 
     /** the soft glow at each lamp, and the light of each beam on the ground where there is no spotlight */
@@ -351,16 +375,54 @@ public final class Lamps {
         if (hud != null) hud.consoleOutput(text);
     }
 
+    /** what is on, and where every lighthouse is : the ones near you and the remembered ones, nearest first */
+    static List<String> report() {
+        List<String> out = new ArrayList<>();
+        List<Lamp> remembered = memory.on(server);
+        out.add("Lighthouse : " + (failed ? "stopped by an error, see client.log" : Config.enabled ? "on" : "off") + ", " + near
+                + " near you, " + remembered.size() + " remembered on this server, " + shown.length + " shown now, spotlight : "
+                + (Spot.works() ? "on" : "off"));
+        if (Config.remember) {
+            out.add("Be close to a lighthouse once, lit or not, and it is remembered. After that you see it from up to "
+                    + Math.round(Config.rememberedMetres) + " metres away.");
+        } else out.add("Remembering is off (rememberLighthouses) : you only see lighthouses near you.");
+        Set<Long> kept = new HashSet<>(), live = new HashSet<>();
+        for (Lamp l : remembered) kept.add(l.id);
+        Map<Lamp, String> all = new LinkedHashMap<>();
+        for (Map.Entry<Lamp, String> e : namedNear.entrySet()) {
+            Lamp l = e.getKey();
+            live.add(l.id);
+            int beams = l.beams();
+            all.put(l, "near you, " + (e.getValue().isEmpty() ? "not lit" : "lit (" + e.getValue() + ")") + ", "
+                    + (kept.contains(l.id) ? "remembered" : l.layer < 0 ? "not remembered (in a cave)" : "not remembered")
+                    + (l.litByDay ? ", lit by day" : "") + ", " + beams + (beams == 1 ? " beam" : " beams") + (l.pulse ? " and pulse" : ""));
+        }
+        for (Lamp l : remembered) {
+            int beams = l.beams();
+            if (!live.contains(l.id)) all.put(l, "remembered" + (l.out ? " (off when last seen at night, so no beam until you see it lit)" : "")
+                    + (l.litByDay ? ", lit by day" : "") + ", " + beams + (beams == 1 ? " beam" : " beams") + (l.pulse ? " and pulse" : ""));
+        }
+        List<Lamp> order = new ArrayList<>(all.keySet());
+        order.sort((a, b) -> Double.compare(a.distanceTo(playerX, playerY), b.distanceTo(playerX, playerY)));
+        String map = MapLink.of(server, System.currentTimeMillis());
+        for (Lamp l : order.subList(0, Math.min(LISTED, order.size()))) {
+            out.add("  " + l.title() + " : " + l.place() + ", " + Math.round(l.distanceTo(playerX, playerY)) + " metres away, " + all.get(l));
+            if (map != null) out.add("    " + l.mapLink(map));
+        }
+        if (order.size() > LISTED) out.add("  and " + (order.size() - LISTED) + " more, farther away");
+        if (map == null && !order.isEmpty()) out.add("No map link known for this server yet. On Sklotopolis, type /gps once.");
+        if (!othersNear.isEmpty()) out.add("Other street lamps near you, not named as a lighthouse : " + othersNear.size());
+        for (int i = 0; i < Math.min(5, othersNear.size()); i++) out.add("  " + othersNear.get(i));
+        return out;
+    }
+
     /** lighthouse, lighthouse on, lighthouse off, lighthouse forget, lighthouse reload, lighthouse [setting] [value] */
     static void console(String input) {
         String[] p = input.split("\\s+", 3);
         String word = p.length > 1 ? p[1] : "";
         try {
             if (word.isEmpty()) {
-                say("Lighthouse : " + (failed ? "stopped by an error, see client.log" : Config.enabled ? "on" : "off") + ", " + near
-                        + " near you, " + memory.on(server).size() + " remembered on this server, spotlight : " + (Spot.works() ? "on" : "off"));
-                say("Street lamps the game shows now : " + lampsNear.size());
-                for (int i = 0; i < Math.min(10, lampsNear.size()); i++) say("  " + lampsNear.get(i));
+                for (String s : report()) say(s);
                 say("Commands : lighthouse on, off, forget, reload, or a setting and its value, such as : lighthouse turnSeconds 20");
                 say("Settings : " + String.join(", ", Config.KEYS));
             } else if (word.equalsIgnoreCase("on") || word.equalsIgnoreCase("off")) {

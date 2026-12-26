@@ -1,4 +1,4 @@
-Lighthouse 1.1.1, by Axeblade (axeblade346)
+Lighthouse 1.1.3, by Axeblade (axeblade346)
 A client mod for Wurm Unlimited : a lit streetlamp with the right name becomes a lighthouse with a turning light.
 
 HOW TO USE IT
@@ -23,14 +23,20 @@ WHAT YOU SEE
    own softer lights, and so do all of them without SkloGraphics.
 
 REMEMBERED LIGHTHOUSES
-The server only sends lamps that are near you. The mod remembers lighthouses you have passed and keeps showing their beam
-from farther away, so you can steer by them at sea. If one goes out or is moved while you are away, you only notice when
+The server only sends lamps that are near you, so be close to a lighthouse once, lit or not. From then on the mod remembers it
+(after a restart as well) and keeps showing its beam from farther away, up to the setting rememberedDistance (in tiles), so you can steer by them at sea. If one goes out or is moved while you are away, you only notice when
 you come near it again. To turn this off : lighthouse rememberLighthouses false
-They are kept in mods/lighthouse/lighthouses.txt, for each server.
+They are kept in mods/lighthouse/lighthouses.txt, for each server. Lighthouses in caves are not remembered.
+Every lamp with a lighthouse name is remembered. It is forgotten when you come near and it is gone or has another name.
+The server puts most lamps out by day, so a lamp you see off by day still shows its beam at night. A lamp that is off
+between 20:00 and 4:00 should have been lit : it stays in the list, but shows no beam until you see it lit again.
+A lamp you only saw while it was off can show in the wrong colour, until you see it lit once.
 
 CONSOLE
-lighthouse                      what is on, how many are remembered, and what the mod sees
-                                of each street lamp near you
+lighthouse                      what is on, and a list of the lighthouses near you and the remembered ones, nearest first :
+                                X, Y and Z as /gps shows them (Z = height above water of the ground at the lamp, in
+                                dirt), how far away, and a link to the web map. Sklotopolis sends the link of its map
+                                when you log in and with /gps. On servers that don't send one there is no link.
 lighthouse on / off             the whole mod
 lighthouse forget               forgets the remembered lighthouses of this server
 lighthouse reload               reads mods/lighthouse.properties again
@@ -39,6 +45,10 @@ lighthouse turnSeconds 20       changes any setting at once and saves it, such a
 All settings are explained in mods/lighthouse.properties.
 
 CHANGES
+1.1.3  A lamp with a lighthouse name is remembered when you pass it, also when it is off.
+       Fixed : a lighthouse was forgotten when you were near it just after 5:00, when the server puts the lamps out.
+1.1.2  The console command lighthouse lists every lighthouse, near you or remembered, with its X, Y, Z, how far away it
+       is and a link to the web map. It also says that you have to be close to a lighthouse once.
 1.1.1  Thicker beams (setting beamWidth, now 20).
        Fixed : no moving light on the ground at some lighthouses when more than one was near, such as "Lighthouse 6 Pulse"
        next to "Lighthouse 3". There were not enough spotlights for all of them.

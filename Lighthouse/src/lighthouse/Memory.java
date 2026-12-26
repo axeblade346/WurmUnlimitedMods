@@ -55,6 +55,10 @@ final class Memory {
         apply(k, r);
     }
 
+    Lamp get(String server, long id) {
+        return all.get(key(server, id));
+    }
+
     void forget(String server, long id) {
         String k = key(server, id);
         if (!all.containsKey(k)) return;
@@ -81,7 +85,7 @@ final class Memory {
     void save() throws java.io.IOException {
         load();
         List<String> lines = new ArrayList<>();
-        lines.add("# Lighthouses you have passed : server, lamp number, x, y and height in metres, red, green, blue, beams (0 = as set), pulse");
+        lines.add("# Lighthouses you have passed : server, lamp number, x, y and height in metres, red, green, blue, beams (0 = as set), pulse, height of the ground, off (at night) or day (lit by day), name");
         for (Lamp l : all.values()) lines.add(l.line());
         Files.createDirectories(file.getParent());
         Config.write(file, lines);

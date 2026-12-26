@@ -42,6 +42,8 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
             CtClass hud = pool.get("com.wurmonline.client.renderer.gui.HeadsUpDisplay");
             hud.getDeclaredMethod("init").insertAfter(
                     "{ lighthouse.Rename.hud = this; com.wurmonline.client.renderer.gui.LighthouseWindow.attach(this); }");
+            hud.getMethod("textMessage", "(Ljava/lang/String;FFFLjava/lang/String;)V").insertBefore("lighthouse.MapLink.text($1, $5);");
+            hud.getMethod("textMessage", "(Ljava/lang/String;Ljava/util/List;)V").insertBefore("lighthouse.MapLink.parts($1, $2);");
             hud.getDeclaredMethod("popupReceived").insertBefore(
                     "if ($1 == this.popupRequestId) lighthouse.Rename.menu($2, this.popupTargets);");
             hud.getDeclaredMethod("sendPopupAction").insertBefore(
@@ -88,6 +90,6 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
 
     @Override
     public String getVersion() {
-        return "1.1.1";
+        return "1.1.3";
     }
 }
