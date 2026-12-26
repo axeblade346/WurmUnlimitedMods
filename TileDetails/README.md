@@ -4,6 +4,9 @@ Client mod for Wurm Unlimited (Ago's client mod loader). Shows the corner height
 of cave ceilings, floors and side walls, drawn on the tile under the mouse, and in road builder mode on the tiles ahead of
 you. It also shows how deep the water is. This mod was called **Cave Heights** until version 1.5.1.
 
+> **Coming from Cave Heights? Remove the old mod first.** With the game closed, delete `caveheights.properties` and the
+> `caveheights` folder from `WurmLauncher/mods`. Tile Details replaces it, and the two should not run together.
+
 The game already keeps these heights; the mod only shows them.
 
 ## Road builder mode
@@ -106,13 +109,15 @@ See [TileDetailsREADME.txt](TileDetailsREADME.txt) and [mods/tiledetails.propert
 
 ## Coming from Cave Heights
 
-Copy your settings from `mods/caveheights.properties` into `tiledetails.properties`, then rename `caveheights.properties` to
-`caveheights.properties_disabled`, so the two don't both run.
+Want to keep your settings? Copy them from `mods/caveheights.properties` into `tiledetails.properties` first. Then delete
+`caveheights.properties` and the `caveheights` folder from `mods` (game closed).
 
 Newer versions of Axeblade's Livemap have the same ceiling lines built in. When those are on
 (`livemap caveheights on|off`), this mod leaves the ceiling to Livemap, so the lines show once.
 
 It only reads what the client already has; nothing is sent to the server.
+
+**Remove the old Cave Heights mod first** if you have it (see above).
 
 **Download:** [TileDetails-2.0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/TileDetails-2.0.3.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
