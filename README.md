@@ -22,7 +22,7 @@ Ready-to-install zips are on the [Releases](https://github.com/axeblade346/WurmU
 |---|---|---|---|
 | [BML Style](BmlStyle) | 1.6.1 | A better look for server windows and chat; needed by the next two | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-1.6.1-beta.zip) |
 | [Sermon Style](SermonStyle) | 0.7 | Easier-to-read Sklotopolis sermon tracker windows, Sermon and Event tab. Needs BML Style | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SermonStyle-0.7/SermonStyle-0.7-beta.zip) |
-| [Player Groups](PlayerGroups) | 1.4 | Mains and alts in matching colours, staff rank tags. Needs BML Style | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerGroups-1.4/PlayerGroups-1.4-beta.zip) |
+| [Player Groups](PlayerGroups) | 1.4.1 | Mains and alts in matching colours, staff rank tags. Needs BML Style | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerGroups-1.4.1/PlayerGroups-1.4.1-beta.zip) |
 | [Autorun Lock](AutorunLock) | 1.5.3 | Autorun that keeps a straight line, stops at slopes, gaps, deep water and thorn bushes, follows highways and bridges, rides and sails | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-1.5.3-beta.zip) |
 | [Waypoint Beam](WaypointBeam) | 2.5.2 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.5.2/WaypointBeam-2.5.2-beta.zip) |
 | [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/RemasterFix-1.0.1/RemasterFix-1.0.1-beta.zip) |
@@ -30,7 +30,7 @@ Ready-to-install zips are on the [Releases](https://github.com/axeblade346/WurmU
 | [Lighthouse](Lighthouse) | 1.1.1 | A lit streetlamp renamed to "Lighthouse" gets 1 to 8 turning beams of light that you can see from far away, and can pulse | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Lighthouse-1.1.1/Lighthouse-1.1.1-beta.zip) |
 | [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AssistedContinueCrafting-1.4.1/AssistedContinueCrafting-1.4.1-beta.zip) |
 
-**Bundles:** [BML Style + Sermon Style + Player Groups](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip).
+**Bundles:** [BML Style + Sermon Style + Player Groups](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/BmlBundle-1.1) and [Autorun Lock + Waypoint Beam](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip).
 
 Cave Heights is finished and moved to [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/CaveHeights).
 

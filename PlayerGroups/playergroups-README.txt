@@ -1,4 +1,4 @@
-Player Groups 1.4 - by Axeblade (axeblade346 on the Sklotopolis forums)
+Player Groups 1.4.1 - by Axeblade (axeblade346 on the Sklotopolis forums)
 
 See who is who: a player's main characters and alts in matching colours, and staff ranks as tags. Client side
 only: your lists stay on your computer and nothing is sent to the server. Needs BML Style (mods\bmlstyle).
@@ -9,6 +9,7 @@ What it does
   - Rank tags such as [GM] or [CA] before names, from the public staff list on the Sklotopolis forums.
   - [TP] tags for trusted players you list yourself (normal players, not staff).
   - Event mode for staff: a timed tag for 2 hours (or a 10 minute test) that is kept when you log in again.
+    The rank tags are bright teal while it is on (eventColour in the settings).
 
 Use
   Main menu > Player groups opens the window (console: playergroups). It starts closed.
@@ -29,6 +30,7 @@ Install: close the game, copy the mods folder of the zip into WurmLauncher, and 
 Update: keep your own groups.txt, trusted.txt and playergroups.properties.
 
 Changes
+  1.4.1 : event mode tags are bright teal instead of dark red, which was hard to read; new setting eventColour.
   1.4 : tags are before the brackets of a sender ([CA]<Name>); senderOnlyNames for names that are also normal words.
   1.3 : one row per group in the window.
   1.2 : [TP] tags for trusted players.

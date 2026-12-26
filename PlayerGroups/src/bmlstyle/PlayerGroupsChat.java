@@ -72,7 +72,7 @@ final class PlayerGroupsChat implements ChatDecorator {
             while (rankAt < insertions.size() && insertions.get(rankAt).start - 1 == i) {
                 if (part.length() > 0) { out.add(new MulticolorLineSegment(part.toString(), (byte) activeCode)); part.setLength(0); }
                 StaffRoster.RankedName rank = insertions.get(rankAt++);
-                byte tagColour = EventMode.active() ? BmlStyle.code(0x8B0000) : sourceColours[i];
+                byte tagColour = EventMode.active() ? BmlStyle.code(PlayerGroupsSettings.eventColour) : sourceColours[i];
                 out.add(new MulticolorLineSegment("[" + rank.rank.label + "]", tagColour));
                 activeCode = -1;
             }

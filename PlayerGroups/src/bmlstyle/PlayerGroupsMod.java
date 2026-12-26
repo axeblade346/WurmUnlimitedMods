@@ -141,7 +141,7 @@ public final class PlayerGroupsMod implements WurmClientMod, Configurable, PreIn
     }
 
     @Override
-    public String getVersion() { return "1.4"; }
+    public String getVersion() { return "1.4.1"; }
 
     public static void openGroups() { BmlStyle.openGroups(); }
 

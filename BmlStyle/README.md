@@ -9,7 +9,7 @@ Full description: [bmlstyle-README.txt](bmlstyle-README.txt). Settings: [mods/bm
 For mod makers: [BmlStyle-for-mod-makers.txt](BmlStyle-for-mod-makers.txt). Credits: [CREDITS.txt](CREDITS.txt).
 
 **Download (beta):** [BmlStyle-1.6.1-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-1.6.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
-All in one zip: [BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) (BML Style, Sermon Style and Player Groups).
+All three in one zip: [bundle download page](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/BmlBundle-1.1) (BML Style, Sermon Style and Player Groups).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

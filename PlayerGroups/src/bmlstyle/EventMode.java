@@ -72,7 +72,7 @@ final class EventMode {
 
     static boolean active() { return endsAt > System.currentTimeMillis(); }
 
-    static int tagColour(int normal) { return active() ? 0x8B0000 : normal; }
+    static int tagColour(int normal) { return active() ? PlayerGroupsSettings.eventColour : normal; }
 
     static long startedAt() { return startedAt; }
     static long endsAt() { return endsAt; }
