@@ -25,6 +25,10 @@ import javassist.CtClass;
 public class ModProfilesMod implements WurmClientMod, Initable, Versioned {
     static final Logger LOG = Logger.getLogger("ModProfiles");
 
+    public ModProfilesMod() {
+        ReleaseFile.watch();                    // before SkloGraphics looks for an update (in its init)
+    }
+
     @Override
     public void init() {
         Profiles.startup();
@@ -64,6 +68,6 @@ public class ModProfilesMod implements WurmClientMod, Initable, Versioned {
 
     @Override
     public String getVersion() {
-        return "2.0";
+        return "2.1";
     }
 }

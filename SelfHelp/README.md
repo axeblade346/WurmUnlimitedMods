@@ -37,7 +37,7 @@ The finished mod differs from it in a few ways:
 Full description: [selfhelp-README.txt](selfhelp-README.txt). Settings: [mods/selfhelp.properties](mods/selfhelp.properties).
 Credits: [CREDITS.txt](CREDITS.txt).
 
-**Download:** [SelfHelp-1.0.10.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/SelfHelp-1.0.10.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [SelfHelp-1.0.10.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SelfHelp-1.0.10/SelfHelp-1.0.10.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

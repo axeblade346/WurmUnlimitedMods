@@ -10,7 +10,7 @@ Windows `.bat` files with one PowerShell script; not a mod.
 ## Set up
 
 1. Close the game and unzip everything into `WurmLauncher`, next to `WurmLauncher.exe`. Mod Profiles 2.0 has an older copy
-   of these files: copy these over them.
+   of these files: copy these over them. 2.1 already has these.
 2. Log in once with every character you want to use, and set its mods with the Mod Manager button in the game's launcher.
 3. Double-click `Launch_Players_Setup.bat`: pick your characters by number and give the server. No files to edit.
 

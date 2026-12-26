@@ -1,4 +1,4 @@
-Mod Profiles 2.0 - an add-on to Mod Manager by Spike: per player mods, userpacks on/off and SkloGraphics settings;
+Mod Profiles 2.1 - an add-on to Mod Manager by Spike: per player mods, userpacks on/off and SkloGraphics settings;
 window layouts copied between players; Launch_Players.bat, for Wurm Unlimited
 ==========================================================================================
 
@@ -56,9 +56,16 @@ SkloGraphics settings per player (only when SkloGraphics is installed)
     Save it, then press Save in the Mod Manager window.
   * Changing mods\skloGraphics.properties itself (by hand or in game) is kept for the player
     that was picked at the time.
-  * After a SkloGraphics update (settings added or removed in the file), every player's copy is
-    remade from the new file with that player's own choices kept (old copies kept as .bak), and
-    the Mod Manager window shows what changed. Check the settings, then press "Settings checked".
+  * After a SkloGraphics update every player's copy gets the new settings, with that player's own
+    choices kept (old copies kept as .bak), and the Mod Manager window shows what changed. Check the
+    settings, then press "Settings checked".
+    SkloGraphics' own updater only adds settings that are switched on in the new version, not the ones
+    shipped as "#name=value". Mod Profiles keeps the new version's settings file when the game closes for
+    the update (mods\modprofiles\release) and adds the rest from it.
+    A zip unpacked over the old files works too: your choices are put back into the new file.
+  * Every game start checks all copies: one that misses settings is brought up to date, and one that is
+    damaged or gone is made again from its .bak (a damaged file is kept as .damaged).
+  * If the new version's settings file can't be found, the Mod Manager window says so and where to put it.
     Until then Launch_Players.bat stops before starting anyone, and it also stops between
     players if SkloGraphics updates itself during the run.
   * SkloGraphics updates itself by closing the game, swapping SkloGraphics.jar and starting the
@@ -98,6 +105,9 @@ Where it saves
       That player's SkloGraphics settings (.bak: before the last SkloGraphics update).
   WurmLauncher\mods\modprofiles\settings_state.properties, base\skloGraphics.properties
       The SkloGraphics settings file as last seen, to notice updates. No need to edit them.
+  WurmLauncher\mods\modprofiles\release
+      The settings file of each SkloGraphics version as it was shipped, and applied.properties: which version
+      each player's copy was brought up to date with. No need to edit them.
   WurmLauncher\mods\modprofiles\skloGraphics_update.txt
       Only there after a SkloGraphics update, until "Settings checked" is pressed.
   WurmLauncher\mods\modprofiles\state.properties
@@ -147,6 +157,10 @@ Launch_Players_Recover.bat - after a run that was cut off
 
 This does not use the "launcher" mod's own auto login (-DpatchStart), which skips the launcher's
 start-up code. The "launcher" mod is not needed.
+
+Mod Profiles 2.1 (25 Dec 2026): all new settings of a SkloGraphics update reach every player's copy, also the
+ones shipped as "#name=value" (2.0 missed those); damaged or missing copies are repaired; no restart is asked
+for when only such lines were added.
 
 Mod Profiles 2.0 (19 Dec 2026): now an add-on to Spike's Mod Manager. Mod Profiles' own "Mods" button,
 mods window, switching and restart are gone; it uses Spike's button, window, switching and restart.

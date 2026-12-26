@@ -1,9 +1,11 @@
+# Player Launcher 1.0.0 by Axeblade (axeblade346). MIT licence.
 # Launch_Players: starts every player in Launch_Players.txt, one after the other, each with its own mods.
 # Started by Launch_Players.bat (which sits in the WurmLauncher folder, next to WurmLauncher.exe).
 # LaunchConfig.ini holds a player only while that player's game starts; it is put back after each one.
 # Launch_Players_Recover.bat (-Recover) tidies up after a run that was cut off (window closed, PC restarted ...):
 # it can start the players that were not started yet, or remove what the run left behind.
-param([switch]$Recover)
+# Launch_Players_Setup.bat (-Setup) makes Launch_Players.txt: it asks which of your characters to start, and on which server.
+param([switch]$Recover, [switch]$Setup)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
@@ -23,24 +25,146 @@ $nextF = Join-Path $mods 'modprofiles\next_player.txt'
 function Say($t) { Write-Host ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $t) }
 
 if (-not (Test-Path $exe)) { Say "WurmLauncher.exe not found here ($here). Put Launch_Players.bat in the WurmLauncher folder."; exit 1 }
-if (-not (Test-Path $list)) { Say "Launch_Players.txt not found ($list). Start the game once with Mod Profiles installed: it makes the file with all your players."; exit 1 }
-if (-not (Test-Path (Join-Path $mods 'modprofiles.properties'))) { Say "The Mod Profiles mod is not installed (mods\modprofiles.properties): it does the logging in."; exit 1 }
+if (-not (Test-Path $ini) -and -not (Test-Path $iniBk)) { Say 'LaunchConfig.ini not found. Start WurmLauncher.exe once by itself, then try again.'; exit 1 }
+if (-not (Test-Path (Join-Path $mods 'modprofiles.properties'))) {
+    Say 'The Mod Profiles mod is not installed or is switched off (mods\modprofiles.properties). It does the logging in, so it is needed:'
+    Write-Host '   Mod Profiles:         https://github.com/axeblade346/WurmUnlimitedMods/tree/main/ModProfiles'
+    Write-Host '   Mod Manager by Spike: https://sklotopolis.freeforums.net/thread/8221/mod-manager   (install this one first)'
+    exit 1
+}
+if (-not (Test-Path (Join-Path $mods 'ModManagerMod.properties'))) {
+    Say 'Mod Manager by Spike is not installed or is switched off (mods\ModManagerMod.properties). Mod Profiles 2.0 and newer need it:'
+    Write-Host '   https://sklotopolis.freeforums.net/thread/8221/mod-manager'
+    exit 1
+}
+
+# ---------------------------------------------------------------- setup: which players, which server
+$playersMark = '# Players (remove the # in front of a player to start it):'
+function New-List {                                   # the same file as Mod Profiles makes
+    return @(
+        '# Players for Launch_Players.bat - one per line:',
+        '#     player ; server ; port ; server password',
+        '# Server, port and password are optional on a player line: if left out, the "server =" and',
+        '# "port =" lines below are used (port 3724 if there is no "port =" line either).',
+        '# Lines starting with # are skipped. Mod Profiles adds new players (with a # in front) when the',
+        '# game starts, so the list below always has every player in WurmLauncher\PlayerFiles.',
+        '#',
+        "# The launcher's server list shows each server as  address:port - name  (with Mod Profiles).",
+        '#',
+        '# Seconds to wait before the next player starts (each game has to finish loading its mods first).',
+        '# first_wait is after the first player (mods such as SkloGraphics may update themselves then),',
+        '# wait is after each of the others:',
+        'first_wait = 60',
+        'wait = 40',
+        '#',
+        '# Server and port used when a player line has none. Remove the # in front of a block to use it.',
+        '# server = ',
+        '# port = 3724',
+        '#',
+        $playersMark)
+}
+function Get-LineName($line) { return ($line.Trim() -replace '^[#\s]+', '').Split(';')[0].Trim() }
+function Test-LineOn($line) { return -not $line.Trim().StartsWith('#') }
+# "key = value" in the lines; an empty value puts a # in front of the line
+function Set-ListValue($lines, $key, $value) {
+    $at = -1
+    for ($n = 0; $n -lt $lines.Count; $n++) { if ($lines[$n] -match "^\s*$key\s*=") { $at = $n; break } }
+    if ($at -lt 0) { for ($n = 0; $n -lt $lines.Count; $n++) { if ($lines[$n] -match "^\s*#\s*$key\s*=") { $at = $n; break } } }
+    if (-not $value) { if ($at -ge 0 -and (Test-LineOn $lines[$at])) { $lines[$at] = "# $($lines[$at].Trim())" }; return $lines }
+    if ($at -ge 0) { $lines[$at] = "$key = $value"; return $lines }
+    return @("$key = $value") + $lines
+}
+function Invoke-Setup {                               # $true when Launch_Players.txt was saved
+    $dir = Join-Path $here 'PlayerFiles\players'
+    $chars = @()
+    if (Test-Path $dir) { $chars = @(Get-ChildItem $dir -Directory | ForEach-Object { $_.Name } | Sort-Object) }
+    if (-not $chars) { Say 'No characters found in PlayerFiles\players. Log in once with each character, then run this again.'; return $false }
+    $lines = @($(if (Test-Path $list) { [IO.File]::ReadAllLines($list) } else { New-List }))
+    $server = ''; $port = '3724'
+    foreach ($l in $lines) {
+        if ($l -match '^\s*server\s*=\s*(.*)$') { $server = $Matches[1].Trim() }
+        elseif ($l -match '^\s*port\s*=\s*(\d+)') { $port = $Matches[1] }
+    }
+    $on = @($chars | Where-Object { $c = $_; @($lines | Where-Object { (Test-LineOn $_) -and (Get-LineName $_) -eq $c }).Count })
+
+    Write-Host ''
+    Say 'Characters on this PC (* = started by Launch_Players.bat now):'
+    for ($n = 0; $n -lt $chars.Count; $n++) { Write-Host ('  {0} {1,3}  {2}' -f $(if ($on -contains $chars[$n]) { '*' } else { ' ' }), ($n + 1), $chars[$n]) }
+    Write-Host ''
+    while ($true) {
+        $a = "$(Read-Host 'Numbers of the characters to start, such as 1 3 4 (A = all, Q = quit, Enter = keep the ones with a *)')".Trim()
+        if ($a -eq 'Q') { return $false }
+        if ($a -eq 'A') { $on = $chars; break }
+        if ($a -eq '') { if ($on) { break }; Write-Host '   Pick at least one.'; continue }
+        $nums = @($a -split '[,;\s]+' | Where-Object { $_ })
+        $bad = @($nums | Where-Object { $_ -notmatch '^\d{1,4}$' -or [int]$_ -lt 1 -or [int]$_ -gt $chars.Count })
+        if ($bad) { Write-Host "   Not in the list: $($bad -join ', ')"; continue }
+        $on = @($nums | ForEach-Object { $chars[[int]$_ - 1] } | Select-Object -Unique)
+        break
+    }
+
+    Write-Host ''
+    Write-Host 'Server to connect to, as address or address:port. The launcher shows it in front of each server name.'
+    Write-Host '   S = Sklotopolis (176.9.149.249:3724)     N = none: you pick the server and press Connect yourself'
+    while ($true) {
+        $a = "$(Read-Host $(if ($server) { "Server (Enter = keep ${server}:$port)" } else { 'Server (Enter = none)' }))".Trim()
+        if ($a -eq '') { break }
+        if ($a -eq 'N') { $server = ''; break }
+        if ($a -eq 'S') { $server = '176.9.149.249'; $port = '3724'; break }
+        if ($a -match '^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$' -and $Matches[1].Contains('.') -or $a -match '^(localhost)(?::(\d{1,5}))?$') {
+            $server = $Matches[1]; $port = $(if ($Matches[2]) { $Matches[2] } else { '3724' }); break
+        }
+        Write-Host '   That is not an address. Example: 192.0.2.10:3724'
+    }
+
+    # switch the lines on or off; everything else in the file stays as it is
+    foreach ($c in $chars) {
+        $mine = @(for ($n = 0; $n -lt $lines.Count; $n++) { if ((Get-LineName $lines[$n]) -eq $c) { $n } })
+        $want = $on -contains $c
+        if ($mine.Count -eq 0) { $lines += $(if ($want) { $c } else { "# $c" }); continue }
+        $active = @($mine | Where-Object { Test-LineOn $lines[$_] })
+        if ($want -and $active.Count -eq 0) { $lines[$mine[0]] = $lines[$mine[0]].Trim() -replace '^[#\s]+', '' }
+        if (-not $want) { foreach ($n in $active) { $lines[$n] = "# $($lines[$n].Trim())" } }
+    }
+    $lines = @(Set-ListValue $lines 'server' $server)
+    if ($server) { $lines = @(Set-ListValue $lines 'port' $port) }
+    if (Test-Path $list) { Copy-Item $list "$list.bak" -Force }
+    [IO.File]::WriteAllText($list, (($lines -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding($false)))
+    Write-Host ''
+    Say "Saved in Launch_Players.txt: $($on -join ', ')$(if ($server) { " -> ${server}:$port" })"
+    Write-Host '   For another server or a server password per character, and for the waiting times, see the notes in that file.'
+    return $true
+}
+if ($Setup) {
+    if (Invoke-Setup) { Say 'Double-click Launch_Players.bat to start them.' } else { Say 'Nothing changed.' }
+    exit 0
+}
 
 # ---------------------------------------------------------------- the list
-$wait = 10; $firstWait = 10; $defServer = ''; $defPort = '3724'; $players = @()
-foreach ($raw in Get-Content $list) {
-    $l = $raw.Trim()
-    if ($l -eq '' -or $l.StartsWith('#')) { continue }
-    if ($l -match '^first_wait\s*=\s*(\d+)') { $firstWait = [int]$Matches[1]; continue }
-    if ($l -match '^wait\s*=\s*(\d+)') { $wait = [int]$Matches[1]; continue }
-    if ($l -match '^server\s*=\s*(.*)$') { $defServer = $Matches[1].Trim(); continue }
-    if ($l -match '^port\s*=\s*(\d+)') { $defPort = $Matches[1]; continue }
-    $p = @($l.Split(';') | ForEach-Object { $_.Trim() })
-    $players += [pscustomobject]@{ Name = $p[0]; Server = $(if ($p.Count -gt 1 -and $p[1]) { $p[1] } else { $defServer });
-                                   Port = $(if ($p.Count -gt 2 -and $p[2]) { $p[2] } else { '' }); Password = $(if ($p.Count -gt 3) { $p[3] } else { '' }) }
+function Read-List {
+    $script:wait = 40; $script:firstWait = 60; $script:defServer = ''; $script:defPort = '3724'; $script:players = @()
+    if (-not (Test-Path $list)) { return }
+    foreach ($raw in [IO.File]::ReadAllLines($list)) {
+        $l = $raw.Trim()
+        if ($l -eq '' -or $l.StartsWith('#')) { continue }
+        if ($l -match '^first_wait\s*=\s*(\d+)') { $script:firstWait = [int]$Matches[1]; continue }
+        if ($l -match '^wait\s*=\s*(\d+)') { $script:wait = [int]$Matches[1]; continue }
+        if ($l -match '^server\s*=\s*(.*)$') { $script:defServer = $Matches[1].Trim(); continue }
+        if ($l -match '^port\s*=\s*(\d+)') { $script:defPort = $Matches[1]; continue }
+        $p = @($l.Split(';') | ForEach-Object { $_.Trim() })
+        $script:players += [pscustomobject]@{ Name = $p[0]; Server = $(if ($p.Count -gt 1 -and $p[1]) { $p[1] } else { '' });
+                                              Port = $(if ($p.Count -gt 2 -and $p[2]) { $p[2] } else { '' }); Password = $(if ($p.Count -gt 3) { $p[3] } else { '' }) }
+    }
+    foreach ($p in $script:players) { if (-not $p.Server) { $p.Server = $script:defServer }; if (-not $p.Port) { $p.Port = $script:defPort } }
 }
-if (-not $players) { Say 'No players in Launch_Players.txt.'; exit 1 }
-foreach ($p in $players) { if (-not $p.Port) { $p.Port = $defPort } }
+Read-List
+if (-not $players -and -not $Recover) {
+    Say 'No characters are picked yet, so this is the first-time setup.'
+    if (-not (Invoke-Setup)) { exit 1 }
+    Read-List
+    Write-Host ''
+    if ("$(Read-Host 'Start them now? (Y/N)')".Trim() -ne 'Y') { exit 0 }
+}
 
 # ---------------------------------------------------------------- mod files
 function Get-Mods {
@@ -121,6 +245,10 @@ function Set-PlayerSettings($name) {
         $f = Get-ModFile $mod
         if (-not $f) { continue }
         $mine = Join-Path $profD (($name -replace '[^A-Za-z0-9_-]', '_') + ".$mod.properties")
+        if ((Test-Path $mine) -and -not (Select-String -Path $mine -Pattern '^\s*classname\s*=' -Quiet)) {
+            Say "   $mod settings: $name's own copy is damaged; Mod Profiles repairs it when the game starts"
+            continue
+        }
         if (Test-Path $mine) {
             Copy-Item $mine $f -Force
             Set-SetState $mod (Get-Sha $f)
@@ -294,6 +422,8 @@ if ($resume) {                                        # continue: the players no
         if ($byName.ContainsKey($n)) { $byName[$n] } else { [pscustomobject]@{ Name = $n; Server = $defServer; Port = $defPort; Password = '' } }
     })
 }
+
+if (-not $players) { Say 'No characters are picked: run Launch_Players_Setup.bat.'; exit 1 }
 
 # an update waiting to be installed while a Wurm client is open: it can never install (the open client keeps the old
 # jar), and the game would restart over and over
