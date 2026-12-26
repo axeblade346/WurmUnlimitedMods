@@ -5,6 +5,20 @@ answer from the Self Help sheet that staff keep up to date, or `/sh list` to see
 window. When the sheet has no answer it opens the right Wurmpedia page, and it also fixes the game's own "Find on
 Wurmpedia" links.
 
+![The Self Help window in the game, showing the answer for Wild Growth](screenshots/window.png)
+
+*The Self Help window in the game.*
+
+![Mockup of the Self Help window, chat answers, staff mode, Wurmpedia look-ups and colours](screenshots/mockup.png)
+
+*A mockup from before the mod was built: the window, the chat answers, staff mode, the Wurmpedia look-ups and the colours.*
+Version 1.0.7 differs from it in a few ways:
+
+- Topics and links are buttons under the text, not words you click.
+- "Did you mean" appears in chat when several entries match your word. When nothing matches, you only get the Wurmpedia page.
+- In staff mode the window shows the lines for CA Help to copy and paste. The "Send to CA Help" buttons are off by default.
+- `/sh list` and the Sheet button were added later, so they aren't in the mockup.
+
 Full description: [selfhelp-README.txt](selfhelp-README.txt). Settings: [mods/selfhelp.properties](mods/selfhelp.properties).
 Credits: [CREDITS.txt](CREDITS.txt).
 
