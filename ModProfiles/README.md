@@ -8,6 +8,15 @@ mods are switched on and off, userpacks can be on or off per player, and each pl
 settings. It can also copy window layouts from one player to others, and `Launch_Players.bat` starts several players one
 after the other.
 
+The **Mod Manager** button in the launcher opens the window:
+
+![The Wurm Unlimited launcher with the Mod Manager button at the bottom right](screenshots/launcher.png)
+
+Spike's mod list is on the left, and Mod Profiles adds the two parts next to it: the chosen player's settings, and copying
+window layouts to other players. The names in the pictures are made up, and your list shows your own mods.
+
+![The Mod Manager window with the Mod Profiles settings and window layout parts](screenshots/window.png)
+
 Made with Spike's permission. The Mod Manager button and window, "Add Mod (.zip)", switching mods and restarting the
 launcher are Spike's; Mod Profiles adds its own part to that window. None of Spike's code is included, and everything in
 the code that works with Spike's mod is in `SpikeAddon.java`, marked `[Spike]`.
