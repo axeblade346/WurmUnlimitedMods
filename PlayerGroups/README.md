@@ -5,6 +5,10 @@
 
 Client mod for Wurm Unlimited: shows players' mains and alts in matching colours in chat, player lists and server windows, with rank tags for staff and [TP] tags for trusted players. Your lists stay on your own computer.
 
+A trusted player's name in chat, before and after it was added to the Trusted tab of the [Self Help](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/SelfHelp) sheet (made-up name):
+
+![Two chat lines: the name without a tag, then with the TP tag and in mint green](screenshots/trusted-player.png)
+
 Staff can switch on event mode for 2 hours. Their rank tags are then bright teal (`eventColour` in the settings):
 
 ![Mockup of chat lines in event mode, with bright teal rank tags](screenshots/event-mode.png)
