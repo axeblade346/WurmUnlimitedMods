@@ -17,7 +17,7 @@ change the minutes and the favor level. The mod only reads what the game already
 
 Full description: [Reminders-README.txt](Reminders-README.txt). Settings: [mods/reminders.properties](mods/reminders.properties).
 
-**Download:** [Reminders-1.0.0.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Reminders-1.0.0/Reminders-1.0.0.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [Reminders-1.0.0.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/Reminders-1.0.0.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher), which the [beta client](../BETA-CLIENT.md) has built in.
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
