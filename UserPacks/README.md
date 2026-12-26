@@ -9,7 +9,7 @@ adds the same loading to the normal client:
 - On the beta client, which loads userpacks itself, the mod does nothing, so it can stay installed.
 
 Useful for the [WU-Upscaler](../WU-Upscaler) packs, texture packs and model replacements when you
-don't want the beta branch. See [UserPacksREADME.txt](UserPacksREADME.txt).
+don't want the [beta branch](../BETA-CLIENT.md). See [UserPacksREADME.txt](UserPacksREADME.txt).
 
 **Download:** [UserPacks-1.0.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/UserPacks-1.0.1/UserPacks-1.0.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 

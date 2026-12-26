@@ -26,6 +26,7 @@ More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedM
 
 ## Installing
 
+- **Beta client:** some projects need it, or work best with it. [How to turn on the Wurm Unlimited beta branch in Steam](BETA-CLIENT.md), and how to go back.
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
 - **Mods** (UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp, AreaMarker): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).

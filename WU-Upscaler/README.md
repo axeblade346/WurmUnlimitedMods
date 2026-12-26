@@ -25,7 +25,7 @@ The upscaler's page, with progress, CPU, RAM, GPU and video memory use, and the 
 ![The WU Upscaler page in the browser](screenshots/upscaler-page.png)
 
 **Needs:** Windows, Python 3.9+ (packages install themselves), 15-25 GB free space, and a client
-that loads userpacks. That's either the beta branch, or the normal branch with the
+that loads userpacks. That's either the [beta branch](../BETA-CLIENT.md), or the normal branch with the
 [UserPacks](../UserPacks) mod. On the normal branch the page warns you; choose to upscale anyway.
 
 **Download:** [WU-Upscaler-1.6.2.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WU-Upscaler-1.6.2/WU-Upscaler-1.6.2.zip).
