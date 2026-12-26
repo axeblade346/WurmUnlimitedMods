@@ -9,7 +9,7 @@ set "PY=py"
 where python >nul 2>nul && set "PY=python"
 if "%~1"=="" (
   echo Drag a folder of .wom files ^(or .wom files^) onto this file.
-  echo Example: D:\WORKSPACE\WurmJars\pmk  -^>  D:\WORKSPACE\WurmJars\pmk_obj
+  echo Example: D:\WurmJars\pmk  -^>  D:\WurmJars\pmk_obj
   pause
   goto :eof
 )
