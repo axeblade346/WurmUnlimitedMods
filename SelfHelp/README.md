@@ -5,9 +5,19 @@ answer from the Self Help sheet that staff keep up to date, or `/sh list` to see
 window. When the sheet has no answer it opens the right Wurmpedia page, and it also fixes the game's own "Find on
 Wurmpedia" links.
 
-![The Self Help window in the game, showing the answer for Wild Growth](screenshots/window.png)
+![The Self Help window in the game, showing the answer for Prayer charm](screenshots/window.png)
 
-*The Self Help window in the game.*
+*The Self Help window in the game, with the answer for "prayer charm". Lines that only staff see are cut out.*
+
+![The answer to /sh prayer charm in the Self Help chat tab](screenshots/chat-answer.png)
+
+*The same answer in chat, from `/sh prayer charm`.*
+
+![The keywords in the Self Help chat tab, one line per category](screenshots/keyword-list.png)
+
+*Every keyword, from `/sh list`. Staff keep adding to the sheet, so your list may be longer.*
+
+The pictures show version 1.0.9, which looks the same as 1.0.7. The newer version only gets better at guessing a word you mistyped.
 
 ![Mockup of the Self Help window, chat answers, staff mode, Wurmpedia look-ups and colours](screenshots/mockup.png)
 
