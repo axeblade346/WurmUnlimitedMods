@@ -15,7 +15,7 @@ Client side only: nothing is sent to the server, and only you see the marks. Ide
 Full description: [AreaMarker-README.txt](AreaMarker-README.txt). Settings: [mods/areamarker.properties](mods/areamarker.properties).
 Credits: [CREDITS.txt](CREDITS.txt).
 
-**Download:** [AreaMarker-1.0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AreaMarker-1.0.3/AreaMarker-1.0.3.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [AreaMarker-1.0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/AreaMarker-1.0.3.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
