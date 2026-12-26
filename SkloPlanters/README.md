@@ -5,6 +5,10 @@ six mushrooms show a pot with that plant instead of a sack or "?". It has a mode
 
 ![The 9 planters](SkloPlanters-all9-preview.png)
 
+A yellow mushroom planter in the game:
+
+![A pottery planter with yellow mushrooms in the game](screenshots/yellow-mushroom.png)
+
 The models are made from the game's own basil pot and plant models. Those belong to Code Club AB, so the MIT licence
 can't cover them: it covers only the scripts, settings and mappings file.
 

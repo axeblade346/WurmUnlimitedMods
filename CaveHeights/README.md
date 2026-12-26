@@ -14,6 +14,10 @@ that corner (light yellow), each border slope in the middle of that border (ligh
 ground, cave floors the floor and cave ceilings the ceiling. A cave side wall gets the floor (yellow) and
 ceiling (orange) of its two corners and both slopes in the middle of the edge. Light text with a dark outline.
 
+![A flat grass tile with 11 at its corners and 0 on its borders](screenshots/numbers-on-tile.png)
+
+![Mouse-over text of a cave ceiling above water, with water depth, ceiling corners and heights from the floor](screenshots/water-depth.png)
+
 Hover over a cave ceiling:
 
 ```
