@@ -5,6 +5,10 @@
 
 Client mod for Wurm Unlimited: a better look for the windows servers send (BML windows) and for chat: skin-style buttons, buttons that open links or send a command, coloured log in and log out lines, no black chat text. It is also the shared base that Sermon Style and Player Groups need. Client side only: the server gets exactly the same answers as before.
 
+Sklotopolis' vote reminder with BML Style (the player name is made up):
+
+![The vote reminder window with coloured text, a button that opens the vote page and a button that sends /voted](screenshots/vote-reminder.png)
+
 With SkloGraphics, its emoji codes keep showing as pictures in chat:
 
 ![A row of emoji pictures from the game chat](screenshots/emoji.png)
