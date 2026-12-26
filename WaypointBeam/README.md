@@ -7,6 +7,12 @@ Client mod for Wurm Unlimited: a pillar of light on a tile of your choice, seen 
 
 Original mod (1.0) by Meredit (Locath on Discord, Delulu on Sklotopolis Infinity 6), published with her permission; her files are kept unchanged in [original-by-Delulu](original-by-Delulu). 2.0 to 2.5.2 by Axeblade. See [CREDITS.txt](CREDITS.txt).
 
+The waypoint and navigation part of the window in the game:
+
+![The waypoint, beam, navigation and web map settings in the game](screenshots/window.png)
+
+Preview of the whole window, with the list of places on the right:
+
 ![Window layout](window-layout-preview.png)
 
 Full description: [WaypointBeam-README.txt](WaypointBeam-README.txt). Settings: [mods/WaypointBeam.properties](mods/WaypointBeam.properties).
