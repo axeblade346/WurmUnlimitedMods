@@ -42,7 +42,7 @@ Console (F1): `lighthouse` shows what is on and the street lamps near you; `ligh
 
 Full description: [Lighthouse-README.txt](Lighthouse-README.txt). Settings: [mods/lighthouse.properties](mods/lighthouse.properties).
 
-**Download (beta):** [Lighthouse-1.1.1-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/beta/downloads/Lighthouse-1.1.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download (beta):** [Lighthouse-1.1.1-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Lighthouse-1.1.1/Lighthouse-1.1.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
