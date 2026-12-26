@@ -1,4 +1,4 @@
-SkloGraphics & Wurm HUD Remastered Compatibility Fix 1.0.1 - client mod for Wurm Unlimited, by Axeblade
+SkloGraphics & Wurm HUD Remastered Compatibility Fix 1.0.2 - client mod for Wurm Unlimited, by Axeblade
 Lets SkloGraphics 1.1.2 and Wurm HUD Remastered 0.13.0 work together. Short name in the mod list : remasterfix
 
 What it brings back while both mods are on
@@ -9,6 +9,11 @@ What it brings back while both mods are on
 - Menu entries the Remaster gave its own window, such as Timers : a small menu turns the base game version and the Remaster version
   on or off separately.
 - The window of the wagon, cart or boat you are on opens the first time (new in 1.0.1).
+- New in 1.0.2, for the window with the Event, Friends, Skilltracker, Support and Skills tabs :
+  a close button and a move out button in the top right corner (open the window again with "Event window" in the HUD settings),
+  dragging the window by any tab, and Lock/Unlock, Move out and Close window when you right-click a tab.
+  A locked window cannot be dragged : right-click a tab and pick Unlock window first. The buttons work on a locked window too.
+- Windows in the Remaster's style can be moved by their title bar once they are outside the game (new in 1.0.2).
 
 What stays as it is
 - Inventory and container windows stay in the game while the Remaster draws them. Set the Remaster's Inventory setting to SkloGraphics to move them out.

@@ -53,6 +53,7 @@ public class RemasterFixMod implements WurmClientMod, Configurable, Initable, Mo
     private boolean bothVersions = true;
     private boolean closeTabs = true;
     private boolean vehicleWindows = true;
+    private boolean eventsWindow = true;
     private boolean early;
     private boolean done;
 
@@ -64,6 +65,7 @@ public class RemasterFixMod implements WurmClientMod, Configurable, Initable, Mo
         bothVersions = on(p, "bothVersions");
         closeTabs = on(p, "closeTabs");
         vehicleWindows = on(p, "vehicleWindows");
+        eventsWindow = on(p, "eventsWindow");
         ClassPool pool = HookManager.getInstance().getClassPool();
         boolean remaster = pool.getOrNull("org.chamomilo.remastered.RemasteredMod") != null;
         boolean sklo = pool.getOrNull(INSTALLER) != null;
@@ -74,6 +76,45 @@ public class RemasterFixMod implements WurmClientMod, Configurable, Initable, Mo
         bothVersions &= remaster;
         if (both && externalWindows) earlyHooks(pool);
         if (remaster && vehicleWindows) vehicleHooks(pool);
+        eventsWindow &= remaster;
+        if (eventsWindow) eventsHooks(pool);
+        if (both && externalWindows) outsideHooks(pool);
+    }
+
+    /**
+     * The Remaster's Events window (Event, Friends, Skilltracker, Support, Skills) has no close button and no way out of
+     * the game. This adds both, in the same row as its text size and opacity controls.
+     */
+    private void eventsHooks(ClassPool pool) {
+        try {
+            CtClass chat = pool.get(G + "HighResChatWindow");
+            pool.get(G + "HighResEventsWindow");
+            CtMethod place = chat.getDeclaredMethod("layoutControls");
+            CtMethod width = chat.getDeclaredMethod("tabControlsWidth");
+            CtMethod paint = chat.getDeclaredMethod("paintHeaderControls");
+            CtMethod at = chat.getDeclaredMethod("headerControlAt");
+            for (String f : new String[]{"minimize", "opacity", "increase", "decrease"}) chat.getDeclaredField(f);
+            String only = "if (this instanceof " + G + "HighResEventsWindow) ";
+            place.insertAfter(only + HELPER + ".placeBar(this.window, this.minimize, new " + G + "FlexComponent[] {"
+                    + "this.minimize, this.opacity, this.increase, this.decrease});");
+            // the buttons are as high as one row of tabs
+            width.insertAfter(only + "$_ += " + HELPER + ".barWidth(this.window, " + G + "HighResChannelStrip.HEIGHT);");
+            paint.insertAfter(only + HELPER + ".paintBar(this.window, $1);");
+            at.insertAfter(only + "$_ = " + HELPER + ".barAt(this.window, $1, $2, $_);");
+            logger.info("Events window buttons : ready");
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Events window buttons : failed", t);
+        }
+    }
+
+    /** SkloGraphics moves a window that is outside the game by the game's title bars only, not by the Remaster's. */
+    private void outsideHooks(ClassPool pool) {
+        try {
+            pool.get(EXTERNAL).getDeclaredMethod("headerSpot").insertBefore("if (" + HELPER + ".titleBar($2)) return true;");
+            logger.info("Moving the Remaster's windows outside the game : ready");
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "Moving the Remaster's windows outside the game : failed", t);
+        }
     }
 
     /**
@@ -209,6 +250,11 @@ public class RemasterFixMod implements WurmClientMod, Configurable, Initable, Mo
                 "if ($_ && $3 == 0 && " + HELPER + ".closeTab(this.mouseFocusComponent, $1, $2)) this.mouseFocusComponent = null;");
         if (windowMenu) hook(pool, "Right-click menu on the Remaster's title bars", "HeadsUpDisplay", "mousePressed", false,
                 "if ($_ && $3 == 1) " + HELPER + ".rightPressed(this, this.popups, this.mouseFocusComponent, $1, $2);");
+        if (eventsWindow) {
+            hook(pool, "Dragging by a tab, press", "HeadsUpDisplay", "mousePressed", false, HELPER + ".tabPressed(this.mouseFocusComponent, $1, $2, $3);");
+            hook(pool, "Dragging by a tab, drag", "HeadsUpDisplay", "mouseDragged", true,
+                    "this.mouseFocusComponent = " + HELPER + ".tabDragged(this.mouseFocusComponent, $1, $2);");
+        }
         if (bothVersions) {
             for (String menu : new String[]{"MainMenu", "HudSettings"}) {
                 hook(pool, menu + " entries", menu, "registerComponent", false, HELPER + ".registered(this.reverseMap.get($2), $2);");
@@ -245,6 +291,6 @@ public class RemasterFixMod implements WurmClientMod, Configurable, Initable, Mo
 
     @Override
     public String getVersion() {
-        return "1.0.1";
+        return "1.0.2";
     }
 }
