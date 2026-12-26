@@ -11,6 +11,6 @@ It comes **turned off**: the settings file is `mods/animalcolour.properties_disa
 
 Details: [AnimalColour-README.txt](AnimalColour-README.txt), changes: [AnimalColour-Changes.txt](AnimalColour-Changes.txt). `unicorn-barding.jar` (in the zip) is made from the game's own models with [tools/make_unicorn_pack.py](tools/make_unicorn_pack.py).
 
-**Download:** [downloads/AnimalColour-0.1.3-personal.zip](../downloads/AnimalColour-0.1.3-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+**Download:** [AnimalColour-0.1.3-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AnimalColour-0.1.3/AnimalColour-0.1.3-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

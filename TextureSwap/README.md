@@ -7,6 +7,6 @@ Client mod for Wurm Unlimited: swap any texture or model for another one with ma
 
 Details: [TextureSwap-README.txt](TextureSwap-README.txt).
 
-**Download:** [downloads/TextureSwap-1.1.2-personal.zip](../downloads/TextureSwap-1.1.2-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+**Download:** [TextureSwap-1.1.2-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/TextureSwap-1.1.2/TextureSwap-1.1.2-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

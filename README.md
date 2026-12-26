@@ -7,26 +7,26 @@ has its own zip with everything needed to run it. This repository holds the sour
 
 | Project | What it is | Needs |
 |---|---|---|
-| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
+| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WU-Upscaler-1.6.2/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/UserPacks-1.0.1.zip) | Ago's client mod loader |
-| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WaterDivining-1.3.4.zip) | Ago's client mod loader |
-| [CaveHeights](CaveHeights) | Client mod: corner heights and slopes of cave ceilings, floors and side walls, and how deep the water is, in the mouse-over text and drawn on the tile itself. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/CaveHeights-1.5.1.zip) | Ago's client mod loader |
+| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/UserPacks-1.0.1/UserPacks-1.0.1.zip) | Ago's client mod loader |
+| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaterDivining-1.3.4/WaterDivining-1.3.4.zip) | Ago's client mod loader |
+| [CaveHeights](CaveHeights) | Client mod: corner heights and slopes of cave ceilings, floors and side walls, and how deep the water is, in the mouse-over text and drawn on the tile itself. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/CaveHeights-1.5.1/CaveHeights-1.5.1.zip) | Ago's client mod loader |
 
 ## Personal-testing branch: NOT for general use
 
 **This is the `personal-testing` branch. These mods are for personal use or testing only:** unfinished,
-proofs of concept, or made for one person's own setup. Use them at your own risk. Zips are in [downloads](downloads).
+proofs of concept, or made for one person's own setup. Use them at your own risk. Zips are on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page, marked "Pre-release".
 
-| Mod | Version | What it is |
-|---|---|---|
-| [Guard Gear](GuardGear) | 0.6.1 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) |
-| [GM exec](GMExec) | 1.1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets |
-| [Code Names](CodeNames) | 1.3.1 | Shows the code name of what is under the mouse, and the file it was loaded from, in the hover text (moved here from `main`) |
-| [Texture Swap](TextureSwap) | 1.1.2 | Swap any texture or model for another one, also from the right-click menu of a creature |
-| [Animal Colour](AnimalColour) | 0.1.3 (retired) | **Retired, no longer updated.** Colours animals on your screen by name or creature id (turned off by default) |
-| [Road Planner](RoadPlanner) | 2.0.1 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) |
+| Mod | Version | What it is | Download |
+|---|---|---|---|
+| [Guard Gear](GuardGear) | 0.6.1 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/GuardGear-0.6.1) |
+| [GM exec](GMExec) | 1.1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/GMExec-1.1.1) |
+| [Code Names](CodeNames) | 1.3.1 | Shows the code name of what is under the mouse, and the file it was loaded from, in the hover text (moved here from `main`) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/CodeNames-1.3.1) |
+| [Texture Swap](TextureSwap) | 1.1.2 | Swap any texture or model for another one, also from the right-click menu of a creature | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/TextureSwap-1.1.2) |
+| [Animal Colour](AnimalColour) | 0.1.3 (retired) | **Retired, no longer updated.** Colours animals on your screen by name or creature id (turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/AnimalColour-0.1.3) |
+| [Road Planner](RoadPlanner) | 2.0.1 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/RoadPlanner-2.0.1) |
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
 Rename it to `.properties` (game closed) to turn the mod on.

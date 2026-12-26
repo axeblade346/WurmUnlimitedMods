@@ -11,6 +11,6 @@ Details: [GuardGear-README.txt](GuardGear-README.txt), [Design-notes.md](Design-
 
 ![HotS guards](screenshots/HotS%20guards%20dressed.png)
 
-**Download:** [downloads/GuardGear-0.6.1-personal.zip](../downloads/GuardGear-0.6.1-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+**Download:** [GuardGear-0.6.1-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/GuardGear-0.6.1/GuardGear-0.6.1-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

@@ -9,6 +9,6 @@ It comes **turned off**: the settings file is `mods/roadplanner.properties_disab
 
 Details: [RoadPlanner-README.txt](RoadPlanner-README.txt).
 
-**Download:** [downloads/RoadPlanner-2.0.1-personal.zip](../downloads/RoadPlanner-2.0.1-personal.zip) (mod) and [downloads/RoadPlanner-WEB-1.0.1.zip](../downloads/RoadPlanner-WEB-1.0.1.zip) (web viewer). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+**Download:** [RoadPlanner-2.0.1-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/RoadPlanner-2.0.1/RoadPlanner-2.0.1-personal.zip) (mod) and [RoadPlanner-WEB-1.0.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/RoadPlanner-2.0.1/RoadPlanner-WEB-1.0.1.zip) (web viewer). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
