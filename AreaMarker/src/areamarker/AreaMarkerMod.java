@@ -25,7 +25,7 @@ import java.util.Properties;
  * TilesOverlay), so it works on the Legacy and the Modern renderer. Client side only; nothing goes to the server.
  */
 public class AreaMarkerMod implements WurmClientMod, Configurable, PreInitable, Initable, Versioned {
-    static final String VERSION = "1.0.1";
+    static final String VERSION = "1.0.3";
 
     @Override
     public void configure(Properties p) { Settings.configure(p); }
@@ -44,6 +44,11 @@ public class AreaMarkerMod implements WurmClientMod, Configurable, PreInitable, 
                     "if (areamarker.Menu.clicked($1, this.popupTargets)) return;");
             Log.log("hook HeadsUpDisplay : ok");
         } catch (Throwable e) { Log.log("hook HeadsUpDisplay FAILED : " + e); }
+        try {
+            pool.get("com.wurmonline.client.renderer.WorldRender").getDeclaredMethod("renderPickedItem").insertAfter(
+                    "areamarker.Lines.render(this.queuePick, this.customPickFill, this.customPickOutline, this.customPickFillDepth, this.world);");
+            Log.log("hook WorldRender (area lines) : ok");
+        } catch (Throwable e) { Log.log("hook WorldRender FAILED : " + e); }
     }
 
     @Override

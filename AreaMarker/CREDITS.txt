@@ -1,3 +1,4 @@
 Area Marker by Axeblade. Idea by Spike.
 Window layout code shared with Texture Swap / Guard Gear (Axeblade).
-Draws with the game's own TilesOverlay (Code Club AB, Wurm Unlimited client).
+The outlines are drawn with the game's own drawing passes for its mouse-over outline (Code Club AB, Wurm Unlimited client),
+the way bdew's Scanner does. Thanks to encode32, whose WurmEsp (MIT, github.com/encode32/WurmEspRevisited) helped to find the way.

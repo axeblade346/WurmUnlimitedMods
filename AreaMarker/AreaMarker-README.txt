@@ -1,4 +1,4 @@
-Area Marker 1.0.1 - by Axeblade, idea by Spike
+Area Marker 1.0.3 - by Axeblade, idea by Spike
 =================================================
 Marks an area of tiles on the ground, the same way the game shows highway protection.
 Client side only: nothing is sent to the server, only you see the marks.
@@ -24,6 +24,14 @@ Console
   area gui                               open the Show area window for your tile
 
 Settings : mods/areamarker.properties (sizes, colours, opacity).
+
+1.0.2 : areas are outlined with thin lines in their own colour (1.0.1 used the game's tile frame, which drew thick
+black bands with SkloGraphics). The lines are drawn the way encode32's WurmEsp draws its tile marks (MIT licence,
+github.com/encode32/WurmEspRevisited); thanks to encode32.
+
+1.0.3 : the outline is drawn the way the game draws its own mouse-over tile outline (three passes), like
+bdew's Scanner does; 1.0.2 drew only one pass and nothing showed. Surface areas only; tiles more than 60 tiles
+from you are left out until you come closer.
 
 Notes
 - The game only knows the height of tiles it has loaded. Far tiles of a big ring may sit at the wrong height

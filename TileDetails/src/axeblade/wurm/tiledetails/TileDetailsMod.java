@@ -1,6 +1,13 @@
-package axeblade.wurm.caveheights;
+package axeblade.wurm.tiledetails;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -21,19 +28,21 @@ import com.wurmonline.client.renderer.structures.BridgePartData;
 import com.wurmonline.client.renderer.structures.StructureData;
 
 /**
- * Cave Heights: adds corner heights, the height between floor and ceiling and border slopes to the mouse-over text
+ * Tile Details (Cave Heights until 1.5.1): adds corner heights, the height between floor and ceiling and border slopes to the mouse-over text
  * of cave ceilings and cave floors, and as an option to cave walls and surface tiles. Since 1.3.0 it also shows how
  * deep the water is over tiles below the water line, on the surface and in caves. Since 1.4.0 a cave side wall shows
  * the heights along the edge where it meets the open tile in front of it. Since 1.5.0 the numbers can also be drawn
  * on the tile under the mouse (Overlay). Built floors, roofs and
  * bridges can be switched on too. The game keeps these heights for drawing but never shows them.
+ * Since 2.0.0 (renamed Tile Details): road builder mode draws the heights and slopes of the tiles ahead of you and marks
+ * steep ones with a red border (Road), a settings window (TileDetailsWindow) and text colours.
  * Read-only: nothing is sent to the server.
  */
-public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Configurable, ConsoleListener {
+public class TileDetailsMod implements WurmClientMod, PreInitable, Initable, Configurable, ConsoleListener {
 
-	static final String VERSION = "1.5.1";
-	static final String NAME = "Cave Heights ( V#: " + VERSION + " )";
-	private static final Logger logger = Logger.getLogger(CaveHeightsMod.class.getName());
+	static final String VERSION = "2.0.3";
+	static final String NAME = "Tile Details ( V#: " + VERSION + " )";
+	private static final Logger logger = Logger.getLogger(TileDetailsMod.class.getName());
 
 	/** CaveWallPicker wall sides: floor, ceiling, walls (2-5) and mine door (6); 7 and up are corners and borders */
 	private static final int FLOOR = 0, CEILING = 1, FIRST_WALL = 2, LAST_WALL = 6;
@@ -54,7 +63,7 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	/** keeps bridge corner lookups inside the bridge part's own tile */
 	private static final float INSET = 0.01f;
 
-	private static boolean enabled = true;
+	static boolean enabled = true;
 	/** which tiles get lines: ceiling, floor, both (cave ceiling and floor) or all (also cave walls and surface tiles) */
 	private static String show = "both";
 	private static boolean floors = false;
@@ -62,14 +71,44 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	private static boolean water = true;
 	private static boolean walls = true;
 	static boolean overlay = true;
+	/** road builder mode: numbers on the tiles ahead of you, steep ones marked */
+	static boolean road = false, steep = true;
+	static int roadAhead = 5, roadWide = 5, steepLimit = 20;
+	/** text colours, 0..255: corner heights, slopes, cave ceiling heights, steep tile border, text outline */
+	public static final String[] COLOUR_KEYS = { "colourHeight", "colourSlope", "colourCeiling", "colourSteep", "colourOutline" };
+	public static final String[] COLOUR_NAMES = { "Corner heights", "Slopes", "Cave ceiling heights", "Steep tile border", "Text outline" };
+	static final int[][] COLOUR_DEFAULTS = { { 255, 240, 150 }, { 150, 210, 255 }, { 255, 180, 100 }, { 255, 60, 60 }, { 40, 28, 16 } };
+	static final int[][] colours = new int[5][3];
+	static { for (int i = 0; i < 5; i++) colours[i] = COLOUR_DEFAULTS[i].clone(); }
+	static final String[] KEYS = { "enabled", "show", "overlay", "walls", "water", "floors", "bridges", "road", "roadAhead", "roadWide", "steep",
+			"steepLimit", "colourHeight", "colourSlope", "colourCeiling", "colourSteep", "colourOutline" };
+	public static final String[] SHOWS = { "both", "ceiling", "floor", "all" };
+	public static final String[] SHOW_NAMES = { "Ceilings and floors", "Ceilings only", "Floors only", "All tiles" };
 	/** on/off switch of Livemap's own copy of the ceiling lines; null when Livemap has none */
 	private static java.lang.reflect.Field livemapSwitch;
 	private static boolean livemapChecked = false;
-	private static HeadsUpDisplay hud;
+	/** the game's HeadsUpDisplay; kept as Object so loading this class never loads the game's interface classes */
+	private static Object hud;
 	private static boolean errorShown = false;
 
 	@Override
 	public void configure(Properties p) {
+		apply(p);
+		logger.info(NAME + " : " + state());
+	}
+
+	/** reads every setting from p; anything missing or wrong gets its default */
+	static void apply(Properties p) {
+		road = isOn(p, "road", false);
+		steep = isOn(p, "steep", true);
+		roadAhead = number(p, "roadAhead", 5, 1, 10);
+		roadWide = number(p, "roadWide", 5, 1, 9);
+		steepLimit = number(p, "steepLimit", 20, 0, 200);
+		for (int i = 0; i < 5; i++) {
+			int[] c = rgb(p.getProperty(COLOUR_KEYS[i], ""));
+			colours[i] = c != null ? c : COLOUR_DEFAULTS[i].clone();
+		}
+		Overlay.coloursChanged();
 		enabled = isOn(p, "enabled", true);
 		floors = isOn(p, "floors", false);
 		bridges = isOn(p, "bridges", false);
@@ -78,7 +117,150 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 		overlay = isOn(p, "overlay", true);
 		String s = p.getProperty("show", "both").trim().toLowerCase();
 		show = isShow(s) ? s : "both";
-		logger.info(NAME + " : " + state());
+	}
+
+	private static int number(Properties p, String key, int def, int min, int max) {
+		try {
+			return Math.max(min, Math.min(max, Integer.parseInt(p.getProperty(key, "").trim())));
+		} catch (NumberFormatException e) {
+			return def;
+		}
+	}
+
+	/** "255,240,150" or "#FFF096" to {255,240,150}; null when it is neither */
+	static int[] rgb(String s) {
+		s = s == null ? "" : s.trim();
+		try {
+			if (s.matches("#?[0-9a-fA-F]{6}")) {
+				int v = Integer.parseInt(s.replace("#", ""), 16);
+				return new int[] { v >> 16 & 255, v >> 8 & 255, v & 255 };
+			}
+			String[] a = s.split("\\s*,\\s*");
+			if (a.length != 3) return null;
+			int[] c = new int[3];
+			for (int i = 0; i < 3; i++) {
+				c[i] = Integer.parseInt(a[i].trim());
+				if (c[i] < 0 || c[i] > 255) return null;
+			}
+			return c;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	static String hex(int[] c) {
+		return String.format("#%02X%02X%02X", c[0], c[1], c[2]);
+	}
+
+	// ============================================================== settings for the window and the console
+	/** the current value of a setting as it is written in the properties file; colours also as name.r .g .b .hex */
+	public static String get(String key) {
+		int dot = key.indexOf('.');
+		if (dot > 0) {
+			int i = java.util.Arrays.asList(COLOUR_KEYS).indexOf(key.substring(0, dot));
+			if (i < 0) return "";
+			String part = key.substring(dot + 1);
+			return "hex".equals(part) ? hex(colours[i]) : String.valueOf(colours[i]["rgb".indexOf(part)]);
+		}
+		switch (key) {
+			case "enabled": return String.valueOf(enabled);
+			case "show": return show;
+			case "overlay": return String.valueOf(overlay);
+			case "walls": return String.valueOf(walls);
+			case "water": return String.valueOf(water);
+			case "floors": return String.valueOf(floors);
+			case "bridges": return String.valueOf(bridges);
+			case "road": return String.valueOf(road);
+			case "steep": return String.valueOf(steep);
+			case "roadAhead": return String.valueOf(roadAhead);
+			case "roadWide": return String.valueOf(roadWide);
+			case "steepLimit": return String.valueOf(steepLimit);
+			default:
+				int i = java.util.Arrays.asList(COLOUR_KEYS).indexOf(key);
+				return i < 0 ? "" : colours[i][0] + "," + colours[i][1] + "," + colours[i][2];
+		}
+	}
+
+	/** changes a setting for this session; returns null, or what is wrong with the value */
+	public static String set(String key, String v) {
+		v = v == null ? "" : v.trim();
+		int dot = key.indexOf('.');
+		if (dot > 0) {
+			int i = java.util.Arrays.asList(COLOUR_KEYS).indexOf(key.substring(0, dot));
+			String part = key.substring(dot + 1);
+			if (i < 0) return "No such setting : " + key;
+			if ("hex".equals(part)) {
+				int[] c = rgb(v.startsWith("#") ? v : "#" + v);
+				if (c == null) return "A HEX colour is 6 digits 0-9 A-F, like FFF096";
+				colours[i] = c;
+			} else {
+				try {
+					int n = Integer.parseInt(v);
+					if (n < 0 || n > 255) return "R, G and B go from 0 to 255";
+					colours[i]["rgb".indexOf(part)] = n;
+				} catch (NumberFormatException e) {
+					return "R, G and B go from 0 to 255";
+				}
+			}
+			Overlay.coloursChanged();
+			return null;
+		}
+		Properties p = new Properties();
+		for (String k : KEYS) p.setProperty(k, get(k));
+		if (key.equals("show") && !isShow(v)) return "show is ceiling, floor, both or all";
+		if ((key.equals("roadAhead") || key.equals("roadWide") || key.equals("steepLimit")) && !v.matches("\\d{1,3}"))
+			return key + " is a whole number";
+		if (java.util.Arrays.asList(COLOUR_KEYS).contains(key) && rgb(v) == null) return key + " is R,G,B like 255,240,150";
+		if (!java.util.Arrays.asList(KEYS).contains(key)) return "No such setting : " + key;
+		p.setProperty(key, v);
+		apply(p);
+		return null;
+	}
+
+	static Path file() {
+		return Paths.get("mods", "tiledetails.properties");
+	}
+
+	/** writes every setting into tiledetails.properties, keeping its comments */
+	public static String save() {
+		Path f = file();
+		try {
+			List<String> lines = Files.exists(f) ? new ArrayList<>(Files.readAllLines(f, StandardCharsets.UTF_8)) : new ArrayList<>();
+			for (String k : KEYS) {
+				Pattern p = Pattern.compile("\\s*" + Pattern.quote(k) + "\\s*[=:].*");
+				boolean found = false;
+				for (int i = 0; i < lines.size(); i++) {
+					if (!p.matcher(lines.get(i)).matches()) continue;
+					if (found) { lines.remove(i--); continue; }
+					lines.set(i, k + "=" + get(k));
+					found = true;
+				}
+				if (!found) lines.add(k + "=" + get(k));
+			}
+			Path tmp = Paths.get(f + ".part");
+			Files.write(tmp, String.join("\r\n", lines).concat("\r\n").getBytes(StandardCharsets.UTF_8));
+			Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			return "Saved in mods/" + f.getFileName();
+		} catch (Exception e) {
+			return "Could not save mods/" + f.getFileName() + " : " + e.getMessage();
+		}
+	}
+
+	/** reads tiledetails.properties again; null when that went well */
+	public static String reload() {
+		Properties p = new Properties();
+		try (java.io.Reader r = Files.newBufferedReader(file(), StandardCharsets.UTF_8)) {
+			p.load(r);
+		} catch (Exception e) {
+			return "Could not read mods/tiledetails.properties : " + e.getMessage();
+		}
+		apply(p);
+		return null;
+	}
+
+	/** every setting back to the mod's own defaults (not saved) */
+	public static void defaults() {
+		apply(new Properties());
 	}
 
 	private static boolean isOn(Properties p, String key, boolean def) {
@@ -93,37 +275,45 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	@Override
 	public void preInit() {
 		javassist.ClassPool pool = HookManager.getInstance().getClassPool();
-		hook(pool, "com.wurmonline.client.renderer.cave.CaveWallPicker",
-				"axeblade.wurm.caveheights.CaveHeightsMod.describe($1, world, x, y, wallSide);", "cave");
-		hook(pool, "com.wurmonline.client.renderer.TilePicker",
-				"axeblade.wurm.caveheights.CaveHeightsMod.describeSurface($1, world, x, y, section);", "surface tile");
-		// the numbers on the tile, drawn just before the game draws its hover text (so the text box stays on top)
-		// Hooked where the renderer CALLS renderHoverInfo, not inside it: SkloGraphics starts that method with
-		// "if (HoverCard.render(...)) return;", so code added inside it never runs while its hover card is shown.
 		try {
-			javassist.CtClass renderer = pool.get("com.wurmonline.client.renderer.gui.Renderer");
-			final int[] sites = { 0 };
-			renderer.instrument(new javassist.expr.ExprEditor() {
-				@Override
-				public void edit(javassist.expr.MethodCall m) throws javassist.CannotCompileException {
-					if (m.getMethodName().equals("renderHoverInfo") && m.getClassName().equals("com.wurmonline.client.renderer.gui.Renderer")) {
-						m.replace("{ axeblade.wurm.caveheights.CaveHeightsMod.drawOverlay($1, this.text, this.hud); $_ = $proceed($$); }");
-						sites[0]++;
-					}
-				}
-			});
-			if (sites[0] == 0) renderer.getDeclaredMethod("renderOnscreenMessageViewer").insertBefore(
-					"axeblade.wurm.caveheights.CaveHeightsMod.drawOverlay($1, this.text, this.hud);");
-			logger.info(NAME + " : numbers on the tile hooked at " + (sites[0] > 0 ? sites[0] + " hover call(s)" : "the message viewer"));
+			javassist.CtClass h = pool.get("com.wurmonline.client.renderer.gui.HeadsUpDisplay");
+			h.getDeclaredMethod("init").insertAfter("axeblade.wurm.tiledetails.TileDetailsMod.hudReady(this);");
+			h.getDeclaredMethod("gameTick").insertAfter("axeblade.wurm.tiledetails.Road.tick(this);");
+		} catch (Throwable t) {
+			logger.log(Level.SEVERE, NAME + " : could not hook the game's interface (window, road builder borders)", t);
+		}
+		try {
+			pool.get("com.wurmonline.client.renderer.gui.ChatManagerManager").getDeclaredMethod("handleInput").insertBefore(
+					"if (axeblade.wurm.tiledetails.TileDetailsMod.chatInput($1)) return;");
+		} catch (Throwable t) {
+			logger.log(Level.SEVERE, NAME + " : could not add /td in chat (the console td still works)", t);
+		}
+		hook(pool, "com.wurmonline.client.renderer.cave.CaveWallPicker",
+				"axeblade.wurm.tiledetails.TileDetailsMod.describe($1, world, x, y, wallSide);", "cave");
+		hook(pool, "com.wurmonline.client.renderer.TilePicker",
+				"axeblade.wurm.tiledetails.TileDetailsMod.describeSurface($1, world, x, y, section);", "surface tile");
+		// the numbers on the tiles: drawn first thing in the interface pass, so every window is drawn over them.
+		// ($1 of Renderer.execute is the interface queue.)
+		try {
+			pool.get("com.wurmonline.client.renderer.gui.Renderer").getDeclaredMethod("execute").insertBefore(
+					"axeblade.wurm.tiledetails.TileDetailsMod.drawOverlay($1, this.text, this.hud);");
+			logger.info(NAME + " : numbers on the tile hooked behind the windows");
 		} catch (Throwable t) {
 			logger.log(Level.SEVERE, NAME + " : could not hook the numbers on the tile", t);
 		}
+		// the steep tile borders: thin lines in the 3D world
+		try {
+			pool.get("com.wurmonline.client.renderer.WorldRender").getDeclaredMethod("renderPickedItem").insertAfter(
+					"axeblade.wurm.tiledetails.Lines.render(this.queuePick, this.customPickFill, this.customPickOutline, this.customPickFillDepth, this.world);");
+		} catch (Throwable t) {
+			logger.log(Level.SEVERE, NAME + " : could not hook the steep tile borders", t);
+		}
 		hook(pool, "com.wurmonline.client.renderer.structures.FloorData",
-				"axeblade.wurm.caveheights.CaveHeightsMod.describeFloor($1, world, $0, \"Floor\");", "floor");
+				"axeblade.wurm.tiledetails.TileDetailsMod.describeFloor($1, world, $0, \"Floor\");", "floor");
 		hook(pool, "com.wurmonline.client.renderer.structures.RoofData",
-				"axeblade.wurm.caveheights.CaveHeightsMod.describeFloor($1, world, $0, \"Roof\");", "roof");
+				"axeblade.wurm.tiledetails.TileDetailsMod.describeFloor($1, world, $0, \"Roof\");", "roof");
 		hook(pool, "com.wurmonline.client.renderer.structures.BridgePartData",
-				"axeblade.wurm.caveheights.CaveHeightsMod.describeBridge($1, world, $0);", "bridge");
+				"axeblade.wurm.tiledetails.TileDetailsMod.describeBridge($1, world, $0);", "bridge");
 	}
 
 	/** adds code after the game's own getHoverDescription of a class; one failing hook leaves the others working */
@@ -137,13 +327,19 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 
 	@Override
 	public void init() {
-		HookManager.getInstance().registerHook("com.wurmonline.client.renderer.gui.HeadsUpDisplay", "init", "(II)V",
-				() -> (proxy, method, args) -> {
-					Object r = method.invoke(proxy, args);
-					hud = (HeadsUpDisplay) proxy;
-					return r;
-				});
 		ModConsole.addConsoleListener(this);
+	}
+
+	private static Object window;
+
+	/** after the game's HeadsUpDisplay.init: the settings window (closed unless it was open when you logged out) */
+	public static void hudReady(Object h) {
+		hud = h;
+		try {
+			window = com.wurmonline.client.renderer.gui.TileDetailsWindow.attach((HeadsUpDisplay) h);
+		} catch (Throwable t) {
+			logger.log(Level.WARNING, NAME + " : could not add the Tile Details window", t);
+		}
 	}
 
 	/** called from CaveWallPicker.getHoverDescription after the game's own text */
@@ -185,11 +381,32 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	}
 
 	/** called by the renderer each frame just before it draws the hover text */
-	public static void drawOverlay(com.wurmonline.client.renderer.backend.Queue queue,
-			com.wurmonline.client.renderer.gui.text.TextFont font, HeadsUpDisplay h) {
-		if (!enabled || !overlay || h == null) return;
-		Overlay.draw(queue, font, h.getWorld(), h.getWidth(), h.getHeight());
+	public static void drawOverlay(Object queue, Object font, Object hudObject) {
+		if (!enabled || (!overlay && !road) || hudObject == null) return;
+		Overlay.draw(queue, font, hudObject);
 	}
+
+	static void linesFailed(Throwable t) {
+		logger.log(Level.WARNING, NAME + " : steep tile borders switched off : " + t, t);
+		console("steep tile borders stopped working : " + t + ". Please send this line to Axeblade.");
+	}
+
+	/** /td ... typed in chat: true = this mod used the line (the game then doesn't send it) */
+	public static boolean chatInput(String text) {
+		if (text == null) return false;
+		String t = text.trim(), low = t.toLowerCase();
+		if (!(low.equals("/td") || low.startsWith("/td ") || low.equals("/tiledetails") || low.startsWith("/tiledetails "))) return false;
+		toEvent = true;
+		try {
+			new TileDetailsMod().handleInput(t.substring(1), false);
+		} finally {
+			toEvent = false;
+		}
+		return true;
+	}
+
+	/** answers to /td typed in chat go to the Event tab, where you can see them */
+	private static boolean toEvent;
 
 	static void overlayFailed(Throwable t) {
 		logger.log(Level.WARNING, NAME + " : numbers on the tile switched off : " + t, t);
@@ -277,7 +494,7 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 			if (!livemapChecked) {
 				livemapChecked = true;
 				livemapSwitch = Class.forName("org.gotti.wurmonline.clientmods.livehudmap.CaveHeights", true,
-						CaveHeightsMod.class.getClassLoader()).getField("enabled");
+						TileDetailsMod.class.getClassLoader()).getField("enabled");
 			}
 			return livemapSwitch != null && livemapSwitch.getBoolean(null);
 		} catch (Throwable t) {
@@ -401,30 +618,60 @@ public class CaveHeightsMod implements WurmClientMod, PreInitable, Initable, Con
 	}
 
 	private static void console(String s) {
-		if (hud != null) hud.consoleOutput(NAME + " : " + s);
+		if (hud == null) return;
+		if (toEvent) ((HeadsUpDisplay) hud).textMessage(":Event", 1f, 0.94f, 0.75f, NAME + " : " + s);
+		else ((HeadsUpDisplay) hud).consoleOutput(NAME + " : " + s);
 	}
 
-	private static String state() {
-		return (enabled ? "on" : "off") + ", show " + show + ", overlay " + (overlay ? "on" : "off") + ", walls " + (walls ? "on" : "off") + ", water " + (water ? "on" : "off") + ", built floors " + (floors ? "on" : "off") + ", bridges " + (bridges ? "on" : "off");
+	static String state() {
+		return (enabled ? "on" : "off") + ", show " + show + ", overlay " + (overlay ? "on" : "off") + ", road builder " + (road ? "on" : "off")
+				+ " (" + roadAhead + " ahead, " + roadWide + " wide, steep " + (steep ? "over " + steepLimit : "off") + ")"
+				+ ", walls " + (walls ? "on" : "off") + ", water " + (water ? "on" : "off") + ", built floors " + (floors ? "on" : "off")
+				+ ", bridges " + (bridges ? "on" : "off");
 	}
+
+	private static final String HELP = "Commands : td gui, td road (or td roadbuilder) [on|off], td steep on|off, td limit <slope>, td on|off, "
+			+ "td show ceiling|floor|both|all, td overlay on|off, td walls on|off, td water on|off, td floors on|off, td bridges on|off, td save";
 
 	@Override
 	public boolean handleInput(String string, Boolean silent) {
 		if (string == null) return false;
 		String[] a = string.trim().split("\\s+");
-		if (a.length == 0 || !"caveheights".equalsIgnoreCase(a[0])) return false;
+		if (a.length == 0) return false;
+		String c0 = a[0].toLowerCase();
+		// "caveheights" still works, for old key binds
+		if (!"td".equals(c0) && !"tiledetails".equals(c0) && !"caveheights".equals(c0)) return false;
 		String cmd = a.length > 1 ? a[1].toLowerCase() : "";
 		String arg = a.length > 2 ? a[2].toLowerCase() : "";
-		if ("on".equals(cmd)) enabled = true;
+		boolean onOff = "on".equals(arg) || "off".equals(arg), on = "on".equals(arg);
+		String err = null;
+		if ("gui".equals(cmd) || "window".equals(cmd)) {
+			if (window != null) ((com.wurmonline.client.renderer.gui.TileDetailsWindow) window).toggle();
+			else console("the window is not ready yet");
+			return true;
+		} else if ("road".equals(cmd) || "roadbuilder".equals(cmd)) {
+			road = onOff ? on : !road;
+			console("road builder " + (road ? "on : numbers on the " + roadWide + " x " + (roadAhead + 1) + " tiles ahead of you" : "off"));
+			return true;
+		} else if ("save".equals(cmd)) {
+			console(save());
+			return true;
+		} else if ("on".equals(cmd)) enabled = true;
 		else if ("off".equals(cmd)) enabled = false;
 		else if ("show".equals(cmd) && isShow(arg)) show = arg;
-		else if ("overlay".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) overlay = "on".equals(arg);
-		else if ("walls".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) walls = "on".equals(arg);
-		else if ("water".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) water = "on".equals(arg);
-		else if ("floors".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) floors = "on".equals(arg);
-		else if ("bridges".equals(cmd) && ("on".equals(arg) || "off".equals(arg))) bridges = "on".equals(arg);
-		console(state() + ". Commands : caveheights on|off, caveheights show ceiling|floor|both|all, caveheights overlay on|off, caveheights walls on|off, caveheights water on|off, caveheights floors on|off, caveheights bridges on|off");
+		else if ("limit".equals(cmd)) err = set("steepLimit", arg);
+		else if ("steep".equals(cmd) && onOff) steep = on;
+		else if ("overlay".equals(cmd) && onOff) overlay = on;
+		else if ("walls".equals(cmd) && onOff) walls = on;
+		else if ("water".equals(cmd) && onOff) water = on;
+		else if ("floors".equals(cmd) && onOff) floors = on;
+		else if ("bridges".equals(cmd) && onOff) bridges = on;
+		console((err != null ? err + ". " : "") + state() + ". " + HELP);
 		return true;
+	}
+
+	public static String getVersionString() {
+		return VERSION;
 	}
 
 	@Override

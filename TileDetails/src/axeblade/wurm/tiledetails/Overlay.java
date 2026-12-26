@@ -1,4 +1,4 @@
-package axeblade.wurm.caveheights;
+package axeblade.wurm.tiledetails;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -42,10 +42,25 @@ final class Overlay {
 	static final float IN = 0.45f;
 	/** a little above the ground, so the point isn't hidden in it */
 	static final float UP = 0.08f;
-	static final float[] HEIGHT = { 1f, 0.95f, 0.6f };   // light yellow
-	static final float[] SLOPE = { 0.55f, 0.9f, 1f };    // light blue
-	static final float[] CEILING = { 1f, 0.75f, 0.5f };  // light orange, for the ceiling of a wall edge
-	private static final int[][] OUTLINE = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 1, 1 } };
+	/** the colours from the settings (0..1): set by coloursChanged */
+	static float[] HEIGHT = { 1f, 0.94f, 0.59f }, SLOPE = { 0.59f, 0.82f, 1f }, CEILING = { 1f, 0.71f, 0.39f }, STEEP = { 1f, 0.24f, 0.24f },
+			OUTLINE = { 0.16f, 0.11f, 0.06f };
+
+	static void coloursChanged() {
+		float[][] c = new float[5][];
+		for (int i = 0; i < 5; i++) c[i] = new float[] { TileDetailsMod.colours[i][0] / 255f, TileDetailsMod.colours[i][1] / 255f, TileDetailsMod.colours[i][2] / 255f };
+		HEIGHT = c[0];
+		SLOPE = c[1];
+		CEILING = c[2];
+		STEEP = c[3];
+		OUTLINE = c[4];
+	}
+
+	/** dark text gets a light outline instead, so it never ends up dark on dark */
+	private static boolean dark(float[] c) {
+		return 0.299f * c[0] + 0.587f * c[1] + 0.114f * c[2] < 0.4f;
+	}
+	private static final int[][] AROUND = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 1, 1 } };
 
 	private static Field tpX, tpY, cwX, cwY, cwSide;
 	private static boolean fieldsTried, broken;
@@ -53,25 +68,33 @@ final class Overlay {
 	private Overlay() { }
 
 	/** called by the game's interface renderer each frame, just before it draws the hover text */
-	static void draw(Queue queue, TextFont font, World world, int width, int height) {
-		if (broken || queue == null || font == null || world == null) return;
+	static void draw(Object q, Object f, Object hudObject) {
+		if (broken || q == null || f == null) return;
+		Queue queue = (Queue) q;
+		TextFont font = (TextFont) f;
+		com.wurmonline.client.renderer.gui.HeadsUpDisplay h = (com.wurmonline.client.renderer.gui.HeadsUpDisplay) hudObject;
+		World world = h.getWorld();
+		int width = h.getWidth(), height = h.getHeight();
+		if (world == null) return;
 		try {
-			List<Label> labels = labels(world, world.getCurrentHoveredObject());
+			List<Label> labels = TileDetailsMod.overlay ? labels(world, world.getCurrentHoveredObject()) : new ArrayList<>();
+			if (TileDetailsMod.road) labels.addAll(Road.labels(world));
 			if (labels.isEmpty()) return;
 			for (Label l : labels) {
 				float[] s = toScreen(l.x, l.y, l.h, width, height);
 				if (s == null) continue;
 				int w = font.getWidth(l.text), sx = Math.round(s[0] - w / 2f), sy = Math.round(s[1] - font.getHeight() / 2f);
-				for (int[] o : OUTLINE) {
-					font.moveTo(sx + o[0], sy + o[1]);
-					font.paint(queue, l.text, 0.05f, 0.05f, 0.05f, 0.85f);
+				float[] o = dark(l.rgb) ? new float[] { 0.9f, 0.9f, 0.9f } : OUTLINE;
+				for (int[] d : AROUND) {
+					font.moveTo(sx + d[0], sy + d[1]);
+					font.paint(queue, l.text, o[0], o[1], o[2], 0.85f);
 				}
 				font.moveTo(sx, sy);
 				font.paint(queue, l.text, l.rgb[0], l.rgb[1], l.rgb[2], 1f);
 			}
 		} catch (Throwable t) {
 			broken = true;
-			CaveHeightsMod.overlayFailed(t);
+			TileDetailsMod.overlayFailed(t);
 		}
 	}
 
@@ -83,27 +106,27 @@ final class Overlay {
 		String cls = hovered.getClass().getName();
 		if (cls.equals("com.wurmonline.client.renderer.TilePicker") && tpX != null) {
 			int x = tpX.getInt(hovered), y = tpY.getInt(hovered);
-			int[] g = CaveHeightsMod.surfaceHeights(world, x, y);
+			int[] g = TileDetailsMod.surfaceHeights(world, x, y);
 			if (g != null) tile(out, x, y, g, HEIGHT);
 		} else if (cls.equals("com.wurmonline.client.renderer.cave.CaveWallPicker") && cwX != null) {
 			int x = cwX.getInt(hovered), y = cwY.getInt(hovered), side = cwSide.getInt(hovered);
 			CaveDataBuffer cb = world.getCaveBuffer();
 			if (cb == null) return out;
-			int[] f = CaveHeightsMod.caveCorners(cb, x, y, false), c = CaveHeightsMod.caveCorners(cb, x, y, true);
+			int[] f = TileDetailsMod.caveCorners(cb, x, y, false), c = TileDetailsMod.caveCorners(cb, x, y, true);
 			if (f == null || c == null) return out;
 			if (side == 0) tile(out, x, y, f, HEIGHT);
-			else if (side == 1) tile(out, x, y, c, HEIGHT);
+			else if (side == 1) tile(out, x, y, c, CEILING);
 			else if (side >= 2 && side <= 5) edge(out, x, y, side - 2, f, c);
 		}
 		return out;
 	}
 
 	/** corners NW, NE, SW, SE in world metres */
-	private static float cx(int x, int i) {
+	static float cx(int x, int i) {
 		return (x + (i % 2 == 0 ? 0 : 1)) * TILE;
 	}
 
-	private static float cy(int y, int i) {
+	static float cy(int y, int i) {
 		return (y + (i < 2 ? 0 : 1)) * TILE;
 	}
 

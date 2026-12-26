@@ -2,10 +2,7 @@ package areamarker;
 
 import com.wurmonline.client.comm.ServerConnectionListenerClass;
 import com.wurmonline.client.game.World;
-import com.wurmonline.client.renderer.Color;
-import com.wurmonline.client.renderer.cell.CellRenderable;
 import com.wurmonline.client.renderer.cell.GroundItemCellRenderable;
-import com.wurmonline.client.renderer.cell.TilesOverlay;
 import com.wurmonline.client.renderer.gui.HeadsUpDisplay;
 
 import java.lang.reflect.Field;
@@ -16,7 +13,8 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * The areas shown, drawn with the game's own TilesOverlay (the same see-through tile frame as highway protection),
+ * The areas shown. Until 1.0.1 drawn with the game's own TilesOverlay (drew thick black with SkloGraphics); since
+ * 1.0.3 as the game's own thin tile outline in each part's colour (Lines). Formerly: the same see-through tile frame as highway protection,
  * so they show on the Legacy and the Modern renderer and need no outline/line drawing.
  */
 public final class Areas {
@@ -36,7 +34,6 @@ public final class Areas {
         final int cx, cy, layer, floor;
         final long bridge;
         final List<Part> parts = new ArrayList<>();
-        final List<TilesOverlay> overlays = new ArrayList<>();
         int builtAtX = Integer.MIN_VALUE, builtAtY;
         float originX, originY;
         long builtAt;
@@ -157,51 +154,78 @@ public final class Areas {
 
     public static int clearAll() {
         int n = areas.size();
-        for (Area a : areas.values()) drop(a);
         areas.clear();
+        lines();
         return n;
     }
 
     /** a new game world (login, server change): the old overlays belong to the old world */
     public static void newWorld() {
         areas.clear();
+        lines();
     }
 
     private static void drop(Area a) {
-        for (TilesOverlay o : a.overlays) {
-            try { o.delete(); } catch (Throwable e) { /* world gone */ }
-        }
-        a.overlays.clear();
+        lines();
     }
 
     // ------------------------------------------------------------------ drawing
     private static void build(Area a) {
-        drop(a);
         World w = hud == null ? null : hud.getWorld();
-        if (w == null || CellRenderable.world == null) return;
-        for (Part p : a.parts) {
-            try {
-                TilesOverlay o = TilesOverlay.createCircle(a.cx, a.cy, 0f);   // empty, placed at the centre
-                int n = 0;
-                for (int dx = -p.range; dx <= p.range; dx++) {
-                    for (int dy = -p.range; dy <= p.range; dy++) {
-                        if (!inside(p, dx, dy)) continue;
-                        o.addTile(a.cx + dx, a.cy + dy, (byte) a.layer, a.bridge, (byte) a.floor);
-                        n++;
-                    }
-                }
-                if (n == 0) { o.delete(); continue; }
-                o.setColor(new Color(p.colour[0] / 255f, p.colour[1] / 255f, p.colour[2] / 255f, Settings.opacity));
-                w.getCellRenderer().addRenderable(o);
-                a.overlays.add(o);
-            } catch (Throwable e) { log("drawing " + a.label + " FAILED : " + e); }
-        }
+        if (w == null) return;
         a.builtAtX = w.getPlayerCurrentTileX();
         a.builtAtY = w.getPlayerCurrentTileY();
         a.builtAt = System.currentTimeMillis();
         a.originX = w.getRenderOriginX();
         a.originY = w.getRenderOriginY();
+        lines();
     }
+
+    /** tiles further than this from you are not drawn (the game keeps ground heights only near you) */
+    private static final int NEAR = 60;
+
+    /** every area's outline, one group per colour part (1.0.3: the game's own tile outline, thin and coloured) */
+    static void lines() {
+        List<Lines.Group> groups = new ArrayList<>();
+        World w = hud == null ? null : hud.getWorld();
+        int px = 0, py = 0;
+        try { if (w != null) { px = w.getPlayerCurrentTileX(); py = w.getPlayerCurrentTileY(); } } catch (Throwable e) { w = null; }
+        if (w != null) {
+            for (Area a : areas.values()) {
+                if (a.layer < 0) continue;   // the game's tile outline is for the surface
+                for (Part p : a.parts) {
+                    java.util.Set<Long> in = new java.util.HashSet<>();
+                    for (int dx = -p.range; dx <= p.range; dx++)
+                        for (int dy = -p.range; dy <= p.range; dy++)
+                            if (inside(p, dx, dy)) in.add(key(a.cx + dx, a.cy + dy));
+                    List<int[]> edge = new ArrayList<>(), inner = new ArrayList<>();
+                    java.util.Set<Long> edgeKeys = new java.util.HashSet<>();
+                    for (int dx = -p.range; dx <= p.range; dx++) {
+                        for (int dy = -p.range; dy <= p.range; dy++) {
+                            int x = a.cx + dx, y = a.cy + dy;
+                            if (!in.contains(key(x, y)) || Math.max(Math.abs(x - px), Math.abs(y - py)) > NEAR) continue;
+                            if (!in.contains(key(x, y - 1)) || !in.contains(key(x + 1, y)) || !in.contains(key(x, y + 1)) || !in.contains(key(x - 1, y))) {
+                                edge.add(new int[] { x, y });
+                                edgeKeys.add(key(x, y));
+                            }
+                        }
+                    }
+                    // the tiles just inside the edge are filled too, so the edge's inner line is hidden
+                    for (int[] e : edge) {
+                        for (int[] d : new int[][] { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }) {
+                            long k = key(e[0] + d[0], e[1] + d[1]);
+                            if (in.contains(k) && edgeKeys.add(k)) inner.add(new int[] { e[0] + d[0], e[1] + d[1] });
+                        }
+                    }
+                    if (!edge.isEmpty())
+                        groups.add(new Lines.Group(edge, inner, new float[] { p.colour[0] / 255f, p.colour[1] / 255f, p.colour[2] / 255f }));
+                }
+            }
+        }
+        Lines.set(groups);
+    }
+
+    private static long key(int x, int y) { return ((long) x << 32) ^ (y & 0xffffffffL); }
 
     private static boolean inCircle(int r, int dx, int dy) { return dx * dx + dy * dy <= r * r + r; }
 
@@ -225,7 +249,7 @@ public final class Areas {
         try {
             World w = hud.getWorld();
             float ox = w.getRenderOriginX(), oy = w.getRenderOriginY();
-            for (Area a : areas.values()) if (a.originX != ox || a.originY != oy) build(a);
+            for (Area a : areas.values()) if (a.originX != ox || a.originY != oy) { a.originX = ox; a.originY = oy; }
             if (++ticks % 40 != 0) return;
             int px = w.getPlayerCurrentTileX(), py = w.getPlayerCurrentTileY();
             long now = System.currentTimeMillis();

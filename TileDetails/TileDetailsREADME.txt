@@ -1,5 +1,29 @@
-Cave Heights ( V#: 1.5.1 ) by Axeblade
+Tile Details ( V#: 2.0.3 ) by Axeblade
 ======================================
+(Cave Heights until 1.5.1. The old caveheights commands still work.)
+
+2.0.2 : /td ... also works typed in chat (answers show in the Event tab). Steep tiles get a thin line round them
+in the border colour (2.0.1 drew thick black bands). The numbers are drawn behind windows, not over them.
+The border lines are drawn the way encode32's WurmEsp draws its tile marks (MIT licence,
+github.com/encode32/WurmEspRevisited); thanks to encode32.
+
+2.0.3 : the steep tile outlines are drawn the way the game draws its own mouse-over tile outline (three passes),
+like bdew's Scanner does; 2.0.2 drew only one pass and nothing showed. Outlines show on the surface; in caves only
+the numbers show.
+
+Road builder mode (new in 2.0.0) : type td road (or td roadbuilder) in the console, or tick it in the window.
+  The corner heights (light yellow) and border slopes (light blue) are drawn on the tiles ahead of you : your own
+  row plus 5 rows in front, 5 tiles wide (your line and 2 tiles either side), so 5 wide x 6 long. Ahead is the way
+  you face, rounded to the nearest 45 degrees; facing NE, SE, SW or NW it is a slanted band of whole tiles.
+  Outside it uses the ground, in a cave the cave floor. A corner or border shared by two tiles is shown once.
+  Every tile in that area that is too steep for a highway gets a thin red border : a tile is steep when any of its
+  four border slopes is over 20, or its highest corner minus its lowest corner is over 20. Exactly 20 is fine
+  (highways allow 20). The limit, the size of the area and the border can be changed in the window.
+
+The window : td gui, or Tile Details in the Options menu. It starts closed and the game remembers whether it was
+  open. It has every switch of the mod, road builder, and the text colours (R G B or HEX, with a sample in that
+  colour). Changes work at once; Save writes them to mods\tiledetails.properties. Defaults puts back the mod's own.
+
 
 Shows the corner heights and slopes of cave ceilings and cave floors in their mouse-over text, and how deep
 the water is over tiles below the water line, on the surface and in caves.
@@ -18,7 +42,7 @@ in the middle of that border (light blue), so you can read them where they are. 
 ground heights, on a cave floor the floor heights and on a cave ceiling the ceiling heights. On a cave side
 wall you get the floor (yellow) and ceiling (orange) of its two corners and both slopes in the middle of
 the edge. The text has a dark outline so it reads on snow, sand and rock. Switch it off with overlay=false
-or caveheights overlay off.
+or td overlay off.
 
 Hover over a cave side wall (walls=true) : the heights along the edge where the wall meets the open tile in
 front of it. For a wall on the north side of the tile you stand on :
@@ -70,21 +94,28 @@ leaves the ceiling to Livemap, so the lines show once. To hide the ceiling lines
 livemap caveheights off in the console.
 
 Console (F1), until you restart the game :
-- caveheights : shows what is on
-- caveheights on / caveheights off                     (the whole mod)
-- caveheights show ceiling / floor / both / all        (both = cave ceilings and cave floors)
-- caveheights overlay on / caveheights overlay off     (numbers on the tile)
-- caveheights walls on / caveheights walls off         (wall edge)
-- caveheights water on / caveheights water off         (water depth)
-- caveheights floors on / caveheights floors off       (built floors and roofs)
-- caveheights bridges on / caveheights bridges off
+- td : shows what is on
+- td on / td off                     (the whole mod)
+- td show ceiling / floor / both / all        (both = cave ceilings and cave floors)
+- td overlay on / td overlay off     (numbers on the tile)
+- td walls on / td walls off         (wall edge)
+- td water on / td water off         (water depth)
+- td floors on / td floors off       (built floors and roofs)
+- td bridges on / td bridges off
+- td gui                             (the window)
+- td road / td roadbuilder [on|off]  (road builder; without on or off it switches)
+- td steep on / td steep off         (red border round steep tiles)
+- td limit 20                        (steeper than this is marked)
+- td save                            (keep the settings in mods\tiledetails.properties)
 
-Settings in mods\caveheights.properties : enabled, show, overlay, walls, water, floors, bridges.
+Settings in mods\tiledetails.properties : enabled, show, overlay, walls, water, floors, bridges,
+road, roadAhead, roadWide, steep, steepLimit and the colours (colourHeight, colourSlope, colourCeiling,
+colourSteep, colourOutline as R,G,B).
 
 Install : copy the mods folder from the zip into your WurmLauncher folder, so you get
-mods\caveheights.properties and mods\caveheights\caveheights.jar. Restart the game.
-Updating : replace both files. Built floors and bridges are off by default since 1.2.0; switch them on again
-in the new properties file if you use them.
+mods\tiledetails.properties and mods\tiledetails\tiledetails.jar. Restart the game.
+Coming from Cave Heights : copy your settings from mods\caveheights.properties into tiledetails.properties, then
+rename caveheights.properties to caveheights.properties_disabled so the two don't both run.
 
 Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
 licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods
