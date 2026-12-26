@@ -119,7 +119,7 @@ It only reads what the client already has; nothing is sent to the server.
 
 **Remove the old Cave Heights mod first** if you have it (see above).
 
-**Download:** [TileDetails-2.0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/TileDetails-2.0.3.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [TileDetails-2.0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/TileDetails-2.0.3/TileDetails-2.0.3.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 Thanks to bdew, whose Scanner showed how to draw the borders so they also show with SkloGraphics, and to encode32 for WurmEsp (MIT).
