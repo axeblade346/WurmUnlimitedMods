@@ -1,5 +1,7 @@
 # Sklo Planters 0.3 (mod or userpack)
 
+> Mod version: **FOR TESTING, USES UNLIMITED MODELS ONLY**. The models and textures come from Wurm Unlimited itself, nothing from Wurm Online.
+>
 > **Not tested in the game yet:** 0.3 passed its tests outside the game, but nobody has tried it in the game so far. Please report
 > what you see: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
 
@@ -24,7 +26,7 @@ Pick **one** of the two; they show the same plants.
 
 | Form | Download | Install (game closed) | Needs |
 |---|---|---|---|
-| Mod | [SkloPlantersMod-0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.3/SkloPlantersMod-0.3.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
+| Mod: **FOR TESTING, USES UNLIMITED MODELS ONLY** | [SkloPlantersMod-0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.3/SkloPlantersMod-0.3.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
 | Userpack | [SkloPlanters-0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.3/SkloPlanters-0.3.zip) | Copy the zip's `userpacks` folder into `WurmLauncher` | The [beta client](../BETA-CLIENT.md), or the [UserPacks](../UserPacks) mod on the normal client |
 
 **Coming from 0.2?** The new userpack replaces `userpacks/SkloPlanters.jar`. If you choose the mod, delete that file.
