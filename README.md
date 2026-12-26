@@ -17,6 +17,7 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [PlayerLauncher](PlayerLauncher) | Windows tool: starts several of your characters one after the other, each with its own mods, and logs them in. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerLauncher-1.0.0/PlayerLauncher-1.0.0.zip) | [ModProfiles](ModProfiles) and what that needs |
 | [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AreaMarker-1.0.1/AreaMarker-1.0.1.zip) | Ago's client mod loader |
 | [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SelfHelp-1.0.7/SelfHelp-1.0.7.zip) | Ago's client mod loader |
+| [Reminders](Reminders) | Client mod: tells you when it is time to pray, to meditate and to cast. The times are saved for each character and keep counting while you are logged out. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Reminders-1.0.0/Reminders-1.0.0.zip) | Ago's client mod loader |
 | [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.2/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
 
 Downloads of the tools: [WU-Upscaler 1.6.2](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WU-Upscaler-1.6.2/WU-Upscaler-1.6.2.zip), [WOM-Converter 7.10](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WOM-Converter-7.10/WOM-Converter-7.10.zip), [WOM-Viewer 7.9.2](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WOM-Viewer-7.9.2/WOM-Viewer-7.9.2.zip).
@@ -29,7 +30,7 @@ More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedM
 - **Beta client:** some projects need it, or work best with it. [How to turn on the Wurm Unlimited beta branch in Steam](BETA-CLIENT.md), and how to go back.
 - **Tools** (WU-Upscaler, WOM-Converter, WOM-Viewer): unzip anywhere outside the game folder and
   follow the README in the zip.
-- **Mods** (UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp, AreaMarker): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+- **Mods** (UserPacks, WaterDivining, CaveHeights, ModProfiles, SelfHelp, AreaMarker, Reminders): need [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
   Copy the zip's `mods` folder into `WurmLauncher`. ModProfiles also needs [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager); install that first.
 - **PlayerLauncher**: install ModProfiles first, then unzip everything into `WurmLauncher` and run `Launch_Players_Setup.bat`.
 - **Userpacks** (SkloPlanters): copy the zip's `userpacks` folder into `WurmLauncher`.
