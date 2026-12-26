@@ -7,30 +7,30 @@ has its own zip with everything needed to run it. This repository holds the sour
 
 | Project | What it is | Needs |
 |---|---|---|
-| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
+| [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WU-Upscaler-1.6.2/WU-Upscaler-1.6.2.zip) | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/UserPacks-1.0.1.zip) | Ago's client mod loader |
-| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/WaterDivining-1.3.4.zip) | Ago's client mod loader |
+| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/UserPacks-1.0.1/UserPacks-1.0.1.zip) | Ago's client mod loader |
+| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaterDivining-1.3.4/WaterDivining-1.3.4.zip) | Ago's client mod loader |
 
 ## Beta branch: mods for testing
 
 **This is the `beta` branch.** These mods are here so others can test them before they go to `main`.
-Ready-to-install zips are in [downloads](downloads). Bugs and remarks: Axeblade, or an issue on this repository.
+Ready-to-install zips are on the [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) page, marked "Pre-release". Bugs and remarks: Axeblade, or an issue on this repository.
 
 | Mod | Version | What it is | Download |
 |---|---|---|---|
-| [BML Style](BmlStyle) | 1.6.1 | A better look for server windows and chat; needed by the next two | [zip](downloads/BmlStyle-1.6.1-beta.zip) |
-| [Sermon Style](SermonStyle) | 0.7 | Easier-to-read Sklotopolis sermon tracker windows, Sermon and Event tab. Needs BML Style | [zip](downloads/SermonStyle-0.7-beta.zip) |
-| [Player Groups](PlayerGroups) | 1.4 | Mains and alts in matching colours, staff rank tags. Needs BML Style | [zip](downloads/PlayerGroups-1.4-beta.zip) |
-| [Autorun Lock](AutorunLock) | 1.5.3 | Autorun that keeps a straight line, stops at slopes, gaps, deep water and thorn bushes, follows highways and bridges, rides and sails | [zip](downloads/AutorunLock-1.5.3-beta.zip) |
-| [Waypoint Beam](WaypointBeam) | 2.5.2 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) | [zip](downloads/WaypointBeam-2.5.2-beta.zip) |
-| [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](downloads/RemasterFix-1.0.1-beta.zip) |
-| [Action Fix](ActionFix) | 1.0.0 | Makes bdew's action mod (`act` and its key binds) work with Wurm HUD Remastered (neither is included) | [zip](downloads/ActionFix-1.0.0-beta.zip) |
-| [Lighthouse](Lighthouse) | 1.0.2 | A lit streetlamp renamed to "Lighthouse" gets a turning beam of light that you can see from far away | [zip](downloads/Lighthouse-1.0.2-beta.zip) |
-| [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](downloads/AssistedContinueCrafting-1.4.1-beta.zip) |
+| [BML Style](BmlStyle) | 1.6.1 | A better look for server windows and chat; needed by the next two | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-1.6.1-beta.zip) |
+| [Sermon Style](SermonStyle) | 0.7 | Easier-to-read Sklotopolis sermon tracker windows, Sermon and Event tab. Needs BML Style | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SermonStyle-0.7/SermonStyle-0.7-beta.zip) |
+| [Player Groups](PlayerGroups) | 1.4 | Mains and alts in matching colours, staff rank tags. Needs BML Style | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerGroups-1.4/PlayerGroups-1.4-beta.zip) |
+| [Autorun Lock](AutorunLock) | 1.5.3 | Autorun that keeps a straight line, stops at slopes, gaps, deep water and thorn bushes, follows highways and bridges, rides and sails | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-1.5.3-beta.zip) |
+| [Waypoint Beam](WaypointBeam) | 2.5.2 | A beam of light on a tile you choose, with highway navigation and named places (original 1.0 by Meredit / Delulu) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.5.2/WaypointBeam-2.5.2-beta.zip) |
+| [SkloGraphics & Wurm HUD Remastered Compatibility Fix](RemasterFix) | 1.0.1 | Lets SkloGraphics and Wurm HUD Remastered work together (neither is included) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/RemasterFix-1.0.1/RemasterFix-1.0.1-beta.zip) |
+| [Action Fix](ActionFix) | 1.0.0 | Makes bdew's action mod (`act` and its key binds) work with Wurm HUD Remastered (neither is included) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/ActionFix-1.0.0/ActionFix-1.0.0-beta.zip) |
+| [Lighthouse](Lighthouse) | 1.0.2 | A lit streetlamp renamed to "Lighthouse" gets a turning beam of light that you can see from far away | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Lighthouse-1.0.2/Lighthouse-1.0.2-beta.zip) |
+| [Assisted Continue Crafting](AssistedContinueCrafting) | 1.4.1 | Fills the crafting window with the next component an unfinished item needs (turned off by default) | [zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AssistedContinueCrafting-1.4.1/AssistedContinueCrafting-1.4.1-beta.zip) |
 
-**Bundles:** [BML Style + Sermon Style + Player Groups](downloads/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](downloads/AutorunLock-WaypointBeam-bundle-beta.zip).
+**Bundles:** [BML Style + Sermon Style + Player Groups](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/BmlStyle-1.6.1/BmlStyle-SermonStyle-PlayerGroups-bundle-beta.zip) and [Autorun Lock + Waypoint Beam](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip).
 
 Cave Heights is finished and moved to [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/CaveHeights).
 

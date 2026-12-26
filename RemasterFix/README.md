@@ -9,7 +9,7 @@ SkloGraphics is by Dominikk, Wurm HUD Remastered by chamomilo. Neither mod is in
 
 Full description: [RemasterFix-README.txt](RemasterFix-README.txt). Settings: [mods/remasterfix.properties](mods/remasterfix.properties).
 
-**Download (beta):** [downloads/RemasterFix-1.0.1-beta.zip](../downloads/RemasterFix-1.0.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download (beta):** [RemasterFix-1.0.1-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/RemasterFix-1.0.1/RemasterFix-1.0.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

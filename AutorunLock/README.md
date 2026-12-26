@@ -8,8 +8,8 @@ Client mod for Wurm Unlimited: autorun that keeps a straight line on a compass p
 Full description: [autorunlock-README.txt](autorunlock-README.txt). Settings: [mods/autorunlock.properties](mods/autorunlock.properties).
 Credits: [CREDITS.txt](CREDITS.txt).
 
-**Download (beta):** [downloads/AutorunLock-1.5.3-beta.zip](../downloads/AutorunLock-1.5.3-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
-All in one zip: [downloads/AutorunLock-WaypointBeam-bundle-beta.zip](../downloads/AutorunLock-WaypointBeam-bundle-beta.zip) (Autorun Lock and Waypoint Beam).
+**Download (beta):** [AutorunLock-1.5.3-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-1.5.3-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+All in one zip: [AutorunLock-WaypointBeam-bundle-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip) (Autorun Lock and Waypoint Beam).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

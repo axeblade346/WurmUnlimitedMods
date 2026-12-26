@@ -11,8 +11,8 @@ Original mod (1.0) by Meredit (Locath on Discord, Delulu on Sklotopolis Infinity
 
 Full description: [WaypointBeam-README.txt](WaypointBeam-README.txt). Settings: [mods/WaypointBeam.properties](mods/WaypointBeam.properties).
 
-**Download (beta):** [downloads/WaypointBeam-2.5.2-beta.zip](../downloads/WaypointBeam-2.5.2-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
-All in one zip: [downloads/AutorunLock-WaypointBeam-bundle-beta.zip](../downloads/AutorunLock-WaypointBeam-bundle-beta.zip) (Autorun Lock and Waypoint Beam).
+**Download (beta):** [WaypointBeam-2.5.2-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.5.2/WaypointBeam-2.5.2-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+All in one zip: [AutorunLock-WaypointBeam-bundle-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip) (Autorun Lock and Waypoint Beam).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** not under the MIT licence of this repository, because it builds on the original maker's work. Ask Meredit and Axeblade before you reuse the code.

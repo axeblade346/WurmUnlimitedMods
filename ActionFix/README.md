@@ -14,7 +14,7 @@ is used here: get them from their makers.
 
 Full description: [ActionFix-README.txt](ActionFix-README.txt). Settings: [mods/actionfix.properties](mods/actionfix.properties).
 
-**Download (beta):** [downloads/ActionFix-1.0.0-beta.zip](../downloads/ActionFix-1.0.0-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download (beta):** [ActionFix-1.0.0-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/ActionFix-1.0.0/ActionFix-1.0.0-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
