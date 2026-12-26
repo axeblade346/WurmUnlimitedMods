@@ -32,7 +32,7 @@ Ready-to-install zips are on the [Releases](https://github.com/axeblade346/WurmU
 
 **Bundles:** [BML Style + Sermon Style + Player Groups](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/BmlBundle-1.1) and [Autorun Lock + Waypoint Beam](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.3/AutorunLock-WaypointBeam-bundle-beta.zip).
 
-Cave Heights is finished and moved to [main](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/CaveHeights).
+Cave Heights is finished and moved to main, now called [Tile Details](https://github.com/axeblade346/WurmUnlimitedMods/tree/main/TileDetails).
 
 Mods with only a settings window (GUI) come turned off: their settings file ends in `.properties_disabled`.
 Rename it to `.properties` (game closed) to turn the mod on.
