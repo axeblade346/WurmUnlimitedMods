@@ -239,7 +239,7 @@ public class Swaps {
             if (!"file".equalsIgnoreCase(u.getProtocol())) return null;
             if (converted.containsKey(key(u))) return null;
             File f = new File(u.toURI());
-            if (f.isFile()) return new FakeResourceUrl(new URL(u.toExternalForm() + "#" + f.lastModified()));
+            if (f.isFile()) return new FakeResourceUrl(withStamp(u, Long.toString(f.lastModified())));
             if (f.exists()) return null;
             // not next to the loose model: use the game's own file of that name
             ResourceUrl r = inPacks(norm(name));
@@ -340,9 +340,19 @@ public class Swaps {
         return null;
     }
 
+    /**
+     * url#stamp:/name. The game keeps what it loaded by url, so the stamp changes when the file does. The game also
+     * finds a model's animations in properties.xml by the text after the url's last : and last / (it must be the
+     * model's file name), so the stamp ends in :/ and the file name.
+     */
+    static URL withStamp(URL u, String stamp) throws java.net.MalformedURLException {
+        String s = key(u), path = u.getPath();
+        return new URL(s + "#" + stamp + ":" + path.substring(path.lastIndexOf('/')));
+    }
+
     /** D:/folder/x.png, or /folder/x.dds for a file in the game's jars */
     static boolean isAbsolute(String s) {
-        return s.startsWith("/") || s.startsWith("\\") || s.matches("^[A-Za-z]:[/\\\\].*");
+        return s.startsWith("/") || s.startsWith("\\") || s.matches("^[A-Za-z](:|%3A)[/\\\\].*");
     }
 
     /** url without the #... that loose() adds */
@@ -365,26 +375,34 @@ public class Swaps {
     /** the game splits overrides on & and =, and makes the bump map's name by changing .png to _n.png (with another
      *  ending it would use the picture itself as its bump map) */
     static String encodePath(String p) {
-        String s = p.replace("%", "%25").replace("&", "%26").replace("=", "%3D");
+        String s = p.replace("%", "%25").replace("&", "%26").replace("=", "%3D").replace(":", "%3A");
         return s.endsWith(".dds") || s.endsWith(".png") || s.endsWith(".jpg") ? s : s + "|.png";
     }
 
     static String decodePath(String p) {
         String s = p.endsWith("|.png") ? p.substring(0, p.length() - 5) : p;
         if (s.indexOf('%') < 0 || new File(s).isFile()) return s;   // (a path written by hand)
-        return s.replace("%26", "&").replace("%3D", "=").replace("%25", "%");
+        return s.replace("%26", "&").replace("%3D", "=").replace("%3A", ":").replace("%25", "%");
     }
 
     static final String STAMP = "ts.stamp";
 
-    /** changes when a loose picture named in the overrides was changed, so the game loads the model again */
+    /**
+     * The stamp changes when a loose picture named in the overrides was changed, so the game loads the model again.
+     * A : in a picture's path is written as %3A: the game takes the model's name for its animations from the text
+     * after the url's last :, so a : there left the creature without animations (T-pose).
+     */
     private static String stamped(String q) {
         long n = 0;
-        for (Map.Entry<String, String> e : parseQuery(q).entrySet()) {
+        boolean colon = false;
+        Map<String, String> m = parseQuery(q);
+        for (Map.Entry<String, String> e : m.entrySet()) {
             if (!e.getKey().endsWith(".texture") || !isAbsolute(e.getValue())) continue;
             n = n * 31 + new File(decodePath(e.getValue())).lastModified();
+            if (e.getValue().indexOf(':') >= 0) { e.setValue(e.getValue().replace("%", "%25").replace(":", "%3A")); colon = true; }
         }
-        return n == 0 ? q : q + "&" + STAMP + "=" + Long.toHexString(n);
+        String out = colon ? query(m) : q;
+        return n == 0 ? out : out + "&" + STAMP + "=" + Long.toHexString(n);
     }
 
     private static ResourceUrl loose(File f, String q, String value) throws Exception {
@@ -406,7 +424,7 @@ public class Swaps {
         }
         // the #... changes with the file and its overrides: the game keeps what it loaded by url
         boolean over = q != null && !q.isEmpty();
-        url = new URL(url.toExternalForm() + "#" + f.lastModified() + (over ? "-" + Integer.toHexString(q.hashCode()) : ""));
+        url = withStamp(url, f.lastModified() + (over ? "-" + Integer.toHexString(q.hashCode()) : ""));
         if (over) looseOverrides.put(url.toExternalForm(), parseQuery(q));
         return new FakeResourceUrl(url);
     }

@@ -30,7 +30,7 @@ import org.gotti.wurmunlimited.modsupport.console.ModConsole;
  * written to the game's files.
  */
 public class TextureSwapMod implements WurmClientMod, Configurable, PreInitable, Initable, Versioned {
-    static final String VERSION = "1.1.2";
+    static final String VERSION = "1.1.3";
 
     private static Properties settings = new Properties();
     private static final java.util.List<String> notes = new java.util.ArrayList<>();

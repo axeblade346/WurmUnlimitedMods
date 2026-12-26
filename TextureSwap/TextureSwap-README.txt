@@ -1,4 +1,4 @@
-Texture Swap 1.1.2 - swap any texture or model in Wurm Unlimited for another one (client mod)
+Texture Swap 1.1.3 - swap any texture or model in Wurm Unlimited for another one (client mod)
 =========================================================================================
 
 By Axeblade. Bugs and questions: axeblade346 on the Sklotopolis forums, axeblade on the Wurm modding Discord.
@@ -71,6 +71,8 @@ How it works
   (ServerConnectionListenerClass.addTheCreature).
 
 Changes
+  1.1.3 (25 Dec 2026) fixed: a creature given a picture from a full path (D:\...) stood still in a T-pose.
+      Loose .wom models keep their animations too.
   1.1.2 (19 Dec 2026) the window no longer opens by itself at login.
   1.1.1 (18 Dec 2026) fixed: the game crashed when you right-clicked a creature.
   1.1 (18 Dec 2026) right-click a creature > Change texture : a window to type the next picture file in, shown

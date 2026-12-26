@@ -24,7 +24,7 @@ proofs of concept, or made for one person's own setup. Use them at your own risk
 | [Guard Gear](GuardGear) | 0.6.1 | Tower guards shown with the gear they really wear (proof of concept, turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/GuardGear-0.6.1) |
 | [GM exec](GMExec) | 1.1.1 | Sends a console exec file's GM `#` lines one at a time; with the Guard Gear test item sets | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/GMExec-1.1.1) |
 | [Code Names](CodeNames) | 1.3.1 | Shows the code name of what is under the mouse, and the file it was loaded from, in the hover text (moved here from `main`) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/CodeNames-1.3.1) |
-| [Texture Swap](TextureSwap) | 1.1.2 | Swap any texture or model for another one, also from the right-click menu of a creature | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/TextureSwap-1.1.2) |
+| [Texture Swap](TextureSwap) | 1.1.3 | Swap any texture or model for another one, also from the right-click menu of a creature. 1.1.3 is not tested in the game yet | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/TextureSwap-1.1.3) |
 | [Animal Colour](AnimalColour) | 0.1.3 (retired) | **Retired, no longer updated.** Colours animals on your screen by name or creature id (turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/AnimalColour-0.1.3) |
 | [Road Planner](RoadPlanner) | 2.0.1 | Saves readings and surface heights for road planning, plus the web viewer (turned off by default) | [release](https://github.com/axeblade346/WurmUnlimitedMods/releases/tag/RoadPlanner-2.0.1) |
 
