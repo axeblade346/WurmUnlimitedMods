@@ -14,7 +14,7 @@
   press Enter. Command Prompt opens already in that folder.
 - Or press **Windows key + R**, type `cmd` and press Enter (Command Prompt), or press
   **Windows key + X** and pick **Terminal** (PowerShell). Then go to the folder, e.g.
-  `cd "D:\WORKSPACE\Wom to OBJ PYTHON\WOM-Converter"`.
+  `cd "D:\WOM-Converter"`.
 - Microsoft's help: https://learn.microsoft.com/en-us/answers/questions/5637237/how-to-open-command-prompt-in-windows-11
 
 **3. Install / update everything the tools need** (run again any time to update):
@@ -74,7 +74,7 @@ material settings and mesh order. Without it, `obj2wom` writes a static (unanima
 ## Model viewer (wom_viewer.html)
 
 **Easiest:** double-click **`WOM Viewer.bat`** (Windows), or run `python wom_viewer.py` (same as `python wom_tool.py viewer`). It asks Steam where Wurm Unlimited is installed (any
-Steam library, e.g. `I:\SteamLibrary\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
+Steam library, e.g. `D:\SteamLibrary\steamapps\common\Wurm Unlimited\WurmLauncher\packs\graphics.jar`)
 and opens the viewer with that `graphics.jar` already loaded. Keep its window open while you use the
 viewer. If Steam doesn't know the game, it uses the jar from last time, or asks once with a file
 picker; the choice is kept in `wom_viewer_settings.json`. `--jar "<path to graphics.jar>"` picks

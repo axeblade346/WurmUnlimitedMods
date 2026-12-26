@@ -7,7 +7,7 @@ set "PY=py"
 where python >nul 2>nul && set "PY=python"
 if "%~1"=="" (
   echo Drag .xsi files or a folder with .xsi files onto this file.
-  echo Example: D:\WORKSPACE\CLEANUP\Wurm Dae models  -^>  D:\WORKSPACE\CLEANUP\Wurm Dae models_obj
+  echo Example: D:\Wurm Dae models  -^>  D:\Wurm Dae models_obj
   pause
   goto :eof
 )
