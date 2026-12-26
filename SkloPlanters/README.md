@@ -11,7 +11,7 @@ can't cover them: it covers only the scripts, settings and mappings file.
 How it works: [Pottery-Planters-Plan.md](Pottery-Planters-Plan.md). Rebuilding the models: [README.txt](README.txt), with
 [build_planters.py](build_planters.py), [planters.json](planters.json) and the [WOM-Converter](../WOM-Converter).
 
-**Download:** [downloads/SkloPlanters-0.2.zip](../downloads/SkloPlanters-0.2.zip). Copy the zip's `userpacks` folder into `WurmLauncher` (game closed).
+**Download:** [SkloPlanters-0.2.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.2/SkloPlanters-0.2.zip). Copy the zip's `userpacks` folder into `WurmLauncher` (game closed).
 On the normal (non-beta) client this needs the [UserPacks](../UserPacks) mod.
 
 **Licence:** [MIT](../LICENSE) for Axeblade's scripts, settings and mappings; the models are based on Code Club AB's (see above).

@@ -62,7 +62,7 @@ The Wurmpedia "Water divining" page for the pendulum messages, and bdew's
 [compass](https://github.com/bdew-wurm/compass) mod for the coordinates. No code was taken from them; the
 distances come from the game's own server code.
 
-**Download:** [downloads/WaterDivining-1.3.4.zip](../downloads/WaterDivining-1.3.4.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [WaterDivining-1.3.4.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaterDivining-1.3.4/WaterDivining-1.3.4.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

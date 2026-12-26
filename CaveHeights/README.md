@@ -84,7 +84,7 @@ Newer versions of Axeblade's Livemap have the same ceiling lines built in. When 
 
 It only reads what the client already has; nothing is sent to the server.
 
-**Download:** [downloads/CaveHeights-1.5.1.zip](../downloads/CaveHeights-1.5.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [CaveHeights-1.5.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/CaveHeights-1.5.1/CaveHeights-1.5.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

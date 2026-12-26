@@ -2,7 +2,7 @@
 
 Tools and client mods for **Wurm Unlimited** by Axeblade.
 
-**Downloads:** see [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases) and [downloads](downloads). Each project
+**Downloads:** see [Releases](https://github.com/axeblade346/WurmUnlimitedMods/releases). Each project
 has its own zip with everything needed to run it. This repository holds the source code.
 
 | Project | What it is | Needs |
@@ -10,16 +10,16 @@ has its own zip with everything needed to run it. This repository holds the sour
 | [WU-Upscaler](WU-Upscaler) | Upscales the game's textures 2× (AI) into resource packs for `WurmLauncher\userpacks`, controlled from a page in your browser. | Windows, Python 3.9+, the beta client or the UserPacks mod |
 | [WOM-Converter](WOM-Converter) | Converts the game's `.wom` models to `.obj` / `.glb` for Blender and back, with skeletons, animations, mappings.txt variants and texture upscaling. Includes the WOM Viewer. | Python 3.8+, numpy, Pillow |
 | [WOM-Viewer](WOM-Viewer) | Model viewer in your browser for the game's models, animations, items and player outfits. Reads your own graphics.jar; works offline. | A browser (Python 3.8+ for the launcher) |
-| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](downloads/UserPacks-1.0.1.zip) | Ago's client mod loader |
-| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](downloads/WaterDivining-1.3.4.zip) | Ago's client mod loader |
-| [CaveHeights](CaveHeights) | Client mod: corner heights and slopes of cave ceilings, floors and side walls, and how deep the water is, in the mouse-over text and drawn on the tile itself. [Download](downloads/CaveHeights-1.5.1.zip) | Ago's client mod loader |
-| [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](downloads/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
-| [PlayerLauncher](PlayerLauncher) | Windows tool: starts several of your characters one after the other, each with its own mods, and logs them in. [Download](downloads/PlayerLauncher-1.0.0.zip) | [ModProfiles](ModProfiles) and what that needs |
-| [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](downloads/AreaMarker-1.0.1.zip) | Ago's client mod loader |
-| [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](downloads/SelfHelp-1.0.7.zip) | Ago's client mod loader |
-| [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](downloads/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
+| [UserPacks](UserPacks) | Client mod: loads `WurmLauncher\userpacks` on the normal (non-beta) client, the same way the beta client does. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/UserPacks-1.0.1/UserPacks-1.0.1.zip) | Ago's client mod loader |
+| [WaterDivining](WaterDivining) | Client mod: reads your pendulum readings with the tile you stood on and marks where the water source can be, on the surface and in caves, until one tile is left. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaterDivining-1.3.4/WaterDivining-1.3.4.zip) | Ago's client mod loader |
+| [CaveHeights](CaveHeights) | Client mod: corner heights and slopes of cave ceilings, floors and side walls, and how deep the water is, in the mouse-over text and drawn on the tile itself. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/CaveHeights-1.5.1/CaveHeights-1.5.1.zip) | Ago's client mod loader |
+| [ModProfiles](ModProfiles) | Client mod: each character gets its own set of mods, userpacks and SkloGraphics settings; starts several players one after the other. An add-on to [Mod Manager by Spike](https://sklotopolis.freeforums.net/thread/8221/mod-manager). [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/ModProfiles-2.0/ModProfiles-2.0.zip) | Ago's client mod loader and [Spike's Mod Manager](https://sklotopolis.freeforums.net/thread/8221/mod-manager) |
+| [PlayerLauncher](PlayerLauncher) | Windows tool: starts several of your characters one after the other, each with its own mods, and logs them in. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerLauncher-1.0.0/PlayerLauncher-1.0.0.zip) | [ModProfiles](ModProfiles) and what that needs |
+| [AreaMarker](AreaMarker) | Client mod: marks an area of tiles on the ground: sermon area of an altar, spacing of guard towers, or any size you like. Only you see it. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AreaMarker-1.0.1/AreaMarker-1.0.1.zip) | Ago's client mod loader |
+| [SelfHelp](SelfHelp) | Client mod: `/sh <keyword>` in chat gives a short answer from the Self Help sheet, or opens the right Wurmpedia page; `/sh list` shows every keyword. Made for Sklotopolis. [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SelfHelp-1.0.7/SelfHelp-1.0.7.zip) | Ago's client mod loader |
+| [SkloPlanters](SkloPlanters) | Userpack: pottery planters with nettles, woad, cocoa beans or mushrooms show the plant instead of a sack or "?". [Download](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.2/SkloPlanters-0.2.zip) | The beta client or the UserPacks mod |
 
-WU-Upscaler 1.6.2: [Download](downloads/WU-Upscaler-1.6.2.zip).
+Downloads of the tools: [WU-Upscaler 1.6.2](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WU-Upscaler-1.6.2/WU-Upscaler-1.6.2.zip), [WOM-Converter 7.10](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WOM-Converter-7.10/WOM-Converter-7.10.zip), [WOM-Viewer 7.9.2](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WOM-Viewer-7.9.2/WOM-Viewer-7.9.2.zip).
 
 More mods are on the [beta branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/beta) for testing. Code Names moved to the
 [personal-testing branch](https://github.com/axeblade346/WurmUnlimitedMods/tree/personal-testing/CodeNames).

@@ -26,7 +26,7 @@ Waiting times, and another server or a server password per character: see [Launc
 
 ## Download
 
-[downloads/PlayerLauncher-1.0.0.zip](../downloads/PlayerLauncher-1.0.0.zip)
+[PlayerLauncher-1.0.0.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/PlayerLauncher-1.0.0/PlayerLauncher-1.0.0.zip)
 
 ## Credits
 

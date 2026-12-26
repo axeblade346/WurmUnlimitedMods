@@ -11,6 +11,6 @@ adds the same loading to the normal client:
 Useful for the [WU-Upscaler](../WU-Upscaler) packs, texture packs and model replacements when you
 don't want the beta branch. See [UserPacksREADME.txt](UserPacksREADME.txt).
 
-**Download:** [downloads/UserPacks-1.0.1.zip](../downloads/UserPacks-1.0.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download:** [UserPacks-1.0.1.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/UserPacks-1.0.1/UserPacks-1.0.1.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
