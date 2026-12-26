@@ -246,6 +246,67 @@ public final class Sheet {
         return out;
     }
 
+    /** spelling mistakes: entries (Show = Y) whose keyword or alias is closest to the query, best first.
+     *  Allowed: about 1 wrong letter per 3 (a swapped pair of letters counts as 1). Empty = nothing close. */
+    public List<Entry> suggest(String query, int max) {
+        String q = norm(query);
+        List<Entry> out = new ArrayList<>();
+        if (q.length() < 3) return out;
+        final Map<Entry, Integer> best = new HashMap<>();
+        for (Entry e : entries) {
+            if (!e.show) continue;
+            for (String n : e.names()) {
+                int d = distance(q, n);
+                // also a typo in the start of a longer name: "paryer" -> "prayer charm"
+                if (n.length() > q.length()) d = Math.min(d, distance(q, n.substring(0, q.length())) + 1);
+                int allowed = Math.max(1, Math.min(q.length(), n.length()) / 3);
+                // short words (4 letters or less): only two letters swapped ("gsp" -> "gps"), else "cow" would find "cod"
+                if (Math.min(q.length(), n.length()) <= 4 && !(d == 1 && sameLetters(q, n))) continue;
+                if (d <= allowed) keep(best, e, d * 10);
+            }
+        }
+        // nothing close: try one word of a longer keyword ("infinty" -> "Infinity server").
+        // Only keywords, not aliases, words of 6+ letters, same first letter, no extra letter and one change,
+        // so "house" does not find "Hell horse" and "auction" does not find "Repeat action".
+        if (best.isEmpty() && q.length() >= 6 && q.indexOf(' ') < 0)
+            for (Entry e : entries) {
+                if (!e.show) continue;
+                String k = norm(e.keyword);
+                if (k.indexOf(' ') < 0) continue;
+                for (String w : k.split(" "))
+                    if (w.length() >= 6 && w.charAt(0) == q.charAt(0) && q.length() <= w.length() && distance(q, w) == 1) keep(best, e, 15);
+            }
+        out.addAll(best.keySet());
+        out.sort((a, b) -> best.get(a) - best.get(b));
+        return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
+    }
+
+    private static void keep(Map<Entry, Integer> best, Entry e, int score) {
+        Integer b = best.get(e);
+        if (b == null || score < b) best.put(e, score);
+    }
+
+    static boolean sameLetters(String a, String b) {
+        char[] x = a.toCharArray(), y = b.toCharArray();
+        java.util.Arrays.sort(x); java.util.Arrays.sort(y);
+        return java.util.Arrays.equals(x, y);
+    }
+
+    /** edit distance where swapping two letters next to each other counts as one change */
+    static int distance(String a, String b) {
+        int[][] d = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) d[i][0] = i;
+        for (int j = 0; j <= b.length(); j++) d[0][j] = j;
+        for (int i = 1; i <= a.length(); i++)
+            for (int j = 1; j <= b.length(); j++) {
+                int c = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                d[i][j] = Math.min(Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + c);
+                if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1))
+                    d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+        return d[a.length()][b.length()];
+    }
+
     public Entry byKeyword(String k) {
         String q = norm(k);
         for (Entry e : entries) if (norm(e.keyword).equals(q)) return e;

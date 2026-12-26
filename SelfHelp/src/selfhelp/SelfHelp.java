@@ -140,6 +140,7 @@ public final class SelfHelp {
                 return;
             case "list": case "menu": case "keywords":
                 for (String l : keywordList()) chat(l, Settings.linkColour);
+                SelfHelpGui.showListIfOpen();
                 return;
             case "sheet":
                 chat("Self Help sheet: " + Settings.sheetUrl, Settings.linkColour);
@@ -202,6 +203,14 @@ public final class SelfHelp {
             List<String> names = new ArrayList<>();
             for (int i = 0; i < f.size() && i < 8; i++) names.add(f.get(i).keyword);
             chat("Several Self Help entries match \"" + query + "\". Did you mean: " + String.join(", ", names) + "?", Settings.textColour);
+            return null;
+        }
+        List<Entry> close = sheet().suggest(query, 3);
+        if (!close.isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (Entry c : close) names.add(c.keyword);
+            chat("No Self Help entry for \"" + query + "\". Did you mean: " + String.join(", ", names) + "?", Settings.textColour);
+            chat("Type /sh " + close.get(0).keyword + " to see it.", Settings.dimColour);
             return null;
         }
         chat("No Self Help entry for \"" + query + "\".", Settings.textColour);

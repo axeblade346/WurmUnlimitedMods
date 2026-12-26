@@ -9,7 +9,10 @@ import selfhelp.Settings;
 import selfhelp.Sheet;
 import selfhelp.WikiFix;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * "Self Help" window (Options menu; /sh, console sh): a search box with Search and Refresh, the entry's text,
@@ -22,12 +25,14 @@ final class SelfHelpWindow extends WWindow {
 
     private final HeadsUpDisplay hud;
     private final WurmInputField input;
-    private final WurmLabel statusLabel;
+    private final WurmLabel statusLabel, editedLabel;
     private final WurmTextPanel text;
     private final WurmArrayPanel topRow, linkRow, caRow;
     private final WurmArrayPanel seeRow;
     private Entry shown;
     private String lastQuery = "";
+    /** text lines you can click: the line as added -> the keyword it opens */
+    private final Map<Integer, String> clickable = new HashMap<>();
 
     SelfHelpWindow(HeadsUpDisplay hud) {
         super(TITLE, true);
@@ -44,6 +49,7 @@ final class SelfHelpWindow extends WWindow {
             @Override public void handleEscape(WurmInputField f) { SelfHelpWindow.this.hud.stopTyping(); }
         });
         input.setMaxInput(80);
+        input.prompt = "";   // the game's input fields start with the console's "] " prompt
         input.setSize(260, 20);
         topRow = new WurmArrayPanel("Self Help top row", WurmArrayPanel.DIR_HORIZONTAL);
         topRow.addComponent(input);
@@ -51,12 +57,23 @@ final class SelfHelpWindow extends WWindow {
         topRow.addComponent(button("Refresh", "Check the Google Sheet now and download it if it changed", () -> SelfHelp.refresh(true)));
         topRow.addComponent(button("Sheet", "Opens the Self Help sheet in your web browser", () -> selfhelp.WikiFix.open(selfhelp.Settings.sheetUrl)));
 
-        statusLabel = new WurmLabel("Self Help status", SelfHelp.status);
+        statusLabel = new WurmLabel("Self Help status", " ");
+        editedLabel = new WurmLabel("Self Help edited", " ");
         WurmArrayPanel north = new WurmArrayPanel("Self Help north", WurmArrayPanel.DIR_VERTICAL);
         north.addComponent(topRow);
         north.addComponent(statusLabel);
+        north.addComponent(editedLabel);
+        showStatus(SelfHelp.status);
 
-        text = new WurmTextPanel(true);
+        text = new WurmTextPanel(true) {
+            @Override
+            protected void leftPressed(int xMouse, int yMouse, int clickCount) {
+                Line l = getLineAt(yMouse);
+                String k = l == null ? null : clickable.get(l.id);   // a wrapped line keeps the id of the line it came from
+                if (k != null) search(k);
+                else super.leftPressed(xMouse, yMouse, clickCount);
+            }
+        };
         text.setLineIndent("    ");
         WurmScrollPanel scroll = new WurmScrollPanel(text, false, true);
 
@@ -97,29 +114,40 @@ final class SelfHelpWindow extends WWindow {
     }
 
     private void search(String q) {
-        q = q == null ? "" : q.trim();
+        q = clean(q);
         hud.stopTyping();
         if (q.isEmpty()) return;
         lastQuery = q;
         input.setTextMoveToEnd(q);
         Sheet s = SelfHelp.sheet();
+        if (isListWord(q) && s.byKeyword(q) == null) { showList(); return; }
         List<Entry> f = s.find(q);
         Entry exact = f.size() > 1 ? s.byKeyword(q) : null;
         if (f.size() == 1 || exact != null) { showEntry(exact != null ? exact : f.get(0)); return; }
         shown = null;
         clearRows();
         text.removeAllLines();
-        if (f.isEmpty()) {
+        List<Entry> close = f.isEmpty() ? s.suggest(q, 3) : f;
+        if (f.isEmpty() && !close.isEmpty()) {
+            line("No Self Help entry for \"" + q + "\". Did you mean (click one):", Settings.textColour);
+            for (Entry e : close) {
+                link("- " + e.keyword + (e.summary.isEmpty() ? "" : ": " + e.summary), e.keyword);
+                seeRow.addComponent(button(e.keyword, "Show this entry", () -> showEntry(e)));
+            }
+            final String query = q;
+            linkRow.addComponent(button("Open on Wurmpedia", "Opens the right Wurmpedia page in your web browser",
+                    () -> WikiFix.resolve(query, r -> WikiFix.open(r[1]))));
+        } else if (f.isEmpty()) {
             line("No Self Help entry for \"" + q + "\".", Settings.textColour);
-            line("Try other words, or open the Wurm wiki below.", Settings.dimColour);
+            line("Try other words, or open the Wurm wiki below. Type list to see every keyword.", Settings.dimColour);
             final String query = q;
             linkRow.addComponent(button("Open on Wurmpedia", "Opens the right Wurmpedia page in your web browser",
                     () -> WikiFix.resolve(query, r -> WikiFix.open(r[1]))));
         } else {
-            line("Several entries match \"" + q + "\":", Settings.textColour);
+            line("Several entries match \"" + q + "\" (click one):", Settings.textColour);
             for (int i = 0; i < f.size() && i < 12; i++) {
                 Entry e = f.get(i);
-                line("- " + e.keyword + (e.summary.isEmpty() ? "" : ": " + e.summary), Settings.textColour);
+                link("- " + e.keyword + (e.summary.isEmpty() ? "" : ": " + e.summary), e.keyword);
                 if (i < 6) seeRow.addComponent(button(e.keyword, "Show this entry", () -> showEntry(e)));
             }
         }
@@ -130,6 +158,7 @@ final class SelfHelpWindow extends WWindow {
         if (!(o instanceof Entry)) return;
         Entry e = (Entry) o;
         shown = e;
+        listShown = false;
         text.removeAllLines();
         clearRows();
         line(e.keyword, Settings.titleColour);
@@ -173,9 +202,73 @@ final class SelfHelpWindow extends WWindow {
         layout();
     }
 
+    /** "list", "menu", "keywords", also typed as "/sh menu" */
+    static boolean isListWord(String q) {
+        String l = q.toLowerCase(Locale.ROOT).replaceAll("^/?(sh|selfhelp)\\s+", "").trim();
+        return l.equals("list") || l.equals("menu") || l.equals("keywords") || l.equals("keyword list");
+    }
+
+    /** strip what is not part of a search: a pasted "] " prompt, "/sh ", brackets and quotes at the ends */
+    static String clean(String q) {
+        if (q == null) return "";
+        String t = q.replaceAll("^[\\s\\[\\]{}<>\"'`]+|[\\s\\[\\]{}<>\"'`]+$", "");
+        String low = t.toLowerCase(Locale.ROOT);
+        if (low.startsWith("/sh ")) t = t.substring(4).trim();
+        else if (low.startsWith("/selfhelp ")) t = t.substring(10).trim();
+        return t;
+    }
+
+    private boolean listShown;
+
+    /** every keyword players can see, by category; click a keyword to open it */
+    void showList() {
+        shown = null;
+        listShown = true;
+        lastQuery = "list";
+        clearRows();
+        text.removeAllLines();
+        java.util.TreeMap<String, java.util.TreeMap<String, Entry>> byCat = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        int n = 0;
+        for (Entry e : SelfHelp.sheet().entries) {
+            if (!e.show || e.keyword.isEmpty()) continue;
+            String c = e.category.isEmpty() ? "Other" : e.category;
+            java.util.TreeMap<String, Entry> m = byCat.computeIfAbsent(c, k -> new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER));
+            if (m.putIfAbsent(e.keyword, e) == null) n++;
+        }
+        if (n == 0) { line("No keywords yet: press Refresh to download the sheet.", Settings.cannotColour); layout(); return; }
+        line("Self Help keywords (" + n + "). Click one to open it, or type it in the box above.", Settings.textColour);
+        for (Map.Entry<String, java.util.TreeMap<String, Entry>> c : byCat.entrySet()) {
+            line("", Settings.textColour);
+            line(c.getKey(), Settings.headingColour);
+            for (Entry e : c.getValue().values())
+                link("- " + e.keyword + (e.summary.isEmpty() ? "" : ": " + e.summary), e.keyword);
+        }
+        input.setTextMoveToEnd("");
+        layout();
+    }
+
+    /** the window's two status lines: what the last check did, and who last edited the sheet */
+    private void showStatus(String st) {
+        if (st == null) st = "";
+        String first = st, second = "";
+        int i = st.indexOf(", last edited ");
+        if (i > 0) { first = st.substring(0, i); second = "Last edited " + st.substring(i + 14); }
+        setLabelText(statusLabel, first);
+        setLabelText(editedLabel, second);
+    }
+
+    /** a label keeps the width it was made with, so grow it to fit its new words */
+    private static void setLabelText(WurmLabel l, String s) {
+        if (s.isEmpty()) s = " ";
+        l.setLabel(s);
+        l.setSize(l.text.getWidth(s) + 8, l.height);
+    }
+
     void sheetChanged() {
-        statusLabel.setLabel(SelfHelp.status);
-        if (shown != null) {
+        showStatus(SelfHelp.status);
+        if (listShown) {
+            showList();
+        } else if (shown != null) {
             Entry again = SelfHelp.sheet().byKeyword(shown.keyword);
             if (again != null) showEntry(again);
         } else if (lastQuery.isEmpty()) {
@@ -187,12 +280,15 @@ final class SelfHelpWindow extends WWindow {
     private void welcome() {
         text.removeAllLines();
         line("Type a word and press Enter or Search, e.g. prayer charm.", Settings.textColour);
-        line("In chat: /sh <keyword> gives a short answer, /sh refresh checks the sheet.", Settings.dimColour);
+        line("Type list (or menu) to see every keyword, then click one to open it.", Settings.textColour);
+        line("In chat: /sh <keyword> gives a short answer, /sh list lists the keywords, /sh refresh checks the sheet.", Settings.dimColour);
         Sheet s = SelfHelp.sheet();
         if (s.isEmpty()) line("No help sheet yet: press Refresh to download it.", Settings.cannotColour);
     }
 
     private void clearRows() {
+        clickable.clear();
+        text.setHoverString(null);
         seeRow.removeAllComponents();
         linkRow.removeAllComponents();
         caRow.removeAllComponents();
@@ -202,13 +298,22 @@ final class SelfHelpWindow extends WWindow {
         text.addLine(s.isEmpty() ? " " : s, c[0], c[1], c[2]);
     }
 
+    /** a line that opens a keyword when clicked */
+    private void link(String s, String keyword) {
+        line(s, Settings.linkColour);
+        try {
+            clickable.put((Integer) SelfHelpGui.field(text, "lineCounter") - 1, keyword);
+        } catch (Throwable t) { /* the line just will not open anything */ }
+        text.setHoverString("Click a keyword to open it");
+    }
+
     @Override
     public void gameTick() {
         super.gameTick();
         String st = SelfHelp.status;
         if (statusLabel != null && st != null && !st.equals(lastStatus)) {
             lastStatus = st;
-            statusLabel.setLabel(st);
+            showStatus(st);
         }
     }
 

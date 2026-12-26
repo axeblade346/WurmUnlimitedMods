@@ -1,4 +1,4 @@
-Self Help 1.0.7 - a client mod for Wurm Unlimited
+Self Help 1.0.10 - a client mod for Wurm Unlimited
 by Axeblade (axeblade346 on the Sklotopolis forums)
 
 What it does
@@ -6,7 +6,9 @@ What it does
   that staff keep up to date (a Google Sheet). No answer : the right Wurmpedia page instead.
 - /sh : opens or closes the Self Help window (also in the Options menu). Type a word, press Enter or Search.
   Buttons under the text : See also topics, up to 4 web links (Link 1 to Link 4 on the sheet), Wurmpedia, and for helpers Send to CA Help.
+- Spelling mistakes get a suggestion: /sh paryer chatm -> "Did you mean: Prayer charm?" (window search too).
 - /sh list or /sh menu : lists every keyword players can see, one line per category.
+  In the window, type list or menu to see them all; click a keyword to open it.
 - /sh refresh (or the Refresh button) : checks the sheet now and downloads it if it changed.
 - /sh wiki <name> : opens the Wurmpedia page for a name.  /sh status : which sheet version you have.
 - /sh sheet (or the Sheet button) : opens the Self Help sheet in your web browser.

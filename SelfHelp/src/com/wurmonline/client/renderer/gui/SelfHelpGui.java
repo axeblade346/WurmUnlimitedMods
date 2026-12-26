@@ -46,6 +46,11 @@ public final class SelfHelpGui {
         if (window != null && window.isOpen()) window.showEntry(entry);
     }
 
+    /** /sh list in chat: also show the list in the window when it is open */
+    public static void showListIfOpen() {
+        if (window != null && window.isOpen()) window.showList();
+    }
+
     public static void sheetChanged() {
         if (window != null) window.sheetChanged();
     }
