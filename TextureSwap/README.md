@@ -11,6 +11,6 @@ New in 1.1.3: a creature with a loose picture from a full path (`D:\...`) moves 
 
 Details: [TextureSwap-README.txt](TextureSwap-README.txt).
 
-**Download:** [TextureSwap-1.1.3-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/personal-testing/downloads/TextureSwap-1.1.3-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
+**Download:** [TextureSwap-1.1.3-personal.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/TextureSwap-1.1.3/TextureSwap-1.1.3-personal.zip). Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.
