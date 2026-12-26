@@ -38,6 +38,20 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
         } catch (Throwable t) {
             logger.log(Level.WARNING, "The turning beam could not be set up", t);
         }
+        try {
+            CtClass hud = pool.get("com.wurmonline.client.renderer.gui.HeadsUpDisplay");
+            hud.getDeclaredMethod("init").insertAfter(
+                    "{ lighthouse.Rename.hud = this; com.wurmonline.client.renderer.gui.LighthouseWindow.attach(this); }");
+            hud.getDeclaredMethod("popupReceived").insertBefore(
+                    "if ($1 == this.popupRequestId) lighthouse.Rename.menu($2, this.popupTargets);");
+            hud.getDeclaredMethod("sendPopupAction").insertBefore(
+                    "if (lighthouse.Rename.clicked($1, this.popupTargets)) return;");
+            pool.get("com.wurmonline.client.comm.ServerConnectionListenerClass").getDeclaredMethod("showBMLForm").insertBefore(
+                    "{ java.util.Map a = lighthouse.Rename.form($2, $12);"
+                            + " if (a != null) { this.world.getServerConnection().sendBmlResponse(a, \"submit\"); return; } }");
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "The Lighthouse window could not be set up", t);
+        }
         // SkloGraphics asks its vehicle lamps for their spotlights once a frame : ours are added to that list, in memory only
         CtClass spots = pool.getOrNull(SPOTS);
         if (spots == null) {
@@ -66,6 +80,7 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
                 () -> (proxy, method, args) -> {
                     Object result = method.invoke(proxy, args);
                     Lamps.tick();
+                    Rename.tick();
                     return result;
                 });
         logger.info("Lighthouse " + getVersion() + " loaded, spotlight " + (Config.spotHooked ? "ready" : "not available"));
@@ -73,6 +88,6 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
 
     @Override
     public String getVersion() {
-        return "1.0.2";
+        return "1.1.1";
     }
 }

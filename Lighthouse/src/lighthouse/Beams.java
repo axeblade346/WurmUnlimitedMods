@@ -19,7 +19,7 @@ import java.util.logging.Level;
 
 /** Draws the beams and flashes, with the game's other effects. */
 public final class Beams {
-    private static final int CORNERS = Lamps.MOST * (2 * Shape.BEAM_CORNERS + Shape.FLASH_CORNERS);
+    private static final int CORNERS = Lamps.MOST_BEAMS * Shape.BEAM_CORNERS + Lamps.MOST * Shape.FLASH_CORNERS;
     /** a new picture never writes over the corners of one that is still being drawn */
     private static final VertexBuffer[] buffers = new VertexBuffer[4];
     private static int next;
@@ -51,24 +51,27 @@ public final class Beams {
         WorldRender camera = world.getWorldRenderer();
         float ex = camera.getCameraX() - ox, eh = camera.getCameraY(), ey = camera.getCameraZ() - oy;
         long now = System.currentTimeMillis();
-        int corners = 0;
+        int corners = 0, drawn = 0;
         FloatBuffer out = vbo.lock();
         try {
             out.clear();
             for (Lamp l : lamps) {
-                float strength = Lamps.strength(l);
+                float strength = Lamps.strength(l) * l.pulse(now);
+                int beams = l.beams();
+                if ((drawn += beams) > Lamps.MOST_BEAMS) break;            // nearest first
                 if (strength <= 0.003f) continue;
                 float x = l.x - ox, y = l.y - oy;
                 double angle = Lamp.angle(l.id, now, Config.turnSeconds);
                 float facing = 0;
                 float vx = ex - x, vh = eh - l.h, vy = ey - y;
                 float dist = (float) Math.sqrt(vx * vx + vh * vh + vy * vy);
-                for (int i = 0; i < Config.beams; i++) {
-                    float dx = (float) Math.cos(angle + i * Math.PI), dy = (float) Math.sin(angle + i * Math.PI);
+                for (int i = 0; i < beams; i++) {
+                    double a = angle + i * 2 * Math.PI / beams;
+                    float dx = (float) Math.cos(a), dy = (float) Math.sin(a);
                     // straight above or below the lamp the beam never points at you
                     if (dist > 0.1f) facing = Math.max(facing, Shape.facing((dx * vx + dy * vy) / dist));
                     if (!Config.beam) continue;
-                    float s = Config.beamBrightness * strength;
+                    float s = Config.beamBrightness * strength * Shape.share(beams);
                     float length = l.layer < 0 ? Math.min(40, Config.beamLength) : Config.beamLength;
                     Shape.beam(out, x, l.h, y, dx, dy, length, Config.beamWidth * length / Config.beamLength,
                             l.r * s, l.g * s, l.b * s, ex, eh, ey);

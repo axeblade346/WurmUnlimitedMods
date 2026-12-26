@@ -13,7 +13,8 @@ final class Shape {
     static final int FLOATS = 7;
     private static final int STEPS = 12;                                  // along the beam
     private static final float[] ACROSS = {-1f, -0.5f, 0f, 0.5f, 1f};
-    private static final float[] LIGHT = {0f, 0.32f, 1f, 0.32f, 0f};
+    private static final float[] LIGHT = {0f, 0.5f, 1f, 0.5f, 0f};
+    private static final float START = 0.35f;                              // half the width at the lamp
     private static final int ROUND = 20;
     static final int BEAM_CORNERS = STEPS * (ACROSS.length - 1) * 6;
     static final int FLASH_CORNERS = ROUND * 9;
@@ -37,28 +38,43 @@ final class Shape {
             // across = way of the beam x way to the eye
             float sx = -dy * vh, sh = dy * vx - dx * vy, sy = dx * vh;
             float s = (float) Math.sqrt(sx * sx + sh * sh + sy * sy), v = (float) Math.sqrt(vx * vx + vh * vh + vy * vy);
-            float half = 0.12f + (width / 2 - 0.12f) * t;
+            float half = START + Math.max(0, width / 2 - START) * t;
             float side = s < 1e-4f ? 0 : half / s;
             // weaker when you look along the beam, or stand in it : no light filling the whole screen
             float look = v < 1e-3f ? 0 : Math.min(1, s / v * 3f) * Math.min(1, v / (half + 2f));
             float fade = (float) Math.pow(1 - t, 1.6) * look;
             row[i] = new float[]{cx, h, cy, sx * side, sh * side, sy * side, fade};
         }
+        float[] all = new float[BEAM_CORNERS * FLOATS];                    // one copy is much faster than one by one
+        int n = 0;
         for (int i = 0; i < STEPS; i++) {
             for (int a = 0; a < ACROSS.length - 1; a++) {
-                corner(out, row[i], a, r, g, b);
-                corner(out, row[i + 1], a, r, g, b);
-                corner(out, row[i + 1], a + 1, r, g, b);
-                corner(out, row[i], a, r, g, b);
-                corner(out, row[i + 1], a + 1, r, g, b);
-                corner(out, row[i], a + 1, r, g, b);
+                n = corner(all, n, row[i], a, r, g, b);
+                n = corner(all, n, row[i + 1], a, r, g, b);
+                n = corner(all, n, row[i + 1], a + 1, r, g, b);
+                n = corner(all, n, row[i], a, r, g, b);
+                n = corner(all, n, row[i + 1], a + 1, r, g, b);
+                n = corner(all, n, row[i], a + 1, r, g, b);
             }
         }
+        out.put(all, 0, n);
     }
 
-    private static void corner(FloatBuffer out, float[] p, int a, float r, float g, float b) {
+    private static int corner(float[] out, int n, float[] p, int a, float r, float g, float b) {
         float w = ACROSS[a], l = LIGHT[a] * p[6];
-        out.put(p[0] + p[3] * w).put(p[1] + p[4] * w).put(p[2] + p[5] * w).put(r * l).put(g * l).put(b * l).put(1f);
+        out[n] = p[0] + p[3] * w;
+        out[n + 1] = p[1] + p[4] * w;
+        out[n + 2] = p[2] + p[5] * w;
+        out[n + 3] = r * l;
+        out[n + 4] = g * l;
+        out[n + 5] = b * l;
+        out[n + 6] = 1f;
+        return n + FLOATS;
+    }
+
+    /** Many beams cross each other in the picture : each is a little weaker, or they turn into one white band. */
+    static float share(int beams) {
+        return 1 / (1 + 0.07f * (beams - 1));
     }
 
     /** How much of the light shines into the eye, 0 to 1. cos = 1 when the beam points right at it. */

@@ -1,16 +1,26 @@
-Lighthouse 1.0.2, by Axeblade (axeblade346)
+Lighthouse 1.1.1, by Axeblade (axeblade346)
 A client mod for Wurm Unlimited : a lit streetlamp with the right name becomes a lighthouse with a turning light.
 
 HOW TO USE IT
-Place a streetlamp, light it and rename it to Lighthouse. "Lighthouse North" or "lighthouse 2" works as well.
+Place a streetlamp, light it, right-click it and pick Lighthouse... : choose a name, the number of beams and pulse, and
+press Rename. The mod renames the lamp with the game's own Rename, so only the lamp's last owner (or a GM) can do it.
+You can also rename the lamp yourself. The name says what it does :
+  Lighthouse               1 beam
+  Lighthouse 2             2 beams, opposite each other
+  Lighthouse 8             8 beams, one every 45 degrees (8 is the most, a higher number gives 8)
+  Lighthouse 8 Pulse       the same, and the light slowly dims to off and comes back to full
+  Lighthouse North 2       a name of your own in between works as well
+The server takes at most 20 letters, and the number and Pulse count as well.
 All four street lamps work, in every metal and colour : lamp, hanging lamp, torch lamp and imperial street lamp.
-Renaming it back, or putting the lamp out, turns the lighthouse off. Only players with this mod see the turning light.
+Renaming it to something else, or putting the lamp out, turns the lighthouse off. Only players with this mod see the
+turning light, and players with an older version of it see 1 beam.
 
 WHAT YOU SEE
 1. A turning beam in the air, and a flash when it passes you. This is the part you see from far away.
-2. A soft glow that goes round the lamp together with the beam.
-3. A spotlight that sweeps over the ground and walls. It is SkloGraphics' own spotlight, so it needs SkloGraphics 1.1 or
-   newer with its vehicle lamps or flashlight on. Without it, the soft glow is larger and brighter instead.
+2. A soft glow that goes round the lamp together with the beam. With more beams it stays at the lamp.
+3. A light for each beam that sweeps over the ground and walls. The nearest lighthouses use SkloGraphics' own spotlights
+   (1.1 or newer, with its vehicle lamps or flashlight on). It shows 12 in all, so the other lighthouses use the game's
+   own softer lights, and so do all of them without SkloGraphics.
 
 REMEMBERED LIGHTHOUSES
 The server only sends lamps that are near you. The mod remembers lighthouses you have passed and keeps showing their beam
@@ -29,6 +39,12 @@ lighthouse turnSeconds 20       changes any setting at once and saves it, such a
 All settings are explained in mods/lighthouse.properties.
 
 CHANGES
+1.1.1  Thicker beams (setting beamWidth, now 20).
+       Fixed : no moving light on the ground at some lighthouses when more than one was near, such as "Lighthouse 6 Pulse"
+       next to "Lighthouse 3". There were not enough spotlights for all of them.
+1.1.0  1 to 8 beams, from the number in the name. Pulse in the name makes the light dim and come back.
+       Right-click a street lamp > Lighthouse... opens a window for the name, the beams and pulse, and renames the lamp.
+       New setting : pulseSeconds. The setting beams can now be 1 to 8, for lighthouses without a number.
 1.0.2  Fixed : a lit lamp was still seen as not lit. The mod now goes by "(lit)" in the name and the lamp's own flame,
        and the light starts at the flame.
 1.0.1  Fixed : no lamp ever lit up as a lighthouse, because the mod looked for a sign of a lit lamp the server does not send.
@@ -37,9 +53,3 @@ CHANGES
 
 INSTALL
 Close the game, then put the contents of the zip in the WurmLauncher folder.
-
-CREDITS
-The spotlight is drawn by SkloGraphics, made by Dominikk. SkloGraphics is not included and none of its code is used here.
-
-Licence: MIT. You may use the code in your own mods: credit all the makers and say their code is under the MIT
-licence (keep the licence text with it). Code: https://github.com/axeblade346/WurmUnlimitedMods

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,12 +30,18 @@ import java.util.logging.Level;
 /** Finds the lamps with the right name, remembers them, and keeps the list of the ones to show. Game thread only. */
 public final class Lamps {
     static final int MOST = 12;
+    /** of all lighthouses together, in one picture */
+    static final int MOST_BEAMS = 48;
     private static final Lamp[] NONE = {};
     private static final long LOOK_MS = 1000, SAVE_MS = 10000, GONE_MS = 10000;
     /** a remembered lamp this close must be there, or it is gone */
     private static final float SURELY_SEEN = 120f;
     private static final float LIGHT_HEIGHT = 1.8f, GLOW_FARTHEST = 150f;
     private static final int GLOWS = 4;
+    /** the light of a beam on the ground : metres from the lamp, how far it reaches there and how bright it is */
+    private static final float[] GROUND_OUT = {9f, 22f}, GROUND_REACH = {8f, 13f}, GROUND_BRIGHT = {1f, 0.8f};
+    private static final int GROUND_LIGHTS = 48;
+    private static final float GROUND_FARTHEST = 400f;
 
     /** nearest first, never changed after it is set : the drawing threads read it */
     static volatile Lamp[] shown = NONE;
@@ -42,7 +49,7 @@ public final class Lamps {
     private static volatile float night = 1;
 
     private static final Memory memory = new Memory(Paths.get("mods", "lighthouse", "lighthouses.txt"));
-    private static final Map<Long, Glow> glows = new HashMap<>();
+    private static final Map<String, Glow> glows = new HashMap<>();
     private static final Map<Long, Long> missingSince = new HashMap<>();
     private static Field groundItems, itemData, flames;
     private static boolean failed;
@@ -105,19 +112,20 @@ public final class Lamps {
         Set<Long> resting = new HashSet<>();                             // named, but out by day as street lamps are : still remembered
         List<String> seen = new ArrayList<>();
         List<Lamp> list = new ArrayList<>();
-        for (GroundItemCellRenderable item : items(world)) {
+        for (GroundItemCellRenderable item : items(world).values()) {
             GroundItemData data = (GroundItemData) itemData.get(item);
             if (data == null || data.getModelName() == null) continue;
             String model = data.getModelName().toString();
-            if (model == null || !model.contains("light.lamp.street")) continue;
+            if (!street(model)) continue;
             there.add(data.getId());
-            boolean named = named(data);
+            Name named = name(data);
             String sign = litSign(item, data.getName(), model);
             boolean lit = sign != null;
             seen.add(data.getName() + " (" + data.getDescription() + ") : " + (lit ? "lit (" + sign + ")" : "not lit") + ", "
-                    + (named ? lit ? "a lighthouse" : "a lighthouse when it is lit" : "not named as a lighthouse"));
-            if (!named) continue;
-            if (lit) list.add(lamp(item, data));
+                    + (named == null ? "not named as a lighthouse" : (lit ? "a lighthouse" : "a lighthouse when it is lit") + " with "
+                    + (named.beams == 0 ? Config.beams : named.beams) + " beam(s)" + (named.pulse ? " and pulse" : "")));
+            if (named == null) continue;
+            if (lit) list.add(lamp(item, data, named));
             else if (night < 0.9f) resting.add(data.getId());
         }
         near = list.size();
@@ -174,8 +182,34 @@ public final class Lamps {
         }
     }
 
+    private static Name name(GroundItemData data) {
+        String text = Name.of(data.getDescription(), data.getName());
+        return text == null ? null : Name.parse(text);
+    }
+
+    /** the street lamp with this number, or null when it is something else or too far away */
+    public static GroundItemData street(long id) {
+        try {
+            World world = org.gotti.wurmunlimited.modsupport.ModClient.getWorld();
+            if (world == null || world.getServerConnection() == null) return null;
+            GroundItemCellRenderable item = items(world).get(id);
+            GroundItemData data = item == null ? null : (GroundItemData) itemData.get(item);
+            return data != null && data.getModelName() != null && street(data.getModelName().toString()) ? data : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean street(String model) {
+        return model != null && model.contains("light.lamp.street");
+    }
+
+    static void lookNow() {
+        nextLook = 0;
+    }
+
     @SuppressWarnings("unchecked")
-    private static Iterable<GroundItemCellRenderable> items(World world) throws Exception {
+    private static Map<Long, GroundItemCellRenderable> items(World world) throws Exception {
         if (groundItems == null) {
             Field g = ServerConnectionListenerClass.class.getDeclaredField("groundItems");
             g.setAccessible(true);
@@ -183,14 +217,7 @@ public final class Lamps {
             itemData.setAccessible(true);
             groundItems = g;
         }
-        return ((Map<Long, GroundItemCellRenderable>) groundItems.get(world.getServerConnection().getServerConnectionListener())).values();
-    }
-
-    /** the name a player gave it comes as the description, on some servers as part of the name : lamp "Lighthouse" */
-    private static boolean named(GroundItemData data) {
-        return matches(data.getDescription(), Config.names)
-                || data.getName() != null && data.getName().indexOf('"') >= 0
-                && matches(data.getName().substring(data.getName().indexOf('"')), Config.names);
+        return (Map<Long, GroundItemCellRenderable>) groundItems.get(world.getServerConnection().getServerConnectionListener());
     }
 
     /**
@@ -216,17 +243,7 @@ public final class Lamps {
         return list == null || list.isEmpty() ? null : (LightSource) list.get(list.size() - 1);   // the last one is the light
     }
 
-    static boolean matches(String text, String[] names) {
-        if (text == null) return false;
-        String t = text.replace('"', ' ').trim().toLowerCase(Locale.ROOT);
-        for (String n : names) {
-            // "Lighthouse" and "Lighthouse North" but not "Lighthousekeeper"
-            if (t.startsWith(n) && (t.length() == n.length() || !Character.isLetter(t.charAt(n.length())))) return true;
-        }
-        return false;
-    }
-
-    private static Lamp lamp(GroundItemCellRenderable item, GroundItemData data) throws Exception {
+    private static Lamp lamp(GroundItemCellRenderable item, GroundItemData data, Name name) throws Exception {
         float r = 1f, g = 0.86f, b = 0.62f;
         float[] fixed = Config.colour;
         LightSource light = flame(item);
@@ -250,34 +267,69 @@ public final class Lamps {
             if (flame > 0.3f && flame < 12f) up = Math.round(flame * 10f) / 10f;
         }
         float h = item.getHPos() + up + Config.raise;
-        return new Lamp(server, data.getId(), item.getXPos(), item.getYPos(), h, item.getLayer(), r, g, b, true);
+        return new Lamp(server, data.getId(), item.getXPos(), item.getYPos(), h, item.getLayer(), r, g, b, name.beams, name.pulse, true);
     }
 
+    /** the soft glow at each lamp, and the light of each beam on the ground where there is no spotlight */
     private static void glows(World world) {
-        boolean instead = !Spot.works();
-        Map<Long, Lamp> want = new HashMap<>();
-        if (Config.glow || Config.spotlight && instead) {
-            for (Lamp l : shown) {
-                if (want.size() >= GLOWS || l.distanceTo(playerX, playerY) > GLOW_FARTHEST) break;
-                if (l.live && strength(l) > 0.01f) want.put(l.id, l);
+        Map<String, Glow> want = new LinkedHashMap<>();
+        Set<Long> spotlights = Spot.served();
+        int soft = 0, onGround = 0;
+        for (Lamp l : shown) {
+            double d = l.distanceTo(playerX, playerY);
+            if (strength(l) <= 0.01f) continue;
+            if (Config.glow && l.live && soft < GLOWS && d <= GLOW_FARTHEST) {
+                soft++;
+                Glow glow = glow(want, l, -1, 0);
+                glow.brightness = Config.glowBrightness * strength(l);
+                glow.reach = Config.glowReach;
+            }
+            if (!Config.spotlight || spotlights.contains(l.id) || d > GROUND_FARTHEST) continue;
+            int beams = l.beams();
+            if (onGround + beams * GROUND_OUT.length > GROUND_LIGHTS) continue;
+            onGround += beams * GROUND_OUT.length;
+            for (int i = 0; i < beams; i++) {
+                for (int k = 0; k < GROUND_OUT.length; k++) {
+                    Glow glow = glow(want, l, i, GROUND_OUT[k]);
+                    glow.brightness = Config.spotBrightness * strength(l) * GROUND_BRIGHT[k];
+                    glow.reach = GROUND_REACH[k];
+                    glow.ground = groundHeight(world, l, glow);
+                }
             }
         }
-        for (Iterator<Map.Entry<Long, Glow>> it = glows.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<Long, Glow> e = it.next();
-            Lamp l = want.get(e.getKey());
-            if (l == null || l.layer != e.getValue().lamp.layer) {
-                e.getValue().alive = false;                               // the game drops lights that are not alive
-                it.remove();
-            }
+        for (Iterator<Map.Entry<String, Glow>> it = glows.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Glow> e = it.next();
+            if (want.containsKey(e.getKey())) continue;
+            e.getValue().alive = false;                                   // the game drops lights that are not alive
+            it.remove();
         }
-        for (Lamp l : want.values()) {
-            Glow glow = glows.get(l.id);
-            if (glow == null) glows.put(l.id, glow = new Glow(l));
-            glow.lamp = l;
-            glow.brightness = Config.glowBrightness * strength(l) * (instead ? 1.8f : 1f);
-            glow.reach = Config.glowReach * (instead ? 1.7f : 1f);
-            MasterLightManager lights = world.getLightManager(l.layer);
+        glows.putAll(want);
+        for (Glow glow : want.values()) {
+            MasterLightManager lights = world.getLightManager(glow.lamp.layer);
             if (!has(lights, glow)) lights.addLight(glow);                // also after the game cleared its lights
+        }
+    }
+
+    private static Glow glow(Map<String, Glow> want, Lamp l, int beam, float out) {
+        String key = l.id + " " + l.layer + " " + beam + " " + out;
+        Glow glow = glows.get(key);
+        if (glow == null) glow = new Glow(l, beam, out);
+        glow.lamp = l;
+        want.put(key, glow);
+        return glow;
+    }
+
+    /** as high as the lamp's light, but never in a hill, and low enough to reach the ground below a high lamp */
+    private static float groundHeight(World world, Lamp l, Glow glow) {
+        if (l.layer < 0) return l.h;
+        try {
+            Vector4f at = new Vector4f();
+            glow.place(l, System.currentTimeMillis() + LOOK_MS / 2, at);
+            float ground = world.getNearTerrainBuffer().getHeight((int) at.x >> 2, (int) at.y >> 2);
+            if (Float.isNaN(ground)) return l.h;
+            return Math.max(ground + 1.5f, Math.min(l.h, ground + glow.reach * 0.5f));
+        } catch (RuntimeException e) {                                    // outside the part of the land the game has now
+            return l.h;
         }
     }
 

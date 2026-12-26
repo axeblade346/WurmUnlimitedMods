@@ -17,7 +17,7 @@ import java.util.Properties;
 final class Config {
 
     static final Path FILE = Paths.get("mods", "lighthouse.properties");
-    static final String[] KEYS = {"enabled", "names", "turnSeconds", "beams", "colour", "daytime", "raiseLight", "beam",
+    static final String[] KEYS = {"enabled", "names", "turnSeconds", "beams", "pulseSeconds", "colour", "daytime", "raiseLight", "beam",
             "beamLength", "beamWidth", "beamBrightness", "flash", "flashBrightness", "glow", "glowReach", "glowDistance",
             "glowBrightness", "spotlight", "spotlightBrightness", "spotlightMost", "rememberLighthouses", "rememberedDistance"};
 
@@ -25,7 +25,7 @@ final class Config {
     static volatile boolean enabled, beam, flash, glow, spotlight, remember;
     static volatile String[] names = {"lighthouse"};
     static volatile float[] colour;          // null = the lamp's own
-    static volatile float turnSeconds, daytime, raise, beamLength, beamWidth, beamBrightness, flashBrightness,
+    static volatile float turnSeconds, pulseSeconds, daytime, raise, beamLength, beamWidth, beamBrightness, flashBrightness,
             glowReach, glowDistance, glowBrightness, spotBrightness, rememberedMetres;
     static volatile int beams, spotMost;
     private static Properties values = new Properties();
@@ -43,13 +43,14 @@ final class Config {
             if (!s.trim().isEmpty()) n.add(s.trim().toLowerCase(Locale.ROOT));
         names = n.toArray(new String[0]);
         turnSeconds = number("turnSeconds", 12, 2, 600);
-        beams = Math.round(number("beams", 1, 1, 2));
+        beams = Math.round(number("beams", 1, 1, Name.MOST_BEAMS));
+        pulseSeconds = number("pulseSeconds", 6, 1, 120);
         colour = parseColour(v.getProperty("colour", "lamp"));
         daytime = number("daytime", 0.15f, 0, 1);
         raise = number("raiseLight", 0, -5, 50);
         beam = on("beam");
         beamLength = number("beamLength", 150, 10, 1000);
-        beamWidth = number("beamWidth", 10, 1, 60);
+        beamWidth = number("beamWidth", 20, 1, 60);
         beamBrightness = number("beamBrightness", 0.6f, 0, 2);
         flash = on("flash");
         flashBrightness = number("flashBrightness", 1, 0, 3);

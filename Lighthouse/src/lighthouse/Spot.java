@@ -6,9 +6,12 @@ package lighthouse;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 
 /**
@@ -19,6 +22,10 @@ public final class Spot {
     private static final String FX = "com.sklotopolis.mod.client.graphics.fx.";
     private static final float REACH = 40f, INNER = 7f, OUTER = 15f;
     private static final float FARTHEST = 400f;
+    /** SkloGraphics shows 12 lights in all, with the wagon lanterns and flashlights */
+    static final int MOST = 12;
+    private static volatile Set<Long> served = Collections.emptySet();
+    private static volatile long servedAt;
     private static boolean ready;
     private static volatile boolean failed;
     private static Constructor<?> make;
@@ -45,7 +52,7 @@ public final class Spot {
         ready = true;
     }
 
-    /** true when SkloGraphics draws the spotlights : if not, the soft glow is made larger instead */
+    /** true when SkloGraphics draws the spotlights */
     static boolean works() {
         if (!Config.spotHooked || failed || !Config.spotlight) return false;
         try {
@@ -55,6 +62,12 @@ public final class Spot {
             fail(t);
             return false;
         }
+    }
+
+    /** the lighthouses that have spotlights now. The others get the game's own lights on the ground instead */
+    static Set<Long> served() {
+        long age = System.currentTimeMillis() - servedAt;
+        return works() && age >= 0 && age < 3000 ? served : Collections.<Long>emptySet();
     }
 
     private static void fail(Throwable t) {
@@ -74,14 +87,19 @@ public final class Spot {
         try {
             prepare();
             long now = System.currentTimeMillis();
-            int n = 0;
+            int n = 0, room = MOST - list.size();                          // what the wagons and flashlights leave
+            Set<Long> lit = new HashSet<>();
             for (Lamp l : Lamps.shown) {                                   // nearest first
                 if (n >= Config.spotMost || l.distanceTo(Lamps.playerX, Lamps.playerY) > FARTHEST) break;
-                float s = Config.spotBrightness * Lamps.level(l);
-                if (s <= 0.003f) continue;
+                int beams = l.beams();
+                if (beams > room) continue;                                // all beams of a lamp, or none : see Lamps.glows
                 n++;
-                for (int i = 0; i < Config.beams; i++) {
-                    long key = l.id * 2 + i;
+                room -= beams;
+                lit.add(l.id);
+                float s = Config.spotBrightness * Lamps.level(l) * l.pulse(now);
+                if (s <= 0.003f) continue;
+                for (int i = 0; i < beams; i++) {
+                    long key = l.id * Name.MOST_BEAMS + i;
                     Object b = lights.get(key);
                     if (b == null) {
                         if (lights.size() > 64) lights.clear();
@@ -92,7 +110,7 @@ public final class Spot {
                         set(b, "inner", INNER);
                         set(b, "outer", OUTER);
                     }
-                    double a = Lamp.angle(l.id, now, Config.turnSeconds) + i * Math.PI;
+                    double a = Lamp.angle(l.id, now, Config.turnSeconds) + i * 2 * Math.PI / beams;
                     float dx = (float) Math.cos(a), dy = (float) Math.sin(a);
                     set(b, "level", 1f);
                     set(b, "x", l.x + dx * 0.5f);                          // in front of the lamp, or its own post is in the way
@@ -109,6 +127,8 @@ public final class Spot {
                     list.add(b);
                 }
             }
+            served = lit;
+            servedAt = now;
         } catch (Throwable t) {
             fail(t);
         }
