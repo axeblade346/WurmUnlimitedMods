@@ -21,7 +21,7 @@ Full description: [autorunlock-README.txt](autorunlock-README.txt). Settings: [m
 Credits: [CREDITS.txt](CREDITS.txt).
 
 **Download (beta):** [AutorunLock-1.5.5-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/AutorunLock-1.5.5/AutorunLock-1.5.5-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
-All in one zip: [AutorunLock-WaypointBeam-bundle-1.2-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/beta/downloads/AutorunLock-WaypointBeam-bundle-1.2-beta.zip) (Autorun Lock 1.5.5 and Waypoint Beam 2.7.0).
+All in one zip: [AutorunLock-WaypointBeam-bundle-1.2-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.7.0/AutorunLock-WaypointBeam-bundle-1.2-beta.zip) (Autorun Lock 1.5.5 and Waypoint Beam 2.7.0).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

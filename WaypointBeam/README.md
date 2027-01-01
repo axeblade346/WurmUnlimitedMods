@@ -30,8 +30,8 @@ Preview of the whole window, with the list of places on the right:
 
 Full description: [WaypointBeam-README.txt](WaypointBeam-README.txt). Settings: [mods/WaypointBeam.properties](mods/WaypointBeam.properties).
 
-**Download (beta):** [WaypointBeam-2.7.0-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/beta/downloads/WaypointBeam-2.7.0-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
-All in one zip: [AutorunLock-WaypointBeam-bundle-1.2-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/beta/downloads/AutorunLock-WaypointBeam-bundle-1.2-beta.zip) (Autorun Lock 1.5.5 and Waypoint Beam 2.7.0).
+**Download (beta):** [WaypointBeam-2.7.0-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.7.0/WaypointBeam-2.7.0-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+All in one zip: [AutorunLock-WaypointBeam-bundle-1.2-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/WaypointBeam-2.7.0/AutorunLock-WaypointBeam-bundle-1.2-beta.zip) (Autorun Lock 1.5.5 and Waypoint Beam 2.7.0).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** not under the MIT licence of this repository, because it builds on the original maker's work. Ask Meredit and Axeblade before you reuse the code.
