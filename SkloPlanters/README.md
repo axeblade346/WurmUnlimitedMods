@@ -38,7 +38,7 @@ Pick **one** of the two. They show the same plants, but only the mod has the pla
 
 | Form | Download | Install (game closed) | Needs |
 |---|---|---|---|
-| Mod 0.4: **FOR TESTING, USES UNLIMITED MODELS ONLY** | [SkloPlantersMod-0.4.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/SkloPlantersMod-0.4.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
+| Mod 0.4: **FOR TESTING, USES UNLIMITED MODELS ONLY** | [SkloPlantersMod-0.4.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlantersMod-0.4/SkloPlantersMod-0.4.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
 | Userpack 0.3 | [SkloPlanters-0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.3/SkloPlanters-0.3.zip) | Copy the zip's `userpacks` folder into `WurmLauncher` | The [beta client](../BETA-CLIENT.md), or the [UserPacks](../UserPacks) mod on the normal client |
 
 **Coming from 0.2?** The new userpack replaces `userpacks/SkloPlanters.jar`. If you choose the mod, delete that file.
