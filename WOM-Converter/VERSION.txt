@@ -1,6 +1,10 @@
-WOM Converter for Wurm Unlimited 7.10 (2026-12-12)
+WOM Converter for Wurm Unlimited 7.11 (2026-12-25)
 
 Changes
+7.11 todds: pictures (.png, .jpg, .tga, .bmp) to .dds textures like the game's own: DXT1, or DXT5 for
+     see-through pictures and normal maps (_n), full mipmaps; a file or a whole folder (next to each
+     picture or into -o with the same subfolders); --resize to the nearest power of two; newer .dds
+     files skipped (--redo). Convert_to_DDS.bat: drag pictures or folders onto it.
 7.10 xsi2obj: old Softimage dotXSI models (.xsi, text versions 3.0 and 3.5/3.6, the old Wurm models)
      to .obj/.mtl for Blender, a file or a whole folder (into <folder>_obj); the texture each material
      uses is found next to the model or anywhere in the folder and copied next to the .obj.

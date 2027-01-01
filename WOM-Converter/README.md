@@ -55,7 +55,7 @@ For modding Wurm Unlimited (single player or player-hosted servers) only.
 Version and change history: `VERSION.txt` (or `python wom_tool.py --version`).
 
 Files: `wom_tool.py` (the tool), `wom_viewer.py` + `WOM Viewer.bat` (viewer launcher), `womlib.py` (WOM reader/writer), `womgltf.py` (glTF/animation),
-`womtex.py` (texture upscaling) and two `realesr-general-*.npz` model files. Keep them in one folder.
+`womtex.py` (texture upscaling), `womdds.py` (pictures to .dds), `womxsi.py` (old .xsi models) and two `realesr-general-*.npz` model files. Keep them in one folder.
 Needs Python 3.8+, numpy and Pillow 11.2 or newer: `python -m pip install --upgrade pip numpy pillow`
 (see **Getting started** above).
 
@@ -66,6 +66,7 @@ python wom_tool.py info    female_1_04.wom          # list meshes, textures, bon
 python wom_tool.py wom2obj female_1_04.wom          # -> .obj + .mtl + .womdata.json
 python wom_tool.py obj2wom female_1_04.obj          # -> female_1_04_new.wom
 python wom_tool.py xsi2obj spring.xsi               # old Softimage model -> .obj + .mtl + texture
+python wom_tool.py todds   ice_cube.png             # picture (.png/.jpg/.tga/.bmp) -> ice_cube.dds with mipmaps
 ```
 
 **Keep the `.womdata.json` next to the `.obj`.** It holds what OBJ can't: skeleton, skin weights,
@@ -254,6 +255,32 @@ missing animations or failures. A broken file is reported and skipped; the rest 
 
 `batch-back` rebuilds every .obj that has a `.womdata.json` next to it. Files you didn't edit
 come back byte-identical.
+
+## Pictures to .dds textures
+
+The game loads `.png` too, but `.dds` works a lot better: it stays compressed on the graphics card and
+carries its own mipmaps. `todds` turns pictures from Paint.NET, GIMP or a camera into `.dds` the way
+the game's own textures are made:
+
+```
+python wom_tool.py todds ice_cube.png                    -> ice_cube.dds (next to it)
+python wom_tool.py todds "D:\MyPack\textures"           -> a .dds next to every picture, subfolders too
+python wom_tool.py todds "D:\MyPack\textures" -o "D:\MyPack\dds"   -> into another folder, same subfolders
+```
+
+Or drag pictures or folders onto **Convert_to_DDS.bat**.
+
+- Reads `.png`, `.jpg`/`.jpeg`, `.tga` and `.bmp`.
+- **Format** (`--format auto`, the default): DXT5 when the picture has any see-through pixel, or when
+  it is a normal map (`_n` in the name, like the game's `cart_D_n.dds`); otherwise DXT1. `--format dxt1`,
+  `dxt5` or `rgba` (uncompressed) forces one.
+- **Mipmaps**: a full chain, like every game texture (`--no-mipmaps` to leave them out).
+- **Size**: textures should be a power of two (256, 512, 1024, 2048; width and height may differ, e.g.
+  512x1024). Other sizes get a warning; `--resize` scales them to the nearest power of two.
+- A `.dds` that is newer than its picture is skipped, so a folder can be run again after editing a few
+  pictures (`--redo` converts them all).
+- Checked against the game: a game texture saved as `.png` and converted back gives a `.dds` with the
+  same header, size and mipmap count as the original.
 
 ## Old Softimage models (.xsi)
 
