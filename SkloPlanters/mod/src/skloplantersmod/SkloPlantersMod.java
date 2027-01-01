@@ -24,10 +24,10 @@ import javassist.CtConstructor;
 /**
  * Sklo Planters (mod form): the Sklo Planters models as a normal client mod.
  *
- * This mod's own jar (mods/skloplantersmod/skloplantersmod.jar) also holds the pack: mappings.txt and
- * models/*.wom, the same files as the userpack form (userpacks/SkloPlanters.jar). When the game sets up its
- * resource packs, the jar is added as a pack in front of all the others, so it works on the normal client
- * and on the beta client, and needs no other mod (not User Packs either).
+ * 0.6: this mod ships NO models and NO textures, only code and recipes (planters.txt). At game start the planters
+ * are put together on the player's own PC from the Wurm Unlimited models in their packs/graphics.jar (PlanterBuilder),
+ * written to mods/skloplantersmod/cache/SkloPlantersBuilt.jar, and that jar is added as a pack in front of all the
+ * others. Works on the normal and the beta client and needs no other mod.
  *
  * Both forms at once: no crash. This mod's pack is put in front, so its models are the ones used; the log says so.
  * Planter icons (0.4): a planted pottery planter in an inventory, rack or container is named
@@ -37,15 +37,17 @@ import javassist.CtConstructor;
  */
 public class SkloPlantersMod implements WurmClientMod, Configurable, Initable, Versioned {
     static final Logger LOG = Logger.getLogger("SkloPlantersMod");
-    static final String VERSION = "0.4";
+    static final String VERSION = "0.6";
     static final File JAR = new File("mods" + File.separator + "skloplantersmod" + File.separator + "skloplantersmod.jar");
 
     static boolean planterIcons = true;
+    static boolean levelPlanters = true;
     static final Map<String, Short> ICONS = new HashMap<>();
 
     @Override
     public void configure(Properties p) {
         planterIcons = Boolean.parseBoolean(p.getProperty("planterIcons", "true").trim());
+        levelPlanters = Boolean.parseBoolean(p.getProperty("levelPlanters", "true").trim());
     }
 
     @Override
@@ -59,6 +61,25 @@ public class SkloPlantersMod implements WurmClientMod, Configurable, Initable, V
             LOG.info("[SkloPlantersMod] planter icons on: " + ICONS.size() + " plants known");
         } catch (Throwable t) {
             LOG.log(Level.WARNING, "[SkloPlantersMod] planter icons could not be added; the models still work", t);
+        }
+        if (levelPlanters) try {
+            // 0.5.1: with Terrain detail on High the game lifts or lowers every small item on the ground by the
+            // little bumps it draws on grass (TerrainLod displacement), so on flat ground some pots sank lower than
+            // their neighbours. Pots (model.planter.*) now stand on the real ground height, all level.
+            CtClass smr = HookManager.getInstance().getClassPool().get("com.wurmonline.client.renderer.cell.StaticModelRenderable");
+            final int[] n = {0};
+            smr.getDeclaredMethod("updatePos").instrument(new javassist.expr.ExprEditor() {
+                @Override
+                public void edit(javassist.expr.MethodCall m) throws javassist.CannotCompileException {
+                    if (m.getMethodName().equals("getRealDisplacement")) {
+                        m.replace("{ $_ = skloplantersmod.SkloPlantersMod.level(this.modelName) ? 0.0f : $proceed($$); }");
+                        n[0]++;
+                    }
+                }
+            });
+            LOG.info("[SkloPlantersMod] level planters on (" + n[0] + " place" + (n[0] == 1 ? "" : "s") + " changed)");
+        } catch (Throwable t) {
+            LOG.log(Level.WARNING, "[SkloPlantersMod] levelPlanters could not be added; everything else still works", t);
         }
         try {
             ClassPool cp = HookManager.getInstance().getClassPool();
@@ -77,7 +98,7 @@ public class SkloPlantersMod implements WurmClientMod, Configurable, Initable, V
                     + "    }"
                     + "  } }";
             for (CtConstructor c : res.getDeclaredConstructors()) c.insertAfter(code);
-            LOG.info("[SkloPlantersMod] " + VERSION + ": planter models will be added from " + JAR.getPath());
+            LOG.info("[SkloPlantersMod] " + VERSION + ": planter models will be built from the game's " + GRAPHICS.getPath() + " (no models are shipped with this mod)");
         } catch (Throwable t) {
             LOG.log(Level.SEVERE, "[SkloPlantersMod] could not add the planter models", t);
         }
@@ -113,11 +134,45 @@ public class SkloPlantersMod implements WurmClientMod, Configurable, Initable, V
         }
     }
 
-    /** this mod's jar, which is also the pack; null if it is missing */
+    /** true for pottery and clay planters (model.planter.*): they are not moved by the grass bumps */
+    public static boolean level(Object modelName) {
+        try {
+            return modelName != null && modelName.toString().startsWith("model.planter.");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    static final File GRAPHICS = new File("packs" + File.separator + "graphics.jar");
+    static final File CACHE = new File("mods" + File.separator + "skloplantersmod" + File.separator + "cache" + File.separator + "SkloPlantersBuilt.jar");
+    static File built;
+
+    /**
+     * 0.6: the pack with the planter models. This mod ships no models or textures: they are put together on this PC
+     * from the game's own graphics.jar (see PlanterBuilder) and kept in mods/skloplantersmod/cache. null if that failed.
+     */
     public static File packFile() {
-        if (JAR.isFile()) return JAR;
-        LOG.warning("[SkloPlantersMod] " + JAR.getPath() + " not found: no planter models");
-        return null;
+        try {
+            String recipes = readFromJar("planters.txt");
+            built = PlanterBuilder.build(GRAPHICS, CACHE, recipes, VERSION);
+            return built;
+        } catch (Throwable t) {
+            LOG.log(Level.WARNING, "[SkloPlantersMod] could not read planters.txt from " + JAR.getPath() + ": no planter models", t);
+            return null;
+        }
+    }
+
+    static String readFromJar(String name) throws java.io.IOException {
+        try (java.util.jar.JarFile jf = new java.util.jar.JarFile(JAR)) {
+            java.util.jar.JarEntry e = jf.getJarEntry(name);
+            if (e == null) throw new java.io.FileNotFoundException(name + " is missing from " + JAR.getPath());
+            try (InputStream in = jf.getInputStream(e)) {
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
+                return new String(o.toByteArray(), StandardCharsets.UTF_8);
+            }
+        }
     }
 
     public static void loaded(int packs) {
@@ -129,7 +184,7 @@ public class SkloPlantersMod implements WurmClientMod, Configurable, Initable, V
     }
 
     public static void failed(Throwable e) {
-        LOG.log(Level.WARNING, "[SkloPlantersMod] could not read " + JAR.getPath(), e);
+        LOG.log(Level.WARNING, "[SkloPlantersMod] could not read " + (built != null ? built.getPath() : CACHE.getPath()), e);
     }
 
     @Override

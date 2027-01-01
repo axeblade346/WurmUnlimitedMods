@@ -1,12 +1,19 @@
-# Sklo Planters 0.4 (mod) and 0.3 (userpack)
+# Sklo Planters 0.6 (mod) and 0.3 (userpack)
 
-> Mod version: **FOR TESTING, USES UNLIMITED MODELS ONLY**. The models and textures come from Wurm Unlimited itself, nothing from Wurm Online.
->
-> **The mod version 0.4 is tested in the game.** The userpack 0.3 is not tested in the game yet. Please report what you see:
+> **The mod version 0.6 is tested in the game.** The userpack 0.3 is not tested in the game yet. Please report what you see:
 > Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
 
-Planter models for [Sklotopolis](https://sklotopolis.com): pottery planters holding nettles, woad, cocoa beans or any of the
-six mushrooms show a pot with that plant instead of a sack or "?". It has a model for each of the 9 plants.
+Planter models for [Sklotopolis](https://sklotopolis.com): pottery planters holding a plant that the game itself has no planter for
+show a pot with that plant instead of a sack or "?".
+
+- **Mod 0.6**, 14 plants: woad, cocoa beans, nettles, sassafras, nutmeg, blueberries, lingonberries, raspberries and the six mushrooms.
+- **Userpack 0.3**, 9 plants: woad, cocoa beans, nettles and the six mushrooms.
+
+New or changed in the mod 0.6:
+
+![Pots with blueberries, lingonberries, raspberries, nutmeg, sassafras and nettles](screenshots/new-planters-0.6.png)
+
+The first nine:
 
 ![The 9 planters](SkloPlanters-all9-preview.png)
 
@@ -14,7 +21,16 @@ A yellow mushroom planter in the game (taken with 0.2; the models are the same):
 
 ![A pottery planter with yellow mushrooms in the game](screenshots/yellow-mushroom.png)
 
-## Planter icons (new in 0.4, mod only)
+## New in the mod 0.6
+
+- **No game models in the download.** The mod holds only code and recipes. At the first game start it puts the planters together on your
+  PC from the Wurm Unlimited models you already have (`packs\graphics.jar`), and keeps them in `mods/skloplantersmod/cache`. It does
+  this again only when the game's file or the mod changes. Nothing from Wurm Online is used.
+- **Five more plants:** blueberries, lingonberries, raspberries, sassafras and nutmeg. The nettles are fuller.
+- **All pots stand level.** With Terrain detail on High, the game moves small items up and down with the grass, so some pots looked
+  lower than others. To turn this off, set `levelPlanters=false` in `mods/skloplantersmod.properties`.
+
+## Planter icons (mod only)
 
 A planted pottery planter in your inventory, a container or a planter rack shows the icon of what grows in it, instead of the
 empty planter icon. This works for every plant, also the game's own herbs and spices.
@@ -26,19 +42,21 @@ off, set `planterIcons=false` in `mods/skloplantersmod.properties`.
 
 ## Models
 
-The models and textures are the game's own basil pot and plants, put together. Those belong to Code Club AB, so the MIT licence
-can't cover them: it covers only the scripts, settings and mappings file.
+The planters are the game's own basil pot and plants, put together. Those belong to Code Club AB, so the MIT licence can't cover them:
+it covers only the code, recipes, scripts, settings and mappings file. The mod 0.6 has none of the game's models or textures in it; the
+userpack 0.3 does.
 
-How it works: [Pottery-Planters-Plan.md](Pottery-Planters-Plan.md). Rebuilding the models: [README.txt](README.txt), with
+The mod's recipes are in [mod/planters.txt](mod/planters.txt). For the userpack, how it
+works: [Pottery-Planters-Plan.md](Pottery-Planters-Plan.md). Rebuilding the models: [README.txt](README.txt), with
 [build_planters.py](build_planters.py), [planters.json](planters.json) and the [WOM-Converter](../WOM-Converter).
 
 ## Download
 
-Pick **one** of the two. They show the same plants, but only the mod has the planter icons.
+Pick **one** of the two. Both work, but the mod has more plants and the planter icons.
 
 | Form | Download | Install (game closed) | Needs |
 |---|---|---|---|
-| Mod 0.4: **FOR TESTING, USES UNLIMITED MODELS ONLY** | [SkloPlantersMod-0.4.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlantersMod-0.4/SkloPlantersMod-0.4.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
+| Mod 0.6 | [SkloPlantersMod-0.6.zip](https://github.com/axeblade346/WurmUnlimitedMods/raw/main/downloads/SkloPlantersMod-0.6.zip) | Copy the zip's `mods` folder into `WurmLauncher` | [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher) (built into the beta client) |
 | Userpack 0.3 | [SkloPlanters-0.3.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/SkloPlanters-0.3/SkloPlanters-0.3.zip) | Copy the zip's `userpacks` folder into `WurmLauncher` | The [beta client](../BETA-CLIENT.md), or the [UserPacks](../UserPacks) mod on the normal client |
 
 **Coming from 0.2?** The new userpack replaces `userpacks/SkloPlanters.jar`. If you choose the mod, delete that file.
