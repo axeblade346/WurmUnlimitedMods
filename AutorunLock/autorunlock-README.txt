@@ -1,4 +1,4 @@
-Autorun lock 1.5.3 - a client mod for Wurm Unlimited
+Autorun lock 1.5.5 - a client mod for Wurm Unlimited
 by Axeblade (axeblade346 on the Sklotopolis forums)
 
 What it does
@@ -7,7 +7,9 @@ What it does
 - Lock direction: while autorun is on you keep going the way you faced when it started, turned onto the
   nearest compass point (N, NE, E, SE, S, SW, W, NW) if you like, and steered back onto the straight line when a
   slope, fence or creature pushes you aside. Turn with the mouse and the lock takes the new way once you stop
-  turning (or switch "Mouse re-aims" off to hold the way). On foot only: riding and steering are left alone.
+  turning (or switch "Mouse re-aims" off to hold the way). Riding and driving work too: the mod then holds the way
+  with the turn keys (A, D). Turn with A or D yourself, and the way you face when you let go is held.
+- Ore veins: in a cave autorun slows down and stops before an ore vein on the way ahead. Plain cave walls are left alone.
 - Stop at slopes: autorun stops before land steeper than Max slope (20 dirt per tile by default), uphill,
   downhill or both. Start it again on the spot and it carries on (you meant it).
 - Thorn bushes: autorun stops before thorn bushes on the way ahead. Route-around steering is disabled.
@@ -34,6 +36,10 @@ Console (arl or autorunlock)
   goto <deed or x, y> | goto off | warn on/off | bell on/off | stuck warn/stop/off | where | save
 
 Changes
+  1.5.5 : ore veins in caves: faster than 30 km/h it slows down from 2 tiles before a vein so you can turn, and it
+        stops 0.3 tile before it (from the front of a wagon or cart). Plain cave walls are left alone.
+  1.5.4 : Lock direction now works riding and driving too: the mod holds the way with the turn keys (A, D);
+        turn with A or D yourself and the way you face when you let go is held.
   1.5.3 : slopes are measured along the line you walk; a steeper tile beside it no longer stops you, and a slope
         equal to Max slope is allowed.
   1.5.2 : turning with the mouse while autorun is on is kept as it is, no longer pulled back to a compass point;

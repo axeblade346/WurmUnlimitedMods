@@ -463,6 +463,7 @@ public final class Autorun {
             }
             offGround = (a != null && a.decks) || (checker != null && (checker.getBridgeId() > 0 || checker.getTargetGroundOffset() > 0));
             if (stopAtWater && !swims && surface && !offGround && deepAhead(world, player, px, py, dir, onFoot)) return;
+            if (!surface && veinAhead(world, player, px, py, dir, onFoot)) return;
             if (stopAtSlopes && !offGround && slopeAhead(world, px, py, dir, swims)) {
                 autoRunField.setBoolean(player, false);
                 unlock();
@@ -484,7 +485,7 @@ public final class Autorun {
             locked = false;
             turningByHand = false;
             lastWritten = Float.NaN;
-            freeSteer(player, thorns, px, py, dir, onFoot);
+            freeSteer(player, thorns, px, py, dir, onFoot, lockDirection && !onFoot);
             return;
         }
         if (!locked) { lockAt(lockHeading(rot, snapToPoints, false), px, py); }
@@ -536,6 +537,7 @@ public final class Autorun {
     private int handsOff;                    // ticks to leave the steering alone after you steered
     private ActionClass turn, turning;       // the turn key wanted, and the one held down now
     private int turnTicks;
+    private boolean mountStart = true;      // the next mount lock is a new start: snap it to a compass point
     private boolean paused;                  // autorun let go for a sharp turn, only until the next tick looks again
 
     private ThornLand thornLand(World world, PlayerObj player, float px, float py, boolean onFoot, boolean swims) throws IllegalAccessException {
@@ -558,7 +560,7 @@ public final class Autorun {
      * round them and back onto the way you were going, and keeps to it until you steer again. A mount is turned with
      * the game's own turn keys, as you would: the server works out a mount's turns from those.
      */
-    private void freeSteer(PlayerObj player, ThornLand thorns, float px, float py, float dir, boolean onFoot) throws IllegalAccessException {
+    private void freeSteer(PlayerObj player, ThornLand thorns, float px, float py, float dir, boolean onFoot, boolean holdWay) throws IllegalAccessException {
         Set<ActionClass> keys = keys(player);
         boolean left = keys != null && keys.contains(ActionClass.MOVE_LEFT), right = keys != null && keys.contains(ActionClass.MOVE_RIGHT);
         boolean byHand = (left && turning != ActionClass.MOVE_LEFT) || (right && turning != ActionClass.MOVE_RIGHT)
@@ -567,18 +569,29 @@ public final class Autorun {
                 || (onFoot && !Float.isNaN(freeWritten) && Math.abs(diff(dir, freeWritten)) > 0.05f);
         if (byHand || keys == null) { following = false; round.end(); freeWritten = Float.NaN; handsOff = 12; return; }
         if (handsOff > 0) { handsOff--; return; }
-        if (thorns == null) { round.end(); freeWritten = Float.NaN; if (!avoidThorns) following = false; return; }
+        if (holdWay && !following && !Float.isNaN(dir)) {
+            // riding or driving with the lock on: hold this way with the turn keys; your own A or D turns, and the
+            // way you face when you let go is held from then on
+            freeHead = lockHeading(dir, snapToPoints, !mountStart);
+            freeX = px; freeY = py;
+            following = true;
+            mountStart = false;
+        }
+        if (thorns == null && !holdWay) { round.end(); freeWritten = Float.NaN; if (!avoidThorns) following = false; return; }
         if (!following) { freeHead = dir; freeX = px; freeY = py; }
-        float want = round.steer(thorns, px, py, dir, freeX, freeY, freeHead, speed, turnRadius(onFoot),
+        float want = thorns == null ? Float.NaN : round.steer(thorns, px, py, dir, freeX, freeY, freeHead, speed, turnRadius(onFoot),
                 onFoot ? 0f : Math.max(1.5f, topSpeed * 7.2f), onFoot ? 0.8f : 1.2f);
-        if (round.stop()) { stop(player, THORNS); return; }
+        if (thorns != null && round.stop()) { stop(player, THORNS); return; }
         if (round.active()) following = true;
-        if (round.letGo()) { autoRunField.setBoolean(player, false); paused = true; }   // run on when the turn is done
+        if (thorns != null && round.letGo()) { autoRunField.setBoolean(player, false); paused = true; }   // run on when the turn is done
         if (!following) { freeWritten = Float.NaN; return; }
         if (Float.isNaN(want)) {
             double r = Math.toRadians(freeHead);
             float off = (float) ((px - freeX) * Math.cos(r) + (py - freeY) * Math.sin(r));
-            if (Math.abs(off) > 8f) { following = false; freeWritten = Float.NaN; return; }   // pushed far off: yours again
+            if (Math.abs(off) > 8f) {   // pushed far off: yours again, or with the lock a new line here
+                if (holdWay) { freeX = px; freeY = py; off = 0f; }
+                else { following = false; freeWritten = Float.NaN; return; }
+            }
             want = freeHead - clamp(off * (onFoot ? 12f : 4f), -20f, 20f);
         }
         float d = diff(want, dir);
@@ -860,6 +873,7 @@ public final class Autorun {
     }
 
     private void unlock() {
+        mountStart = true;
         round.end();
         following = false;
         freeWritten = Float.NaN;
@@ -896,6 +910,28 @@ public final class Autorun {
                 + " ahead (stops above " + number(maxSlope) + ")";
         say(slopeNote);
         return true;
+    }
+
+    // ============================================================================ ore veins
+    private static final String VEIN = "Autorun stopped : ore vein ahead";
+    private static final float VEIN_SLOW = 8f, VEIN_STOP = 1.2f, FAST = 30f / 3.6f / 24f;   // 2 tiles, 0.3 tile, 30 km/h a tick
+
+    /**
+     * In a cave: an ore vein ahead. Faster than 30 km/h within 2 tiles of it, autorun lets go (it takes up again
+     * once you are slower), so you can still turn; closer than 0.3 tile, and the way you would still roll, it stops.
+     * Riding or driving it looks from the front of what you drive, and a little to either side.
+     */
+    private boolean veinAhead(World world, PlayerObj player, float px, float py, float dir, boolean onFoot) throws IllegalAccessException {
+        final CaveDataBuffer cave = world.getCaveBuffer();
+        if (cave == null || Float.isNaN(dir)) return false;
+        float front = onFoot ? 0.3f : 2f, wide = onFoot ? 0.3f : 1f;
+        double r = Math.toRadians(dir);
+        float fx = px + (float) Math.sin(r) * front, fy = py - (float) Math.cos(r) * front;
+        float d = Veins.ahead((tx, ty) -> { Tiles.Tile t = cave.getTileType(tx, ty); return t != null && Tiles.isOreCave(t.id); }, fx, fy, dir, VEIN_SLOW + 2f, wide);
+        if (Float.isNaN(d)) return false;
+        if (d < VEIN_STOP + speed * 3f) { stop(player, VEIN); return true; }
+        if (d < VEIN_SLOW && speed > FAST) { autoRunField.setBoolean(player, false); paused = true; return true; }
+        return false;
     }
 
     /** the land and the caves under it, as the game has them loaded round you */
