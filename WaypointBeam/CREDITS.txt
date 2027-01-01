@@ -6,7 +6,7 @@ Original mod maker: Meredit (Locath on Discord), who plays Delulu on Sklotopolis
   Waypoint Beam 1.0: the "waypoint" console command and a beam of light on a tile of your choice.
   Her original files are kept unchanged in the folder original-by-Delulu.
 
-Version 2.0 to 2.5.2: changes by Axeblade (axeblade346 on the Sklotopolis forums).
+Version 2.0 to 2.7.0: changes by Axeblade (axeblade346 on the Sklotopolis forums).
   2.0: options window, Altar of Three / Bone Altar / custom colour beams, green direction arrow.
   2.1: navigation along highways (red arrows; around steep land, fences, water and deeds),
        the last 100 named places and 10 favourites with their own beams.
@@ -25,5 +25,7 @@ Version 2.0 to 2.5.2: changes by Axeblade (axeblade346 on the Sklotopolis forums
        around, long diagonal ways fixed, wider name boxes.
   2.5.1: the window no longer opens by itself at login.
   2.5.2: names over beams are at their beam again (they were shown in another direction).
+  2.6.0: Look far ahead and Arrows ahead in the window.
+  2.7.0: Map waypoint - the route leads to the waypoint set on SkloGraphics' map, and follows it when it moves.
 
 The MIT licence of the repository does not cover this mod, because it builds on the original maker's work.

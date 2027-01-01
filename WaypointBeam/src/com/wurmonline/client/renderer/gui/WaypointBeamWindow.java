@@ -127,6 +127,10 @@ public final class WaypointBeamWindow extends WWindow {
                 .button("Here", "Put the beam on the tile you stand on", () -> {
                     String err = mod().placeHere();
                     if (err != null) say(err, BAD); else { sync(); say("Waypoint : here (not saved yet)", OK); }
+                })
+                .button("Map waypoint", "Go to the waypoint set on SkloGraphics' map (orange pin); the way follows it when you move it", () -> {
+                    String err = mod().goToPin();
+                    if (err != null) say(err, BAD); else { sync(); say("navigate : on, to the map waypoint", OK); }
                 });
         g.row().button("Show direction", "The green arrow points at the waypoint again", () -> {
                     if (!mod().isPlaced()) { say("Waypoint : none yet (type a tile and Set, or Here)", BAD); return; }
@@ -158,12 +162,14 @@ public final class WaypointBeamWindow extends WWindow {
         onOff("Go around fences", "avoidFences", "Fences and walls block the way; gates you may open, and open ones, let it through (from the game's own list, like the Road Planner mod)");
         onOff("Go around thorns", "avoidThorns", "Never through thorn bushes (they hurt, and a few can kill): the game knows the bushes about 120 tiles around you");
         onOff("Go around water", "avoidWater", "Over land, water costs ten times as much to cross (shallow water under a metre: two and a half). Not used on a boat or a crocodile");
+        onOff("Look far ahead", "farSlopes", "Look further than the 120 tiles the game knows in detail, and go around mountains (from the server's web map, or the game's distant view)");
         onOff("Go around deeds", "avoidDeeds", "Deeds cost three times as much to cross, so the way goes around them when that is not much longer");
         g.row().label("Go to a deed's").dropdown("deedStop", new String[]{"token", "side", "highway"},
                 new String[]{"Token", "Nearest side", "Highway in"}, "Where Go on a deed leads to : its token, the middle of its side nearest to you, or where a highway comes into it (the nearest side if none does)");
         g.row().label("Highway cost %").field("highwayCost", 4, "A highway tile counts as this much of a tile off the road: 75 (default) takes a highway when it is at most a third longer; 100 = only the shortest way; 50 = up to twice as long");
         g.row().label("Max slope").field("maxSlope", 4, "The steepest tile the way may cross, in dirt (20 by default); highways are always fine");
         g.row().label("Plan every").field("replanTiles", 4, "Plan the way again after you walk this many tiles (20 by default)");
+        g.row().label("Arrows ahead").field("arrowsAhead", 4, "How many tiles of the way the red arrows cover: 6 to 200 (45 by default)");
         g.row().label("Arrow height (m)").field("arrowHeight", 4, "How high the red arrows float above the ground or water, in metres: 0 to 5 (0.5 by default; you are about 1.8 tall). Enter shows it at once");
         g.row().button("Plan now", "Plan the way again from where you stand", () -> { mod().replanNow(); say("Route : planning again", OK); })
                 .button("Refresh web map", "Download the server's deeds, highways and map picture again now", () -> { mod().refreshWebMap(true); say("web map : downloading again", OK); });
@@ -306,7 +312,7 @@ public final class WaypointBeamWindow extends WWindow {
     }
 
     // =========================================================================== settings
-    private static final String[] KEYS = {"x", "y", "h", "name", "beam", "colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage", "mapType", "deedStop"};
+    private static final String[] KEYS = {"x", "y", "h", "name", "beam", "colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowsAhead", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage", "mapType", "deedStop"};
 
     private void load() {
         for (String k : KEYS) vals.put(k, mod().get(k));
@@ -358,7 +364,7 @@ public final class WaypointBeamWindow extends WWindow {
 
     /** Apply and Save: the colour and seconds boxes, and the tile boxes if they were changed */
     private boolean applyFields() {
-        for (String key : new String[]{"colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage"}) {
+        for (String key : new String[]{"colour", "arrowSeconds", "maxSlope", "highwayCost", "replanTiles", "arrowsAhead", "arrowHeight", "labelTiles", "webRecheckHours", "webMap", "deeds", "mapImage"}) {
             String t = box(key);
             if (t.equals(mod().get(key))) continue;
             String err = mod().set(key, t);

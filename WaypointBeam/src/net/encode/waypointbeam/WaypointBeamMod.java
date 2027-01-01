@@ -126,6 +126,6 @@ public class WaypointBeamMod implements WurmClientMod, Configurable, PreInitable
 
     @Override
     public String getVersion() {
-        return "2.5.2";
+        return "2.7.0";
     }
 }

@@ -1,5 +1,15 @@
-Waypoint beam 2.5.2 - a pillar of light on a tile of your choice, seen from far away.
+Waypoint beam 2.7.0 - a pillar of light on a tile of your choice, seen from far away.
 Original mod (1.0) by Meredit (Locath on Discord, Delulu on Sklotopolis Infinity 6). 2.0 to 2.4 by Axeblade.
+
+NEW IN 2.7.0
+Map waypoint (button next to Here, or console "waypoint pin"): the route and arrows lead to the waypoint set on
+SkloGraphics' map (right-click the mini map or world map, Set waypoint here; the orange pin). Move the pin and the
+way follows it. SkloGraphics draws its own beam there, so Waypoint Beam draws none. SkloGraphics takes the pin away
+when you come within 3 tiles, or when you connect to a server; the route then stops. Set, Here or Go on a place stops
+following the pin. Needs SkloGraphics 1.1.5 or later; without it the button says so.
+
+NEW IN 2.6.0
+The options window also has Look far ahead (farSlopes) and Arrows ahead (arrowsAhead). Every setting is now in the window.
 
 Window: Options menu > Waypoint beam (console: waypoint gui).
   Waypoint: Tile X, Tile Y and Height (empty = on the ground). Set waypoint (or Enter in a box) puts the
@@ -77,7 +87,7 @@ Window: Options menu > Waypoint beam (console: waypoint gui).
   Save writes mods/WaypointBeam.properties (only those lines change, comments stay). Reset reads it again.
 
 Console (F1): waypoint (status) | waypoint set <x> <y> [h] | waypoint here | waypoint beam <altar|bone|colour|rift|xmas>
-  | waypoint colour <#HEX_Colour|R,G,B> | waypoint nav [on|off] | waypoint deed <name> | waypoint map [webMap|deeds|mapImage|mapType|highways <address>] | waypoint arrow | waypoint gui | waypoint save | waypoint clear | waypoint on
+  | waypoint colour <#HEX_Colour|R,G,B> | waypoint nav [on|off] | waypoint deed <name> | waypoint pin | waypoint map [webMap|deeds|mapImage|mapType|highways <address>] | waypoint arrow | waypoint gui | waypoint save | waypoint clear | waypoint on
   ("wp" works in place of "waypoint").
 
 Notes: the game only knows the ground height near you, so a far-away beam starts below the ground (it still

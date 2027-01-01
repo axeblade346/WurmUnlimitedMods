@@ -78,6 +78,8 @@ public class Waypoints {
     private float arrowSeconds = 10f;
     private boolean placed;   // a waypoint was set (from the file or by the player)
     private String name = "";
+    private volatile boolean followPin;   // the goal is SkloGraphics' map waypoint and follows it
+    private boolean pinSet;               // that pin is set right now
 
     // navigation
     private boolean navigate = false;
@@ -438,6 +440,11 @@ public class Waypoints {
                 writeToConsole(b + " | " + highwayStatus());
                 return true;
             }
+            case "pin": case "sklo": case "mapwaypoint": {
+                String e = goToPin();
+                writeToConsole(e == null ? status() + " | navigate : on" : e);
+                return true;
+            }
             case "arrow":
                 if (placed) showArrow(); else writeToConsole("directionArrow : no waypoint yet");
                 return true;
@@ -459,7 +466,7 @@ public class Waypoints {
                 break;
         }
         writeToConsole("Commands : waypoint set <x> <y> [h] | waypoint here | waypoint beam <altar|bone|colour|rift|xmas> | "
-                + "waypoint colour <#HEX_Colour|R,G,B> | waypoint nav <on|off> | waypoint deed <name> | waypoint arrow | waypoint gui | waypoint save | waypoint clear | waypoint on");
+                + "waypoint colour <#HEX_Colour|R,G,B> | waypoint nav <on|off> | waypoint deed <name> | waypoint pin (SkloGraphics map waypoint) | waypoint arrow | waypoint gui | waypoint save | waypoint clear | waypoint on");
         return true;
     }
 
@@ -610,6 +617,7 @@ public class Waypoints {
         name = newName == null ? "" : newName.trim();
         placed = true;
         enabled = true;
+        followPin = false;
         remember();
         applyWaypoint(true);
         return null;
@@ -671,6 +679,7 @@ public class Waypoints {
         name = p.name;
         placed = true;
         enabled = true;
+        followPin = false;
         remember();
         applyWaypoint(true);
         return null;
@@ -770,6 +779,7 @@ public class Waypoints {
         name = newName == null ? "" : newName.trim();
         placed = true;
         enabled = true;
+        followPin = false;
         remember();
         applyWaypoint(false);   // no arrow: you are standing on it
         return null;
@@ -777,17 +787,57 @@ public class Waypoints {
 
     public void clear() {
         enabled = false;
+        followPin = false;
         removeWaypoint();
     }
 
     public boolean isPlaced() { return placed; }
+
+    /** Go to map waypoint: the route leads to SkloGraphics' map waypoint, and follows it when it is moved */
+    public String goToPin() {
+        if (!SkloPin.available()) return "map waypoint : SkloGraphics with map waypoints is not installed";
+        float[] p = SkloPin.where();
+        if (p == null) return "map waypoint : none set (right-click SkloGraphics' map, Set waypoint here)";
+        followPin = true;
+        pinSet = false;
+        navigate = true;
+        followPinTick();
+        showArrow();
+        return null;
+    }
+
+    public boolean isFollowingPin() { return followPin; }
+
+    /** each tick while following: the goal moves with the pin; none set = no route (SkloGraphics takes it away when you arrive) */
+    private void followPinTick() {
+        float[] p = SkloPin.where();
+        if (p == null) {
+            if (pinSet) { pinSet = false; route = null; navNote = "map waypoint : taken away (you arrived, or it was cleared)"; }
+            return;
+        }
+        float nx = (float) Math.floor(p[0]), ny = (float) Math.floor(p[1]);
+        if (!pinSet || nx != tileX || ny != tileY) {
+            tileX = nx;
+            tileY = ny;
+            height = GROUND;
+            placed = true;
+            enabled = true;
+            route = null;
+            movedSincePlan = 0;
+            lastPlanAt = 0;
+            removeWaypoint();   // SkloGraphics draws its own beam at the pin
+        }
+        name = SkloPin.name();
+        pinSet = true;
+    }
 
     public boolean isShowing() { return activeEffect != null; }
 
     /** "Waypoint : 1234, 567 (ground), Altar of Three - 85 tiles north-east" */
     public String status() {
         if (!placed) return "Waypoint : none yet (type a tile and Set, or Here)";
-        String where = "Waypoint : " + (name.isEmpty() ? "" : name + " at ") + number(tileX) + ", " + number(tileY) + (height < -999999f ? " (ground)" : " (height " + number(height) + ")");
+        if (followPin && !pinSet) return "Map waypoint : none set now (SkloGraphics takes it away when you arrive)";
+        String where = (followPin ? "Map waypoint : " : "Waypoint : ") + (name.isEmpty() ? "" : name + " at ") + number(tileX) + ", " + number(tileY) + (height < -999999f ? " (ground)" : " (height " + number(height) + ")");
         String what = BEAM_NAMES[java.util.Arrays.asList(BEAMS).indexOf(beam)] + (beam.equals("colour") ? " " + colour : "");
         String dist = "";
         World world = ModClient.getWorld();
@@ -828,6 +878,7 @@ public class Waypoints {
         }
         pending = 0;
         removeWaypoint();
+        if (followPin) { if (withArrow && directionArrow) showArrow(); return; }   // SkloGraphics draws the beam at its pin
 
         float worldHeight = height < -999999f ? groundHeight(world, tileX, tileY) : height;
         try {
@@ -958,7 +1009,8 @@ public class Waypoints {
 
     // ---------------------------------------------------------------- navigation
     private void navTick(World world, String server) {
-        navShown = navigate && placed && enabled;
+        if (followPin) followPinTick();
+        navShown = navigate && placed && enabled && (!followPin || pinSet);
         if (!navShown) return;
         float px = world.getPlayerPosX() / TILE_SIZE, py = world.getPlayerPosY() / TILE_SIZE;
         if (!Float.isNaN(lastPx)) {
