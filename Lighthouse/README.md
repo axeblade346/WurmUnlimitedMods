@@ -1,4 +1,4 @@
-# Lighthouse 1.1.3
+# Lighthouse 1.2.1
 
 > **Beta, for testing.** This mod is on the `beta` branch so others can try it before it goes to `main`.
 > Bugs and remarks: Axeblade (axeblade346 on the Sklotopolis forums) or an issue on this repository.
@@ -44,7 +44,11 @@ Lighthouse : on, 0 near you, 2 remembered on this server, 2 shown now, spotlight
 "Z about" becomes exact once you have been near the lamp for a moment. Under each lighthouse there is also a map link, if the
 server sends one. Sklotopolis does; type `/gps` once if the links are missing.
 
-Not tested in the game yet: a lighthouse you have only ever seen unlit. Please report it if that doesn't work.
+## Settings window
+
+Every setting is in one window: main menu > **Mod settings** > **Lighthouse**, or type `lighthouse gui` in the console (F1).
+A change works at once and is saved. The few settings that wait for the next login say so when you hover their name. **Undo**
+brings back what you had when you opened the window, **Defaults** the mod's own settings.
 
 ## FPS cost
 
@@ -64,7 +68,7 @@ Console (F1): `lighthouse` shows what is on and the list above; `lighthouse on|o
 
 Full description: [Lighthouse-README.txt](Lighthouse-README.txt). Settings: [mods/lighthouse.properties](mods/lighthouse.properties).
 
-**Download (beta):** [Lighthouse-1.1.3-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Lighthouse-1.1.3/Lighthouse-1.1.3-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
+**Download (beta):** [Lighthouse-1.2.1-beta.zip](https://github.com/axeblade346/WurmUnlimitedMods/releases/download/Lighthouse-1.2.1/Lighthouse-1.2.1-beta.zip). Copy the zip's `mods` folder into `WurmLauncher` (game closed).
 Needs [Ago's client mod loader](https://github.com/ago1024/WurmClientModLauncher).
 
 **Licence:** [MIT](../LICENSE). Use the code in your own mods; just credit all the makers and note that their code is under the MIT licence.

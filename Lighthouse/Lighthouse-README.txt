@@ -1,5 +1,10 @@
-Lighthouse 1.1.3, by Axeblade (axeblade346)
+Lighthouse 1.2.1, by Axeblade (axeblade346)
 A client mod for Wurm Unlimited : a lit streetlamp with the right name becomes a lighthouse with a turning light.
+
+SETTINGS WINDOW (new in 1.2.0)
+Every setting in one window : main menu > Mod settings > Lighthouse, or type "lighthouse gui" in the console (F1).
+A change works at once and is saved in the .properties file; the few that wait for the next login say so when you hover
+their name. Undo brings back what you had when you opened the window, Defaults the mod's own settings.
 
 HOW TO USE IT
 Place a streetlamp, light it, right-click it and pick Lighthouse... : choose a name, the number of beams and pulse, and
@@ -45,6 +50,8 @@ lighthouse turnSeconds 20       changes any setting at once and saves it, such a
 All settings are explained in mods/lighthouse.properties.
 
 CHANGES
+1.2.1  The settings window opens from main menu > Mod settings, together with the other mods.
+1.2.0  A settings window with every setting : main menu > Mod settings > Lighthouse, or lighthouse gui in the console.
 1.1.3  A lamp with a lighthouse name is remembered when you pass it, also when it is off.
        Fixed : a lighthouse was forgotten when you were near it just after 5:00, when the server puts the lamps out.
 1.1.2  The console command lighthouse lists every lighthouse, near you or remembered, with its X, Y, Z, how far away it

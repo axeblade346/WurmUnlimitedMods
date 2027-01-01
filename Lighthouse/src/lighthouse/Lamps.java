@@ -423,10 +423,12 @@ public final class Lamps {
         try {
             if (word.isEmpty()) {
                 for (String s : report()) say(s);
-                say("Commands : lighthouse on, off, forget, reload, or a setting and its value, such as : lighthouse turnSeconds 20");
+                say("Commands : lighthouse gui (all settings in a window), on, off, forget, reload, or a setting and its value, such as : lighthouse turnSeconds 20");
                 say("Settings : " + String.join(", ", Config.KEYS));
             } else if (word.equalsIgnoreCase("on") || word.equalsIgnoreCase("off")) {
                 change("enabled", "" + word.equalsIgnoreCase("on"));
+            } else if (word.equalsIgnoreCase("gui") || word.equalsIgnoreCase("settings")) {
+                if (!com.wurmonline.client.renderer.gui.LighthouseSettingsWindow.toggle()) say("Lighthouse : log in first");
             } else if (word.equalsIgnoreCase("forget")) {
                 int n = memory.forgetServer(server);
                 if (memory.changed()) memory.save();

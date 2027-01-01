@@ -54,6 +54,11 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
         } catch (Throwable t) {
             logger.log(Level.WARNING, "The Lighthouse window could not be set up", t);
         }
+        try {
+            pool.get("com.wurmonline.client.renderer.gui.HeadsUpDisplay").getDeclaredMethod("init").insertAfter("com.wurmonline.client.renderer.gui.LighthouseSettingsWindow.attach(this);");
+        } catch (Throwable t) {
+            logger.log(Level.WARNING, "The settings window could not be set up", t);
+        }
         // SkloGraphics asks its vehicle lamps for their spotlights once a frame : ours are added to that list, in memory only
         CtClass spots = pool.getOrNull(SPOTS);
         if (spots == null) {
@@ -90,6 +95,6 @@ public class LighthouseMod implements WurmClientMod, Configurable, PreInitable, 
 
     @Override
     public String getVersion() {
-        return "1.1.3";
+        return "1.2.1";
     }
 }
